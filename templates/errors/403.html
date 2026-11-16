@@ -5,14 +5,14 @@
 {% block content %}
 <div class="text-center py-5">
   <div class="mb-3">
-    <i class="bi bi-shield-slash-fill text-danger" style="font-size: 4rem;"></i>
+    <i class="bi bi-shield-slash-fill text-danger" style="font-size: 3.5rem;"></i>
   </div>
-  <h2 class="fw-bold text-white mb-2">403 - Access Restricted</h2>
-  <p class="text-muted max-w-sm mx-auto mb-4" style="max-width: 480px;">
-    Your current user role does not possess the clearance level required to access this surveillance sector or management endpoint.
+  <h3 class="fw-bold text-white mb-2" style="letter-spacing: -0.5px;">403 - Operator Clearance Restricted</h3>
+  <p class="text-muted mx-auto mb-4" style="max-width: 480px; font-size: 0.9rem; line-height: 1.6;">
+    Your current operator clearance tier does not possess the authorization required to access this surveillance sector or management endpoint.
   </p>
-  <a href="{{ url_for('views.dashboard_page') }}" class="btn btn-cyber">
-    <i class="bi bi-arrow-left me-1"></i> Return to Dashboard
+  <a href="{{ url_for('views.dashboard_page') }}" class="btn-yellow">
+    <i class="bi bi-arrow-left me-1"></i> Return to Operations Dashboard
   </a>
 </div>
 {% endblock %}

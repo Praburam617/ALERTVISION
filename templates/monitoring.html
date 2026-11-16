@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Live Camera Monitoring{% endblock %}
+{% block title %}Live Surveillance Monitoring{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h3 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Live Surveillance Monitoring</h3>
-    <p class="text-muted small mb-0">Browser MediaDevices Stream (Laptop Webcam & Mobile Front/Rear Cameras)</p>
+    <h3 class="fw-bold mb-1 text-white" style="letter-spacing: -0.5px;">Live Surveillance Monitoring</h3>
+    <p class="text-muted small mb-0">Direct Camera Ingestion (Laptop Webcam &amp; Mobile Front/Rear Optical Sensors)</p>
   </div>
   <div class="d-flex gap-2 align-items-center">
-    <span class="badge bg-dark border text-info" id="streamFpsBadge" style="border-color: var(--border-color) !important;">
-      FPS: <span id="fpsCounter">0.0</span>
+    <span class="badge border" id="streamFpsBadge" style="background-color: var(--accent-yellow-dim); color: var(--accent-yellow); border-color: rgba(255, 230, 0, 0.3);">
+      SENSOR FPS: <span id="fpsCounter" class="fw-bold">0.0</span>
     </span>
-    <button class="btn btn-cyber" id="startCamBtn" onclick="toggleCamera()">
+    <button class="btn-yellow" id="startCamBtn" onclick="toggleCamera()">
       <i class="bi bi-camera-video-fill me-1"></i> Start Camera Stream
     </button>
   </div>
@@ -21,31 +21,31 @@
 <div class="row g-4">
   <!-- Video Feed & Overlay Container -->
   <div class="col-lg-8">
-    <div class="card-dark p-2 position-relative" style="background-color: #030712; border-color: var(--border-color); border-radius: 12px; min-height: 480px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    <div class="card-dark p-2 position-relative" style="background-color: #030406; border-color: var(--border-color); border-radius: 8px; min-height: 480px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
       
       <!-- Video Element -->
-      <video id="webcamVideo" autoplay playsinline muted style="width: 100%; max-height: 520px; object-fit: contain; border-radius: 8px; display: none;"></video>
+      <video id="webcamVideo" autoplay playsinline muted style="width: 100%; max-height: 520px; object-fit: contain; border-radius: 6px; display: none;"></video>
       
       <!-- Canvas for detection overlays -->
-      <canvas id="overlayCanvas" style="position: absolute; top: 8px; left: 8px; pointer-events: none; border-radius: 8px;"></canvas>
+      <canvas id="overlayCanvas" style="position: absolute; top: 8px; left: 8px; pointer-events: none; border-radius: 6px;"></canvas>
 
       <!-- Placeholder before start -->
       <div id="camPlaceholder" class="text-center p-5">
         <i class="bi bi-camera-video-off text-muted" style="font-size: 3.5rem;"></i>
-        <h5 class="fw-bold mt-3 text-white">Camera Offline / Standby</h5>
-        <p class="text-muted small max-w-sm mx-auto mb-3" style="max-width: 360px;">
-          Select your input hardware below and grant browser camera access. Supports laptop webcams as well as mobile front and rear cameras.
+        <h5 class="fw-bold mt-3 text-white">Commercial Camera Stream Offline</h5>
+        <p class="text-muted small mx-auto mb-3" style="max-width: 420px; line-height: 1.5;">
+          Select your local surveillance camera hardware below and grant browser camera authorization. Works with laptop webcams as well as mobile device front and rear cameras.
         </p>
-        <button class="btn btn-cyber-outline" onclick="toggleCamera()">
-          <i class="bi bi-play-circle-fill me-1"></i> Initialize Camera
+        <button class="btn-yellow-outline" onclick="toggleCamera()">
+          <i class="bi bi-play-circle-fill me-1"></i> Initialize Camera Feed
         </button>
       </div>
 
       <!-- Live Stream HUD Badge -->
-      <div id="streamHud" class="position-absolute top-0 start-0 m-3 px-2 py-1 rounded bg-dark border small d-none" style="border-color: rgba(0,240,255,0.4) !important; background-color: rgba(15, 23, 42, 0.85) !important;">
+      <div id="streamHud" class="position-absolute top-0 start-0 m-3 px-2 py-1 rounded border small d-none" style="border-color: rgba(255, 230, 0, 0.4) !important; background-color: rgba(8, 9, 12, 0.9) !important;">
         <span class="pulse-dot me-1" style="display: inline-block;"></span>
-        <span class="text-info fw-bold" id="hudStatus">LIVE INGESTION ACTIVE</span>
-        <span class="text-muted ms-2">| 640x480 (CPU Optimized)</span>
+        <span class="fw-bold" style="color: var(--accent-yellow);" id="hudStatus">OPTICAL SENSOR ACTIVE</span>
+        <span class="text-muted ms-2">| 640x480 (CPU Safe)</span>
       </div>
     </div>
 
@@ -53,25 +53,25 @@
     <div class="card-dark mt-3">
       <div class="row g-3 align-items-center">
         <div class="col-md-5">
-          <label class="form-label small text-muted text-uppercase fw-semibold mb-1">Camera Input Source</label>
-          <select class="form-select form-select-sm bg-dark text-white border" id="cameraSourceSelect" onchange="onSourceChanged()" style="border-color: var(--border-color);">
-            <option value="user">Laptop Webcam / Front Camera</option>
+          <label class="form-label small text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">Optical Sensor Source</label>
+          <select class="form-select form-select-sm" id="cameraSourceSelect" onchange="onSourceChanged()">
+            <option value="user">Laptop Webcam / Front Lens</option>
             <option value="environment">Mobile Rear Camera (Environment)</option>
           </select>
         </div>
 
         <div class="col-md-4">
-          <label class="form-label small text-muted text-uppercase fw-semibold mb-1">Sample Rate (CPU Throttle)</label>
-          <select class="form-select form-select-sm bg-dark text-white border" id="sampleRateSelect" style="border-color: var(--border-color);">
+          <label class="form-label small text-muted text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">Sample Ingestion Cadence</label>
+          <select class="form-select form-select-sm" id="sampleRateSelect">
             <option value="3">3 FPS (Recommended for 16GB CPU)</option>
-            <option value="5">5 FPS (Standard Monitoring)</option>
+            <option value="5">5 FPS (Standard Operational)</option>
             <option value="1">1 FPS (Ultra Low Power)</option>
           </select>
         </div>
 
         <div class="col-md-3 text-end pt-3">
-          <button class="btn btn-sm btn-outline-danger w-100" id="stopBtn" onclick="stopCamera()" disabled>
-            <i class="bi bi-stop-circle me-1"></i> Disconnect
+          <button class="btn btn-sm btn-outline-danger w-100 fw-bold" id="stopBtn" onclick="stopCamera()" disabled>
+            <i class="bi bi-stop-circle me-1"></i> Disconnect Feed
           </button>
         </div>
       </div>
@@ -80,29 +80,31 @@
 
   <!-- Real-time Alerts & Detection Feed -->
   <div class="col-lg-4">
-    <div class="card-dark h-100 d-flex flex-direction-column">
+    <div class="card-dark h-100 d-flex flex-column">
       <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
-        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
           <i class="bi bi-shield-exclamation text-warning me-1"></i> Live Threat Telemetry
         </h6>
-        <span class="badge bg-danger" id="threatCountBadge">0 Alerts</span>
+        <span class="badge border" id="threatCountBadge" style="background-color: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.35);">
+          0 Alerts
+        </span>
       </div>
 
       <!-- Live Stream Feed Container -->
       <div class="flex-grow-1 overflow-auto" id="alertFeedContainer" style="max-height: 440px;">
-        <div class="p-3 text-center text-muted small" id="noAlertsNotice">
-          <i class="bi bi-check2-circle text-success fs-3 mb-2 d-block"></i>
+        <div class="p-4 text-center text-muted small" id="noAlertsNotice">
+          <i class="bi bi-shield-check text-warning fs-2 mb-2 d-block"></i>
           Surveillance scanning active.<br>No anomalous activities detected in current buffer.
         </div>
       </div>
 
       <!-- Active Profile Features Info -->
       <div class="p-2 rounded border mt-3" style="background-color: var(--bg-surface); border-color: var(--border-color) !important; font-size: 0.8rem;">
-        <div class="fw-bold text-white mb-1"><i class="bi bi-sliders text-info me-1"></i> Active Detection Rules:</div>
+        <div class="fw-bold text-white mb-1"><i class="bi bi-sliders text-warning me-1"></i> Active Profile Rules:</div>
         <div class="d-flex flex-wrap gap-1">
           {% for mod, state in active_profile.modules.items() %}
             {% if state.enabled %}
-            <span class="badge bg-dark border text-info" style="border-color: var(--border-color) !important;">
+            <span class="badge bg-dark border text-muted" style="border-color: var(--border-color) !important; font-size: 0.72rem;">
               {{ mod.replace('_', ' ').title() }}
             </span>
             {% endif %}
@@ -121,6 +123,7 @@
   let frameInterval = null;
   let lastFrameTime = performance.now();
   let frameCount = 0;
+  let detectedThreatsCount = 0;
 
   async function toggleCamera() {
     if (isMonitoring) {
@@ -156,8 +159,8 @@
       hud.classList.remove('d-none');
 
       isMonitoring = true;
-      startBtn.classList.replace('btn-cyber', 'btn-outline-warning');
-      startBtn.innerHTML = '<i class="bi bi-pause-fill me-1"></i> Pause Stream';
+      startBtn.classList.replace('btn-yellow', 'btn-yellow-outline');
+      startBtn.innerHTML = '<i class="bi bi-pause-fill me-1"></i> Pause Feed';
       stopBtn.disabled = false;
 
       video.onloadedmetadata = () => {
@@ -187,7 +190,7 @@
     video.style.display = 'none';
     placeholder.style.display = 'block';
     hud.classList.add('d-none');
-    startBtn.classList.replace('btn-outline-warning', 'btn-cyber');
+    startBtn.classList.replace('btn-yellow-outline', 'btn-yellow');
     startBtn.innerHTML = '<i class="bi bi-camera-video-fill me-1"></i> Start Camera Stream';
     stopBtn.disabled = true;
 
@@ -221,24 +224,109 @@
         lastFrameTime = now;
       }
 
-      // Draw detection HUD bounding boxes
-      renderSimulatedLiveOverlay();
+      // Render surveillance tracking reticle & frame timestamp
+      renderCommercialSurveillanceOverlay();
+      
+      // Send frame to backend API for AI threat analysis (Day 2 live processing integration)
+      captureAndProcessLiveFrame();
     }, intervalMs);
   }
 
-  function renderSimulatedLiveOverlay() {
+  function renderCommercialSurveillanceOverlay(detections) {
     const canvas = document.getElementById('overlayCanvas');
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw surveillance tracking reticle & frame timestamp
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
+    // Draw commercial surveillance tracking border & reticles in Electric Yellow
+    ctx.strokeStyle = 'rgba(255, 230, 0, 0.45)';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+    ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
-    ctx.fillStyle = '#00f0ff';
-    ctx.font = '12px monospace';
-    ctx.fillText('AV-2.0 LIVE SCAN // ' + new Date().toISOString().substring(11, 23), 40, 50);
+    // Corner brackets
+    const bracketLen = 20;
+    ctx.strokeStyle = '#FFE600';
+    ctx.lineWidth = 2.5;
+    // Top-left
+    ctx.beginPath(); ctx.moveTo(20, 20 + bracketLen); ctx.lineTo(20, 20); ctx.lineTo(20 + bracketLen, 20); ctx.stroke();
+    // Top-right
+    ctx.beginPath(); ctx.moveTo(canvas.width - 20 - bracketLen, 20); ctx.lineTo(canvas.width - 20, 20); ctx.lineTo(canvas.width - 20, 20 + bracketLen); ctx.stroke();
+    // Bottom-left
+    ctx.beginPath(); ctx.moveTo(20, canvas.height - 20 - bracketLen); ctx.lineTo(20, canvas.height - 20); ctx.lineTo(20 + bracketLen, canvas.height - 20); ctx.stroke();
+    // Bottom-right
+    ctx.beginPath(); ctx.moveTo(canvas.width - 20 - bracketLen, canvas.height - 20); ctx.lineTo(canvas.width - 20, canvas.height - 20); ctx.lineTo(canvas.width - 20, canvas.height - 20 - bracketLen); ctx.stroke();
+
+    ctx.fillStyle = '#FFE600';
+    ctx.font = '700 11px monospace';
+    ctx.fillText('AV-2.0 SENSOR LIVE // ' + new Date().toISOString().substring(11, 23), 28, 38);
+
+    // If backend detections passed, draw bounding boxes
+    if (detections && detections.length > 0) {
+      detections.forEach(det => {
+        const [x1, y1, x2, y2] = det.box;
+        ctx.strokeStyle = det.severity === 'Critical' ? '#EF4444' : '#FFE600';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+        ctx.fillStyle = det.severity === 'Critical' ? '#EF4444' : '#FFE600';
+        ctx.font = '700 10px monospace';
+        const label = `${det.label.toUpperCase()} ${Math.round(det.confidence * 100)}%`;
+        ctx.fillText(label, x1 + 4, Math.max(14, y1 - 4));
+      });
+    }
+  }
+
+  function captureAndProcessLiveFrame() {
+    const video = document.getElementById('webcamVideo');
+    if (!video || video.readyState < 2) return;
+
+    // Off-screen canvas capture
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = 320; // CPU optimized size
+    offCanvas.height = 240;
+    const offCtx = offCanvas.getContext('2d');
+    offCtx.drawImage(video, 0, 0, 320, 240);
+    const dataUrl = offCanvas.toDataURL('image/jpeg', 0.6);
+
+    fetch('/api/surveillance/process_frame', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ frame: dataUrl })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok && data.detections) {
+        renderCommercialSurveillanceOverlay(data.detections);
+        if (data.threats && data.threats.length > 0) {
+          handleIncomingThreats(data.threats);
+        }
+      }
+    })
+    .catch(() => {});
+  }
+
+  function handleIncomingThreats(threats) {
+    const feed = document.getElementById('alertFeedContainer');
+    const notice = document.getElementById('noAlertsNotice');
+    if (notice) notice.remove();
+
+    threats.forEach(t => {
+      detectedThreatsCount++;
+      document.getElementById('threatCountBadge').innerText = `${detectedThreatsCount} Alerts`;
+
+      const alertItem = document.createElement('div');
+      alertItem.className = 'p-2 mb-2 rounded border';
+      alertItem.style.backgroundColor = 'var(--bg-surface)';
+      alertItem.style.borderColor = t.severity === 'Critical' ? 'rgba(239, 68, 68, 0.4)' : 'rgba(255, 230, 0, 0.4)';
+      alertItem.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="badge ${t.severity === 'Critical' ? 'badge-critical' : 'badge-warning'}">${t.severity}</span>
+          <span class="text-muted font-monospace" style="font-size: 0.7rem;">${new Date().toLocaleTimeString()}</span>
+        </div>
+        <div class="fw-bold text-white small mt-1">${t.category}</div>
+        <div class="text-muted" style="font-size: 0.72rem;">${t.summary || 'Threat detected by surveillance rule.'}</div>
+      `;
+      feed.prepend(alertItem);
+    });
   }
 
   async function onSourceChanged() {

@@ -5,21 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AlertVision Dashboard</title>
 <style>
-  :root { --bg:#f5f6f8; --card:#fff; --text:#1c2230; --muted:#6b7385; --line:#e3e6ec; --ok:#15803d; --bad:#b91c1c; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#12151c; --card:#1b202b; --text:#e8ebf2; --muted:#98a1b3; --line:#2a3140; --ok:#4ade80; --bad:#f87171; }
-  }
+  :root { --bg:#000000; --card:#121316; --text:#FFFFFF; --muted:#9CA3AF; --line:#24252c; --ok:#22C55E; --bad:#EF4444; --accent:#FFE600; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; padding:16px 20px; border-bottom:1px solid var(--line); }
-  h1 { font-size:20px; margin:0; }
-  h2 { font-size:15px; margin:0 0 10px; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; padding:16px 20px; border-bottom:1px solid var(--line); background-color: #0c0d10; }
+  h1 { font-size:18px; margin:0; font-weight: 800; letter-spacing: -0.3px; color: #FFFFFF; }
+  h2 { font-size:13px; margin:0 0 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
   main { padding:20px; max-width:1100px; margin:0 auto; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; margin-bottom:20px; }
-  .card, .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-  .label { font-size:12px; color:var(--muted); }
-  .value { font-size:22px; font-weight:600; margin-top:4px; word-break:break-word; }
-  .small { font-size:14px; font-weight:500; }
+  .card, .panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .card { border-left: 3px solid var(--accent); }
+  .label { font-size:11px; color:var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .value { font-size:22px; font-weight:800; margin-top:4px; word-break:break-word; color: #FFFFFF; }
+  .small { font-size:13px; font-weight:500; }
   .panel { margin-bottom:16px; }
   .ok { color:var(--ok); } .bad { color:var(--bad); }
   #notice { color:var(--bad); font-size:13px; min-height:18px; }

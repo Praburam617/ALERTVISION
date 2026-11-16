@@ -39,7 +39,7 @@ def index():
     user = get_current_user()
     if user:
         return redirect(url_for("views.dashboard_page"))
-    return redirect(url_for("auth_routes.login_page"))
+    return render_template("landing.html")
 
 
 @views_bp.get("/dashboard")

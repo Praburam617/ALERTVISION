@@ -69,7 +69,7 @@ def build_config(env_name=None):
         "CAMERA_AUTOSTART": _env_bool("CAMERA_AUTOSTART", False),
         "CAMERA_RESTART_COOLDOWN": _env_float("CAMERA_RESTART_COOLDOWN", 5.0),
         "DASHBOARD_REFRESH_SECONDS": _env_int("DASHBOARD_REFRESH_SECONDS", 30),
-        "MAX_CONTENT_LENGTH": 64 * 1024,
+        "MAX_CONTENT_LENGTH": _env_int("MAX_CONTENT_LENGTH", 50 * 1024 * 1024),
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Strict",
         "SESSION_COOKIE_SECURE": _env_bool("SESSION_COOKIE_SECURE", False),

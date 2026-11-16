@@ -4,6 +4,7 @@ import time
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import Any
 
 from flask import current_app
 
@@ -70,6 +71,7 @@ class Services:
     alerts: AlertLog
     login_limiter: AttemptLimiter
     db: Database
+    engine: Any = None
 
 
 def init_extensions(app):
@@ -82,7 +84,10 @@ def init_extensions(app):
         settings.snapshot,
         cooldown=cfg.get("CAMERA_RESTART_COOLDOWN", 5.0),
     )
-    svc = Services(identities, settings, camera, AlertLog(), AttemptLimiter(), db)
+    from .surveillance_engine import SurveillanceEngine
+    engine = SurveillanceEngine()
+
+    svc = Services(identities, settings, camera, AlertLog(), AttemptLimiter(), db, engine)
     app.extensions["alertvision"] = svc
     if cfg.get("CAMERA_AUTOSTART"):
         camera.start()

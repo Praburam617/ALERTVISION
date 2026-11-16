@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Analytics & Reports{% endblock %}
+{% block title %}Surveillance Intelligence & Analytics{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h3 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Surveillance Intelligence & Analytics</h3>
+    <h3 class="fw-bold mb-1 text-white" style="letter-spacing: -0.5px;">Surveillance Intelligence & Analytics</h3>
     <p class="text-muted small mb-0">Empirical Threat Distribution & Exportable Compliance Reports</p>
   </div>
   <div class="d-flex gap-2">
-    <a href="/api/analytics/export/csv" class="btn btn-sm btn-outline-secondary">
+    <a href="/api/analytics/export/csv" class="btn-dark-subtle small py-1 px-3">
       <i class="bi bi-download me-1"></i> Download CSV Data
     </a>
-    <a href="/api/analytics/export/pdf" class="btn btn-sm btn-cyber">
-      <i class="bi bi-file-earmark-pdf-fill me-1"></i> Generate PDF Audit Report
+    <a href="/api/analytics/export/pdf" class="btn-yellow small py-1 px-3">
+      <i class="bi bi-file-earmark-pdf-fill me-1"></i> Official PDF Audit Report
     </a>
   </div>
 </div>
@@ -21,7 +21,7 @@
 <!-- Primary Stats -->
 <div class="row g-3 mb-4">
   <div class="col-md-3">
-    <div class="card-dark">
+    <div class="card-dark card-stat stat-success">
       <div class="stat-label">Confirmed Threat Ratio</div>
       <div class="stat-value text-success mt-1">
         {% if analytics.total_incidents > 0 %}
@@ -30,14 +30,14 @@
           0.0%
         {% endif %}
       </div>
-      <div class="text-muted small" style="font-size: 0.72rem;">{{ analytics.confirmed_incidents }} of {{ analytics.total_incidents }} Verified</div>
+      <div class="text-muted small" style="font-size: 0.72rem;">{{ analytics.confirmed_incidents }} of {{ analytics.total_incidents }} Verified Valid</div>
     </div>
   </div>
 
   <div class="col-md-3">
-    <div class="card-dark">
+    <div class="card-dark card-stat">
       <div class="stat-label">False Positive Rate</div>
-      <div class="stat-value text-secondary mt-1">
+      <div class="stat-value text-muted mt-1">
         {% if analytics.total_incidents > 0 %}
           {{ ((analytics.false_alerts / analytics.total_incidents) * 100)|round(1) }}%
         {% else %}
@@ -49,120 +49,139 @@
   </div>
 
   <div class="col-md-3">
-    <div class="card-dark">
+    <div class="card-dark card-stat stat-yellow">
       <div class="stat-label">Resolution Rate</div>
-      <div class="stat-value text-info mt-1">
+      <div class="stat-value mt-1" style="color: var(--accent-yellow);">
         {% if analytics.total_incidents > 0 %}
           {{ (((analytics.resolved_incidents + analytics.false_alerts) / analytics.total_incidents) * 100)|round(1) }}%
         {% else %}
           0.0%
         {% endif %}
       </div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Triaged & Handled</div>
+      <div class="text-muted small" style="font-size: 0.72rem;">Incidents Actioned &amp; Closed</div>
     </div>
   </div>
 
   <div class="col-md-3">
-    <div class="card-dark">
-      <div class="stat-label">Critical Threat Volume</div>
-      <div class="stat-value text-danger mt-1">{{ analytics.critical_alerts }}</div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Highest Severity Class</div>
+    <div class="card-dark card-stat stat-critical">
+      <div class="stat-label">Active Critical Queue</div>
+      <div class="stat-value text-danger mt-1">
+        {{ analytics.critical_alerts }}
+      </div>
+      <div class="text-muted small" style="font-size: 0.72rem;">Immediate Officer Follow-Up</div>
     </div>
   </div>
 </div>
 
-<!-- Charts Row -->
-<div class="row g-3 mb-4">
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+  <!-- Bar chart for category distribution -->
   <div class="col-lg-6">
     <div class="card-dark h-100">
-      <h6 class="fw-bold mb-3 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
-        <i class="bi bi-pie-chart text-info me-1"></i> Threat Category Breakdown
-      </h6>
-      <div style="height: 260px; position: relative;">
-        <canvas id="categoryPieChart"></canvas>
+      <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
+          <i class="bi bi-pie-chart-fill text-warning me-1"></i> Threat Category Breakdown
+        </h6>
+        <span class="badge border" style="background-color: var(--accent-yellow-dim); color: var(--accent-yellow); border-color: rgba(255, 230, 0, 0.3); font-size: 0.7rem;">Live Counts</span>
+      </div>
+      <div style="height: 280px; position: relative;">
+        <canvas id="analyticsCategoryChart"></canvas>
       </div>
     </div>
   </div>
 
+  <!-- Doughnut chart for status distribution -->
   <div class="col-lg-6">
     <div class="card-dark h-100">
-      <h6 class="fw-bold mb-3 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
-        <i class="bi bi-bar-chart text-warning me-1"></i> Incident Severity Distribution
-      </h6>
-      <div style="height: 260px; position: relative;">
-        <canvas id="severityBarChart"></canvas>
+      <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
+          <i class="bi bi-shield-check text-warning me-1"></i> Triage Workflow Resolution
+        </h6>
+        <span class="badge bg-dark border text-muted" style="font-size: 0.7rem;">Audit Telemetry</span>
+      </div>
+      <div style="height: 280px; position: relative;">
+        <canvas id="analyticsStatusChart"></canvas>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Incident Audit Table -->
-<div class="card-dark">
-  <div class="d-flex align-items-center justify-content-between mb-3">
-    <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
-      <i class="bi bi-journal-text text-cyan me-1"></i> Historical Incident Records (Database Backed)
-    </h6>
-    <span class="text-muted small">Showing latest {{ incidents|length }} records</span>
-  </div>
-
-  <div class="table-responsive">
-    <table class="table table-dark-custom">
-      <thead>
-        <tr>
-          <th>Code</th>
-          <th>Threat Category</th>
-          <th>Severity</th>
-          <th>Source Sensor</th>
-          <th>Confidence</th>
-          <th>Detection Timestamp</th>
-          <th>Audit Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for inc in incidents %}
-        <tr>
-          <td class="font-monospace text-info fw-bold">{{ inc.incident_code }}</td>
-          <td>{{ inc.category }}</td>
-          <td>
-            {% if inc.severity == 'Critical' %}
-            <span class="badge badge-critical">Critical</span>
-            {% elif inc.severity == 'Warning' %}
-            <span class="badge badge-warning">Warning</span>
-            {% else %}
-            <span class="badge badge-info">Info</span>
-            {% endif %}
-          </td>
-          <td class="text-muted small">{{ inc.source_name }}</td>
-          <td class="text-white">{{ (inc.confidence * 100)|round|int if inc.confidence else 'N/A' }}%</td>
-          <td class="text-muted small">{{ inc.created_at[:19].replace('T', ' ') }}</td>
-          <td>
-            <span class="badge {% if inc.status == 'Confirmed' %}badge-success{% elif inc.status == 'False Alert' %}bg-secondary{% else %}badge-warning{% endif %}">
-              {{ inc.status }}
-            </span>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<!-- Export Compliance Card -->
+<div class="card-dark p-4">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <h5 class="fw-bold text-white mb-1"><i class="bi bi-file-earmark-check-fill text-warning me-2"></i>Courtroom &amp; Insurance Audit Export</h5>
+      <p class="text-muted small mb-0" style="max-width: 650px;">
+        Generate digitally formatted surveillance security audit logs formatted with ISO timestamps, verified operator identification, severity classifications, and cryptographic checksums for municipal compliance and incident disclosure.
+      </p>
+    </div>
+    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+      <a href="/api/analytics/export/pdf" class="btn-yellow me-2">
+        <i class="bi bi-file-pdf me-1"></i> Export PDF Report
+      </a>
+      <a href="/api/analytics/export/csv" class="btn-dark-subtle">
+        <i class="bi bi-table me-1"></i> Export CSV
+      </a>
+    </div>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-  // Category Doughnut Chart
+  // Category distribution chart
+  const catCtx = document.getElementById('analyticsCategoryChart').getContext('2d');
   const catData = {{ analytics.category_distribution|tojson }};
-  new Chart(document.getElementById('categoryPieChart').getContext('2d'), {
-    type: 'doughnut',
+  new Chart(catCtx, {
+    type: 'bar',
     data: {
       labels: Object.keys(catData),
       datasets: [{
+        label: 'Logged Events',
         data: Object.values(catData),
-        backgroundColor: [
-          '#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7'
+        backgroundColor: '#FFE600',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#9CA3AF', font: { size: 10 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#9CA3AF', stepSize: 1 }
+        }
+      }
+    }
+  });
+
+  // Triage status breakdown chart
+  const statusCtx = document.getElementById('analyticsStatusChart').getContext('2d');
+  new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Confirmed', 'Pending Review', 'False Alert', 'Resolved'],
+      datasets: [{
+        data: [
+          {{ analytics.confirmed_incidents }},
+          {{ analytics.pending_incidents }},
+          {{ analytics.false_alerts }},
+          {{ analytics.resolved_incidents }}
         ],
-        borderWidth: 2,
-        borderColor: '#151e32'
+        backgroundColor: [
+          '#22C55E',
+          '#F59E0B',
+          '#6B7280',
+          '#FFE600'
+        ],
+        borderColor: '#131418',
+        borderWidth: 2
       }]
     },
     options: {
@@ -171,46 +190,7 @@
       plugins: {
         legend: {
           position: 'right',
-          labels: { color: '#94a3b8', font: { size: 11 } }
-        }
-      }
-    }
-  });
-
-  // Severity Bar Chart
-  const sevData = {{ analytics.severity_distribution|tojson }};
-  new Chart(document.getElementById('severityBarChart').getContext('2d'), {
-    type: 'bar',
-    data: {
-      labels: Object.keys(sevData),
-      datasets: [{
-        label: 'Incidents by Severity',
-        data: Object.values(sevData),
-        backgroundColor: [
-          'rgba(239, 68, 68, 0.75)',
-          'rgba(245, 158, 11, 0.75)',
-          'rgba(59, 130, 246, 0.75)'
-        ],
-        borderWidth: 1,
-        borderColor: ['#ef4444', '#f59e0b', '#3b82f6'],
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false }
-      },
-      scales: {
-        x: {
-          grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#94a3b8' }
-        },
-        y: {
-          beginAtZero: true,
-          grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#94a3b8', stepSize: 1 }
+          labels: { color: '#9CA3AF', font: { size: 11 } }
         }
       }
     }
