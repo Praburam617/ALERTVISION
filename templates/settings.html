@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Surveillance Settings & Profiles{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Surveillance Profiles & Rules</h3>
+    <p class="text-muted small mb-0">Configure Industry-Specific Threat Detection Modes, Thresholds, and Virtual Zones</p>
+  </div>
+  <button class="btn btn-cyber" onclick="saveActiveSettings()">
+    <i class="bi bi-floppy-fill me-1"></i> Save Configuration
+  </button>
+</div>
+
+<!-- Industry Profiles Selection Cards -->
+<div class="card-dark mb-4">
+  <h6 class="fw-bold mb-3 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+    <i class="bi bi-building me-1 text-info"></i> Industry Surveillance Profiles
+  </h6>
+
+  <div class="row g-3">
+    {% for prof in profiles %}
+    <div class="col-md-6 col-lg-3">
+      <div class="p-3 rounded border h-100 d-flex flex-column justify-content-between profile-card {% if prof.is_active %}active-profile{% endif %}" 
+           id="prof-card-{{ prof.id }}" 
+           onclick="selectProfile('{{ prof.id }}')"
+           style="background-color: var(--bg-surface); border-color: {% if prof.is_active %}var(--accent-cyan){% else %}var(--border-color){% endif %} !important; cursor: pointer; transition: all 0.2s;">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="fw-bold text-white">{{ prof.name }}</span>
+            {% if prof.is_active %}
+            <span class="badge bg-info text-dark" id="badge-active-{{ prof.id }}">ACTIVE</span>
+            {% else %}
+            <span class="badge bg-dark border text-muted" id="badge-active-{{ prof.id }}">Select</span>
+            {% endif %}
+          </div>
+          <p class="text-muted small mb-3" style="font-size: 0.78rem;">{{ prof.description }}</p>
+        </div>
+
+        <div>
+          <div class="text-muted text-uppercase mb-1" style="font-size: 0.68rem; letter-spacing: 0.5px;">Enabled Modules:</div>
+          <div class="d-flex flex-wrap gap-1">
+            {% for mod, state in prof.modules.items() %}
+              {% if state.enabled %}
+              <span class="badge bg-dark border text-info" style="font-size: 0.65rem; border-color: var(--border-color) !important;">
+                {{ mod.replace('_', ' ').title() }}
+              </span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Active Profile Module Customization -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card-dark h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+          <i class="bi bi-shield-check text-cyan me-1"></i> Active Detection Modules (<span id="activeProfTitle">{{ active_profile.name }}</span>)
+        </h6>
+        <span class="badge bg-dark border text-success" style="border-color: var(--border-color) !important;">
+          CPU Model Ready
+        </span>
+      </div>
+
+      <div class="row g-3" id="modulesContainer">
+        {% for mod_key, mod_info in active_profile.modules.items() %}
+        <div class="col-md-6">
+          <div class="p-2 rounded border" style="background-color: var(--bg-surface); border-color: var(--border-color) !important;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-semibold text-white small">{{ mod_key.replace('_', ' ').title() }}</span>
+              <span class="badge {% if mod_info.status == 'Ready' %}badge-success{% else %}badge-warning{% endif %}" style="font-size: 0.65rem;">
+                {{ mod_info.status }}
+              </span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="text-muted" style="font-size: 0.72rem;">Min Confidence: {{ (mod_info.threshold * 100)|int }}%</span>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input module-toggle" type="checkbox" data-mod="{{ mod_key }}" {% if mod_info.enabled %}checked{% endif %}>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Parameters & Restricted Zone -->
+  <div class="col-lg-5">
+    <div class="card-dark h-100">
+      <h6 class="fw-bold mb-3 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+        <i class="bi bi-sliders2 text-warning me-1"></i> Global Surveillance Parameters
+      </h6>
+
+      <div class="mb-3">
+        <label class="form-label small text-muted text-uppercase fw-semibold d-flex justify-content-between">
+          <span>AI Detection Sensitivity</span>
+          <span class="text-info fw-bold" id="sensitivityVal">{{ (active_profile.sensitivity * 100)|int }}%</span>
+        </label>
+        <input type="range" class="form-range" id="sensitivitySlider" min="10" max="95" value="{{ (active_profile.sensitivity * 100)|int }}" oninput="document.getElementById('sensitivityVal').innerText = this.value + '%'">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small text-muted text-uppercase fw-semibold d-flex justify-content-between">
+          <span>Alert Cooldown Window</span>
+          <span class="text-warning fw-bold" id="cooldownVal">{{ active_profile.alert_cooldown }} seconds</span>
+        </label>
+        <input type="range" class="form-range" id="cooldownSlider" min="5" max="60" value="{{ active_profile.alert_cooldown }}" oninput="document.getElementById('cooldownVal').innerText = this.value + ' seconds'">
+        <div class="text-muted" style="font-size: 0.72rem;">Suppresses duplicate notifications for continuous events within this window.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small text-muted text-uppercase fw-semibold">Virtual Restricted Zone (Polygon)</label>
+        <div class="border rounded p-2 text-center" style="background-color: var(--bg-surface); border-color: var(--border-color) !important;">
+          <canvas id="zonePreviewCanvas" width="280" height="130" style="background-color: #030712; border-radius: 4px; width: 100%;"></canvas>
+          <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+            <span class="text-muted small" style="font-size: 0.72rem;">Zone: Server Corridor (Active)</span>
+            <button class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.72rem;" onclick="resetZone()">
+              Redraw Zone
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let activeProfileId = '{{ active_profile.id }}';
+
+  async function selectProfile(id) {
+    try {
+      const resp = await fetch('/api/profiles/active', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile_id: id })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        window.location.reload();
+      } else {
+        alert('Failed to switch profile: ' + (data.message || 'Error'));
+      }
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  }
+
+  async function saveActiveSettings() {
+    const sensitivity = parseFloat(document.getElementById('sensitivitySlider').value) / 100.0;
+    const cooldown = parseInt(document.getElementById('cooldownSlider').value);
+
+    const modules = {};
+    document.querySelectorAll('.module-toggle').forEach(t => {
+      const k = t.getAttribute('data-mod');
+      modules[k] = {
+        enabled: t.checked,
+        status: 'Ready',
+        threshold: 0.55
+      };
+    });
+
+    try {
+      const resp = await fetch('/api/profiles/' + activeProfileId, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sensitivity: sensitivity,
+          alert_cooldown: cooldown,
+          modules: modules
+        })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        alert('Configuration saved successfully for profile: ' + activeProfileId);
+      } else {
+        alert('Save failed: ' + (data.message || 'Error'));
+      }
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  }
+
+  // Draw virtual restricted zone polygon
+  function drawZone() {
+    const canvas = document.getElementById('zonePreviewCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(30, 20);
+    ctx.lineTo(250, 20);
+    ctx.lineTo(210, 110);
+    ctx.lineTo(60, 110);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ef4444';
+    ctx.font = '10px monospace';
+    ctx.fillText('RESTRICTED POLYGON A-1', 70, 70);
+  }
+
+  function resetZone() {
+    alert('Zone boundary reset. Click on the live feed during Live Monitoring to define polygon coordinates.');
+  }
+
+  document.addEventListener('DOMContentLoaded', drawZone);
+</script>
+{% endblock %}

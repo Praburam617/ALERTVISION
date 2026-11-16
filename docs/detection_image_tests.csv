@@ -1,0 +1,13 @@
+image,imgsz,inference_ms,objects,detections
+bus.jpg,320,103,4,"person 0.85, bus 0.82, person 0.75, person 0.64"
+images1.jpg,320,118,1,car 0.95
+images2.jpg,320,119,1,motorcycle 0.94
+images3.jpg,320,111,1,truck 0.93
+images4.jpg,320,88,2,"bicycle 0.93, person 0.88"
+images5.jpg,320,90,0,none
+bus.jpg,640,172,4,"bus 0.87, person 0.87, person 0.85, person 0.83"
+images1.jpg,640,200,1,car 0.93
+images2.jpg,640,261,1,motorcycle 0.90
+images3.jpg,640,242,1,truck 0.89
+images4.jpg,640,209,2,"bicycle 0.90, person 0.90"
+images5.jpg,640,294,0,none

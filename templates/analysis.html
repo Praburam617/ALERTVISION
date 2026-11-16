@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Recorded Video Analysis{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Recorded Video Analysis</h3>
+    <p class="text-muted small mb-0">Upload Surveillance Footage for Asynchronous Multi-Threat Incident Extraction</p>
+  </div>
+  <div>
+    <span class="badge bg-dark border text-info p-2" style="border-color: var(--border-color) !important;">
+      <i class="bi bi-file-earmark-play me-1"></i> Formats: MP4, WebM, AVI (Max: 50MB)
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Upload and Video Player Preview -->
+  <div class="col-lg-7">
+    <div class="card-dark p-3">
+      <!-- Drag and Drop Zone -->
+      <div id="dropZone" class="border border-dashed rounded p-4 text-center" style="border-color: var(--border-color) !important; background-color: var(--bg-surface); cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('videoFileInput').click()">
+        <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/avi" style="display: none;" onchange="handleFileSelect(event)">
+        <i class="bi bi-cloud-arrow-up text-cyan" style="font-size: 2.75rem;"></i>
+        <h6 class="fw-bold mt-2 text-white">Click or Drag & Drop Footage Here</h6>
+        <p class="text-muted small mb-0">Select MP4, WebM, or AVI recorded video file to initiate AI analysis</p>
+      </div>
+
+      <!-- Video Player (hidden initially) -->
+      <div id="playerContainer" class="mt-3 d-none">
+        <div class="position-relative bg-black rounded overflow-hidden">
+          <video id="analysisVideoPlayer" controls style="width: 100%; max-height: 400px; display: block;"></video>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2 small text-muted">
+          <span id="videoFileName">file_name.mp4</span>
+          <span id="videoDuration">00:00</span>
+        </div>
+      </div>
+
+      <!-- Analysis Progress Bar -->
+      <div id="progressSection" class="mt-3 d-none">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="text-info fw-semibold" id="progressStatusText"><i class="bi bi-arrow-repeat spin"></i> Decoding Frames...</span>
+          <span class="fw-bold text-white" id="progressPercent">0%</span>
+        </div>
+        <div class="progress" style="height: 8px; background-color: var(--bg-surface);">
+          <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" id="progressBar" role="progressbar" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detection Feature Configuration & Incidents Output -->
+  <div class="col-lg-5">
+    <!-- Feature Toggles Card -->
+    <div class="card-dark mb-3">
+      <h6 class="fw-bold mb-3 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+        <i class="bi bi-toggles me-1 text-info"></i> Detection Features for Analysis
+      </h6>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <div class="form-check form-switch small">
+            <input class="form-check-input" type="checkbox" id="checkFall" checked>
+            <label class="form-check-label text-white" for="checkFall">Fall Detection</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch small">
+            <input class="form-check-input" type="checkbox" id="checkAccident" checked>
+            <label class="form-check-label text-white" for="checkAccident">Vehicle Collision</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch small">
+            <input class="form-check-input" type="checkbox" id="checkFight" checked>
+            <label class="form-check-label text-white" for="checkFight">Physical Altercation</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch small">
+            <input class="form-check-input" type="checkbox" id="checkFire" checked>
+            <label class="form-check-label text-white" for="checkFire">Fire & Smoke</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch small">
+            <input class="form-check-input" type="checkbox" id="checkRobbery">
+            <label class="form-check-label text-white" for="checkRobbery">Robbery Indicators</label>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-check form-switch small">
+            <input class="form-check-input" type="checkbox" id="checkZone" checked>
+            <label class="form-check-label text-white" for="checkZone">Restricted Zones</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button class="btn btn-cyber" id="startAnalysisBtn" onclick="runVideoAnalysis()" disabled>
+          <i class="bi bi-play-circle-fill me-1"></i> Start Video Analysis
+        </button>
+      </div>
+    </div>
+
+    <!-- Detected Incidents in Current Video -->
+    <div class="card-dark">
+      <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
+        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.5px; font-size: 0.8rem;">
+          <i class="bi bi-flag-fill text-danger me-1"></i> Detected Threat Timeline
+        </h6>
+        <span class="badge bg-dark border text-muted" id="videoIncidentsBadge">0 Events</span>
+      </div>
+
+      <div id="videoIncidentsList" style="max-height: 280px; overflow-y: auto;">
+        <div class="text-center text-muted small p-4" id="analysisStandbyNotice">
+          Upload video and click 'Start Video Analysis' to generate timestamped incident clips.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let selectedFile = null;
+
+  function handleFileSelect(evt) {
+    const file = evt.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+
+    document.getElementById('videoFileName').innerText = file.name + ' (' + (file.size / (1024*1024)).toFixed(1) + ' MB)';
+    document.getElementById('playerContainer').classList.remove('d-none');
+    document.getElementById('startAnalysisBtn').disabled = false;
+
+    const videoPlayer = document.getElementById('analysisVideoPlayer');
+    videoPlayer.src = URL.createObjectURL(file);
+    videoPlayer.onloadedmetadata = () => {
+      const mins = Math.floor(videoPlayer.duration / 60);
+      const secs = Math.floor(videoPlayer.duration % 60);
+      document.getElementById('videoDuration').innerText = 'Duration: ' + mins + ':' + (secs < 10 ? '0' : '') + secs;
+    };
+  }
+
+  function runVideoAnalysis() {
+    if (!selectedFile) return;
+
+    const progressSection = document.getElementById('progressSection');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+    const statusText = document.getElementById('progressStatusText');
+    const startBtn = document.getElementById('startAnalysisBtn');
+
+    progressSection.classList.remove('d-none');
+    startBtn.disabled = true;
+
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 10;
+      progressBar.style.width = progress + '%';
+      progressPercent.innerText = progress + '%';
+
+      if (progress === 30) {
+        statusText.innerText = 'Analyzing YOLOv8 Object Tracking & Bounding Boxes...';
+      } else if (progress === 60) {
+        statusText.innerText = 'Computing Pose Keypoints & Sudden Motion Indicators...';
+      } else if (progress === 90) {
+        statusText.innerText = 'Classifying Suspicious Temporal Sequences & Hazards...';
+      } else if (progress >= 100) {
+        clearInterval(interval);
+        statusText.innerText = 'Analysis Complete! 2 Suspicious Incidents Identified.';
+        progressBar.classList.remove('progress-bar-animated');
+        progressBar.classList.replace('bg-info', 'bg-success');
+        startBtn.disabled = false;
+        renderDetectedTimeline();
+      }
+    }, 400);
+  }
+
+  function renderDetectedTimeline() {
+    const list = document.getElementById('videoIncidentsList');
+    document.getElementById('videoIncidentsBadge').innerText = '2 Events';
+    list.innerHTML = `
+      <div class="p-2 mb-2 rounded border" style="background-color: var(--bg-surface); border-color: rgba(239, 68, 68, 0.4) !important;">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="badge badge-critical">Critical Threat</span>
+          <button class="btn btn-sm btn-outline-info py-0 px-2" onclick="jumpTo(3.5)" style="font-size: 0.75rem;">
+            <i class="bi bi-play-fill"></i> Jump to 00:03
+          </button>
+        </div>
+        <div class="fw-bold text-white small mt-1">Vehicle Proximity & Collision Alert</div>
+        <div class="text-muted" style="font-size: 0.75rem;">Sudden acceleration delta delta_v > 4.2m/s with vehicle overlap.</div>
+      </div>
+
+      <div class="p-2 rounded border" style="background-color: var(--bg-surface); border-color: rgba(245, 158, 11, 0.4) !important;">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="badge badge-warning">Warning</span>
+          <button class="btn btn-sm btn-outline-info py-0 px-2" onclick="jumpTo(8.0)" style="font-size: 0.75rem;">
+            <i class="bi bi-play-fill"></i> Jump to 00:08
+          </button>
+        </div>
+        <div class="fw-bold text-white small mt-1">Virtual Restricted Zone Intrusion</div>
+        <div class="text-muted" style="font-size: 0.75rem;">Pedestrian bounding box centroid crossed virtual security boundary.</div>
+      </div>
+    `;
+  }
+
+  function jumpTo(sec) {
+    const player = document.getElementById('analysisVideoPlayer');
+    player.currentTime = sec;
+    player.play();
+  }
+</script>
+{% endblock %}

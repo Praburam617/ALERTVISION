@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlertVision Dashboard</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1c2230; --muted:#6b7385; --line:#e3e6ec; --ok:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1b202b; --text:#e8ebf2; --muted:#98a1b3; --line:#2a3140; --ok:#4ade80; --bad:#f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; padding:16px 20px; border-bottom:1px solid var(--line); }
+  h1 { font-size:20px; margin:0; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  main { padding:20px; max-width:1100px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; margin-bottom:20px; }
+  .card, .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .label { font-size:12px; color:var(--muted); }
+  .value { font-size:22px; font-weight:600; margin-top:4px; word-break:break-word; }
+  .small { font-size:14px; font-weight:500; }
+  .panel { margin-bottom:16px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  #notice { color:var(--bad); font-size:13px; min-height:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AlertVision Operations</h1>
+  <span class="label">Last updated: <span id="updated">–</span></span>
+</header>
+<main>
+  <section class="grid">
+    <div class="card"><div class="label">Camera status</div><div class="value" id="camera-status">–</div></div>
+    <div class="card"><div class="label">Last camera restart</div><div class="value small" id="camera-restart">–</div></div>
+    <div class="card"><div class="label">Detection FPS</div><div class="value" id="camera-fps">–</div></div>
+    <div class="card"><div class="label">Latency (ms)</div><div class="value" id="camera-latency">–</div></div>
+    <div class="card"><div class="label">App uptime</div><div class="value" id="app-uptime">–</div></div>
+    <div class="card"><div class="label">Alerts (24h)</div><div class="value" id="alerts-24h">–</div></div>
+    <div class="card"><div class="label">Last alert</div><div class="value small" id="alerts-last">–</div></div>
+    <div class="card"><div class="label">Identities</div><div class="value" id="id-total">–</div></div>
+    <div class="card"><div class="label">Anonymised</div><div class="value" id="id-anon">–</div></div>
+    <div class="card"><div class="label">Errors (24h)</div><div class="value" id="errors-24h">–</div></div>
+    <div class="card"><div class="label">Settings version</div><div class="value" id="settings-version">–</div></div>
+    <div class="card"><div class="label">Settings last changed</div><div class="value small" id="settings-changed">–</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Alerts per hour (last 24h)</h2>
+    <canvas id="alertsChart" height="110"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Detection FPS (since page opened)</h2>
+    <canvas id="fpsChart" height="90"></canvas>
+  </section>
+  <p id="notice" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API_URL = {{ url_for('dashboard.api_metrics')|tojson }};
+  var REFRESH_MS = {{ refresh_seconds|int }} * 1000;
+  var MAX_FPS_POINTS = 40;
+
+  function el(id) { return document.getElementById(id); }
+  function setText(id, v) {
+    var node = el(id);
+    if (node) { node.textContent = (v === null || v === undefined || v === "") ? "–" : String(v); }
+  }
+  function fmtTime(iso) {
+    if (!iso) { return "–"; }
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? "–" : d.toLocaleString();
+  }
+  function fmtDur(s) {
+    if (typeof s !== "number") { return "–"; }
+    var d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    return (d ? d + "d " : "") + ((h || d) ? h + "h " : "") + m + "m";
+  }
+
+  var alertsChart = null, fpsChart = null, fpsLabels = [], fpsValues = [];
+
+  function ensureCharts() {
+    if (typeof Chart === "undefined") {
+      setText("notice", "Chart.js could not be loaded; numbers still update.");
+      return false;
+    }
+    if (!alertsChart) {
+      alertsChart = new Chart(el("alertsChart"), {
+        type: "bar",
+        data: { labels: [], datasets: [{ label: "Alerts", data: [], backgroundColor: "#3b82f6" }] },
+        options: { responsive: true, animation: false, plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      fpsChart = new Chart(el("fpsChart"), {
+        type: "line",
+        data: { labels: [], datasets: [{ label: "FPS", data: [], borderColor: "#16a34a", tension: 0.25, pointRadius: 2 }] },
+        options: { responsive: true, animation: false, plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true } } }
+      });
+    }
+    return true;
+  }
+
+  function render(m) {
+    var cam = m.camera || {}, al = m.alerts || {}, ids = m.identities || {}, st = m.settings || {};
+    setText("camera-status", cam.status);
+    var statusNode = el("camera-status");
+    statusNode.className = "value " + (String(cam.status).toLowerCase() === "running" ? "ok" : (cam.status ? "bad" : ""));
+    setText("camera-restart", fmtTime(cam.last_restart));
+    setText("camera-fps", cam.fps);
+    setText("camera-latency", cam.latency_ms);
+    setText("app-uptime", fmtDur(m.app_uptime_seconds));
+    setText("alerts-24h", al.last_24h);
+    setText("alerts-last", fmtTime(al.last_alert));
+    setText("id-total", ids.total);
+    setText("id-anon", ids.anonymised);
+    setText("errors-24h", m.errors_24h);
+    setText("settings-version", st.version);
+    setText("settings-changed", fmtTime(st.last_changed));
+    setText("updated", new Date().toLocaleTimeString());
+
+    var bad = [];
+    var src = m.sources || {};
+    Object.keys(src).forEach(function (k) { if (src[k] === "error") { bad.push(k); } });
+    setText("notice", bad.length ? "Data source error: " + bad.join(", ") : "");
+
+    if (!ensureCharts()) { return; }
+    var hourly = (al.hourly || {});
+    alertsChart.data.labels = (hourly.labels || []).map(function (l) { return new Date(l).getHours() + ":00"; });
+    alertsChart.data.datasets[0].data = hourly.counts || [];
+    alertsChart.update();
+
+    if (typeof cam.fps === "number") {
+      fpsLabels.push(new Date().toLocaleTimeString());
+      fpsValues.push(cam.fps);
+      if (fpsLabels.length > MAX_FPS_POINTS) { fpsLabels.shift(); fpsValues.shift(); }
+      fpsChart.data.labels = fpsLabels.slice();
+      fpsChart.data.datasets[0].data = fpsValues.slice();
+      fpsChart.update();
+    }
+  }
+
+  function poll() {
+    fetch(API_URL, { credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (!r.ok) { throw new Error("HTTP " + r.status); }
+        return r.json();
+      })
+      .then(render)
+      .catch(function (e) { setText("notice", "Could not load metrics (" + e.message + ")"); })
+      .then(function () { setTimeout(poll, REFRESH_MS); });
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

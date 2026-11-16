@@ -1,0 +1,20 @@
+# Deep learning
+torch==2.2.2
+torchvision==0.17.2
+# Core vision
+numpy==1.26.4
+opencv-python==4.9.0.80
+Pillow==10.2.0
+ultralytics>=8.2.0
+facenet-pytorch==2.6.0
+# Backend
+Flask==3.0.3
+# Biometric encryption
+cryptography>=42.0.0
+# LSTM data and evaluation
+pandas==2.2.2
+scikit-learn==1.4.2
+matplotlib==3.8.4
+# Config and testing
+python-dotenv==1.0.1
+pytest==8.2.0

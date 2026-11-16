@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}403 Forbidden - AlertVision 2.0{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <div class="mb-3">
+    <i class="bi bi-shield-slash-fill text-danger" style="font-size: 4rem;"></i>
+  </div>
+  <h2 class="fw-bold text-white mb-2">403 - Access Restricted</h2>
+  <p class="text-muted max-w-sm mx-auto mb-4" style="max-width: 480px;">
+    Your current user role does not possess the clearance level required to access this surveillance sector or management endpoint.
+  </p>
+  <a href="{{ url_for('views.dashboard_page') }}" class="btn btn-cyber">
+    <i class="bi bi-arrow-left me-1"></i> Return to Dashboard
+  </a>
+</div>
+{% endblock %}

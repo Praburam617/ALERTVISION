@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Center{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Incident Review & Triage Center</h3>
+    <p class="text-muted small mb-0">Audit, Verify, and Triage AI-Flagged Security Incidents</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/api/analytics/export/csv" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-filetype-csv me-1"></i> Export CSV
+    </a>
+    <a href="/api/analytics/export/pdf" class="btn btn-sm btn-outline-info">
+      <i class="bi bi-file-earmark-pdf me-1"></i> Official PDF Report
+    </a>
+  </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="card-dark mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-3">
+      <label class="form-label small text-muted text-uppercase fw-semibold mb-1">Filter by Status</label>
+      <select class="form-select form-select-sm bg-dark text-white border" id="statusFilter" onchange="filterIncidents()" style="border-color: var(--border-color);">
+        <option value="">All Statuses ({{ analytics.total_incidents }})</option>
+        <option value="Pending Review">Pending Review ({{ analytics.pending_incidents }})</option>
+        <option value="Confirmed">Confirmed ({{ analytics.confirmed_incidents }})</option>
+        <option value="False Alert">False Alert ({{ analytics.false_alerts }})</option>
+        <option value="Resolved">Resolved ({{ analytics.resolved_incidents }})</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label small text-muted text-uppercase fw-semibold mb-1">Filter by Severity</label>
+      <select class="form-select form-select-sm bg-dark text-white border" id="severityFilter" onchange="filterIncidents()" style="border-color: var(--border-color);">
+        <option value="">All Severities</option>
+        <option value="Critical">Critical Threats</option>
+        <option value="Warning">Warning Alerts</option>
+        <option value="Info">Informational</option>
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label small text-muted text-uppercase fw-semibold mb-1">Search Keywords</label>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-dark border text-muted" style="border-color: var(--border-color);"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control bg-dark text-white border" id="searchFilter" placeholder="Search ID, camera or category..." onkeyup="filterIncidents()" style="border-color: var(--border-color);">
+      </div>
+    </div>
+
+    <div class="col-md-2 text-end pt-3">
+      <button class="btn btn-sm btn-outline-secondary w-100" onclick="resetFilters()">Reset Filters</button>
+    </div>
+  </div>
+</div>
+
+<!-- Incidents Table -->
+<div class="card-dark">
+  <div class="table-responsive">
+    <table class="table table-dark-custom align-middle" id="incidentsTable">
+      <thead>
+        <tr>
+          <th>Incident ID</th>
+          <th>Threat Category</th>
+          <th>Severity</th>
+          <th>Detected Source</th>
+          <th>Time (UTC)</th>
+          <th>Confidence</th>
+          <th>Review Status</th>
+          <th class="text-end">Triage / Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inc in incidents %}
+        <tr class="incident-row" data-id="{{ inc.id }}" data-status="{{ inc.status }}" data-severity="{{ inc.severity }}" data-search="{{ inc.incident_code }} {{ inc.category }} {{ inc.source_name }}">
+          <td>
+            <span class="font-monospace text-info fw-bold">{{ inc.incident_code }}</span>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ inc.category }}</div>
+            <div class="text-muted small text-truncate" style="max-width: 250px;">{{ inc.summary }}</div>
+          </td>
+          <td>
+            {% if inc.severity == 'Critical' %}
+            <span class="badge badge-critical px-2 py-1"><i class="bi bi-exclamation-octagon-fill me-1"></i>Critical</span>
+            {% elif inc.severity == 'Warning' %}
+            <span class="badge badge-warning px-2 py-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Warning</span>
+            {% else %}
+            <span class="badge badge-info px-2 py-1">Info</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">
+            <div><i class="bi bi-camera-video me-1"></i>{{ inc.source_name }}</div>
+            {% if inc.video_timestamp %}<div class="text-info font-monospace">@ {{ inc.video_timestamp }}</div>{% endif %}
+          </td>
+          <td class="text-muted small">
+            {{ inc.created_at[:19].replace('T', ' ') }}
+          </td>
+          <td>
+            {% if inc.confidence %}
+            <span class="fw-bold text-white">{{ (inc.confidence * 100)|round|int }}%</span>
+            {% else %}
+            <span class="text-muted">N/A</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if inc.status == 'Confirmed' %}
+            <span class="badge badge-success px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Confirmed</span>
+            {% elif inc.status == 'False Alert' %}
+            <span class="badge bg-secondary px-2 py-1"><i class="bi bi-x-circle me-1"></i>False Alert</span>
+            {% elif inc.status == 'Resolved' %}
+            <span class="badge badge-info px-2 py-1"><i class="bi bi-patch-check-fill me-1"></i>Resolved</span>
+            {% else %}
+            <span class="badge badge-warning px-2 py-1"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-cyber" onclick="openReviewModal({{ inc|tojson }})">
+              <i class="bi bi-pencil-square me-1"></i> Review
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);">
+      <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-shield-lock-fill text-info me-1"></i> Incident Review: <span id="modalIncidentCode" class="font-monospace text-info"></span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-7">
+            <!-- Simulated Evidence Screenshot placeholder -->
+            <div class="border rounded p-3 text-center mb-3 position-relative" style="background-color: #050811; border-color: var(--border-color) !important; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+              <i class="bi bi-camera text-muted" style="font-size: 3rem;"></i>
+              <div class="text-muted small mt-2">Surveillance Frame Capture (Secured)</div>
+              <div class="badge bg-dark border mt-1" style="border-color: var(--border-color) !important;">
+                AES-256 Secured Vault Hash
+              </div>
+            </div>
+
+            <div class="p-2 rounded border" style="background-color: var(--bg-surface); border-color: var(--border-color) !important; font-size: 0.85rem;">
+              <div class="fw-bold text-info mb-1"><i class="bi bi-info-circle me-1"></i> Automated AI Summary:</div>
+              <div id="modalSummary" class="text-white"></div>
+            </div>
+          </div>
+
+          <div class="col-md-5">
+            <input type="hidden" id="modalIncidentId">
+            
+            <div class="mb-3">
+              <label class="form-label small text-muted text-uppercase fw-semibold">Threat Category</label>
+              <div class="fw-bold" id="modalCategory"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted text-uppercase fw-semibold">Assigned Severity</label>
+              <div id="modalSeverity"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted text-uppercase fw-semibold">Source & Sensor</label>
+              <div class="small" id="modalSource"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted text-uppercase fw-semibold">Officer Triage Status</label>
+              <select class="form-select bg-dark text-white border" id="modalStatusSelect" style="border-color: var(--border-color);">
+                <option value="Pending Review">Pending Review</option>
+                <option value="Confirmed">Confirmed Incident</option>
+                <option value="False Alert">False Alert (Discard)</option>
+                <option value="Resolved">Resolved / Closed</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-muted text-uppercase fw-semibold">Audit Review Notes</label>
+              <textarea class="form-control bg-dark text-white border" id="modalNotes" rows="3" placeholder="Enter findings or dispatch log..." style="border-color: var(--border-color);"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-cyber" onclick="saveIncidentReview()">
+          <i class="bi bi-check2-circle me-1"></i> Commit Incident Review
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let reviewModalInstance = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    reviewModalInstance = new bootstrap.Modal(document.getElementById('reviewModal'));
+  });
+
+  function openReviewModal(inc) {
+    document.getElementById('modalIncidentId').value = inc.id;
+    document.getElementById('modalIncidentCode').innerText = inc.incident_code;
+    document.getElementById('modalCategory').innerText = inc.category;
+    document.getElementById('modalSeverity').innerHTML = '<span class="badge badge-' + inc.severity.toLowerCase() + '">' + inc.severity + '</span>';
+    document.getElementById('modalSource').innerText = inc.source_name + (inc.video_timestamp ? ' (' + inc.video_timestamp + ')' : '');
+    document.getElementById('modalSummary').innerText = inc.summary;
+    document.getElementById('modalStatusSelect').value = inc.status;
+    document.getElementById('modalNotes').value = inc.notes || '';
+
+    reviewModalInstance.show();
+  }
+
+  async function saveIncidentReview() {
+    const id = document.getElementById('modalIncidentId').value;
+    const status = document.getElementById('modalStatusSelect').value;
+    const notes = document.getElementById('modalNotes').value;
+
+    try {
+      const resp = await fetch('/api/incidents/' + id + '/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: status, notes: notes })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        reviewModalInstance.hide();
+        window.location.reload();
+      } else {
+        alert('Review update failed: ' + (data.message || 'Error occurred'));
+      }
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  }
+
+  function filterIncidents() {
+    const status = document.getElementById('statusFilter').value.toLowerCase();
+    const severity = document.getElementById('severityFilter').value.toLowerCase();
+    const search = document.getElementById('searchFilter').value.toLowerCase();
+
+    const rows = document.querySelectorAll('.incident-row');
+    rows.forEach(r => {
+      const rStatus = r.getAttribute('data-status').toLowerCase();
+      const rSeverity = r.getAttribute('data-severity').toLowerCase();
+      const rSearch = r.getAttribute('data-search').toLowerCase();
+
+      const matchStatus = !status || rStatus === status;
+      const matchSeverity = !severity || rSeverity === severity;
+      const matchSearch = !search || rSearch.includes(search);
+
+      r.style.display = (matchStatus && matchSeverity && matchSearch) ? '' : 'none';
+    });
+  }
+
+  function resetFilters() {
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('severityFilter').value = '';
+    document.getElementById('searchFilter').value = '';
+    filterIncidents();
+  }
+</script>
+{% endblock %}
