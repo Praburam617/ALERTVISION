@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS incidents (
     confidence      REAL,
     screenshot_path TEXT,
     video_clip_path TEXT,
+    evidence_hash   TEXT,
+    detection_type  TEXT DEFAULT 'heuristic_rule',
     summary         TEXT NOT NULL,
     reviewed_by     TEXT,
     reviewed_at     TEXT,
@@ -77,6 +79,33 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     details    TEXT,
     ip_address TEXT,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notification_settings (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id            INTEGER DEFAULT 1,
+    primary_email      TEXT NOT NULL DEFAULT 'admin@alertvision.local',
+    secondary_email    TEXT DEFAULT '',
+    phone_number       TEXT DEFAULT '',
+    email_enabled      INTEGER NOT NULL DEFAULT 1,
+    push_enabled       INTEGER NOT NULL DEFAULT 1,
+    sms_enabled        INTEGER NOT NULL DEFAULT 0,
+    severity_critical  INTEGER NOT NULL DEFAULT 1,
+    severity_warning   INTEGER NOT NULL DEFAULT 1,
+    severity_info      INTEGER NOT NULL DEFAULT 0,
+    categories_json    TEXT NOT NULL DEFAULT '["Vehicle Proximity & Collision Alert", "Fall & Collapse Alert", "Physical Altercation Alert", "Virtual Restricted Zone Intrusion", "Fire and Smoke Indicator", "Unattended Object Alert"]',
+    updated_at         TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notification_history (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    incident_id INTEGER,
+    channel     TEXT NOT NULL,
+    destination TEXT NOT NULL,
+    subject     TEXT NOT NULL,
+    status      TEXT NOT NULL,
+    details     TEXT,
+    created_at  TEXT NOT NULL
 );
 """
 
@@ -249,6 +278,22 @@ DEFAULT_PROFILES = [
 ]
 
 
+def _normalize_profile_modules(modules: Any) -> Dict[str, Any]:
+    if not isinstance(modules, dict):
+        return {}
+    normalized = dict(modules)
+    for k, v in list(normalized.items()):
+        if isinstance(v, dict):
+            th = v.get("threshold", v.get("confidence_threshold", 0.50))
+            v["threshold"] = float(th)
+            v["confidence_threshold"] = float(th)
+    if "vehicle_accident" in normalized and "vehicle_collision" not in normalized:
+        normalized["vehicle_collision"] = dict(normalized["vehicle_accident"])
+    elif "vehicle_collision" in normalized and "vehicle_accident" not in normalized:
+        normalized["vehicle_accident"] = dict(normalized["vehicle_collision"])
+    return normalized
+
+
 class Database:
     """Thread-safe Database manager for AlertVision 2.0."""
 
@@ -274,6 +319,15 @@ class Database:
     def _init_db(self):
         with self._connect() as conn:
             conn.executescript(_INIT_SCHEMA)
+            # Automatic schema migration for existing SQLite databases
+            for col_def in [
+                ("evidence_hash", "TEXT"),
+                ("detection_type", "TEXT DEFAULT 'heuristic_rule'"),
+            ]:
+                try:
+                    conn.execute(f"ALTER TABLE incidents ADD COLUMN {col_def[0]} {col_def[1]}")
+                except sqlite3.OperationalError:
+                    pass  # Column already exists
             # Seed default users if empty
             cursor = conn.execute("SELECT COUNT(*) FROM users")
             if cursor.fetchone()[0] == 0:
@@ -282,6 +336,8 @@ class Database:
             cursor = conn.execute("SELECT COUNT(*) FROM surveillance_profiles")
             if cursor.fetchone()[0] == 0:
                 self._seed_default_profiles(conn)
+            # Automatic cleanup of repetitive demo test incidents
+            conn.execute("DELETE FROM incidents WHERE source_name = 'person01_walking_d1_uncomp.avi' OR incident_code LIKE 'INC-20261116-%'")
             # Seed initial sample incidents if empty
             cursor = conn.execute("SELECT COUNT(*) FROM incidents")
             if cursor.fetchone()[0] == 0:
@@ -509,8 +565,8 @@ class Database:
         with self._connect() as conn:
             cur = conn.execute(
                 """INSERT INTO incidents
-                (incident_code, category, severity, status, source_type, source_name, video_timestamp, created_at, confidence, screenshot_path, video_clip_path, summary, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (incident_code, category, severity, status, source_type, source_name, video_timestamp, created_at, confidence, screenshot_path, video_clip_path, evidence_hash, detection_type, summary, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     code,
                     data.get("category", "Unspecified Activity"),
@@ -523,6 +579,8 @@ class Database:
                     data.get("confidence"),
                     data.get("screenshot_path"),
                     data.get("video_clip_path"),
+                    data.get("evidence_hash"),
+                    data.get("detection_type", "heuristic_rule"),
                     data.get("summary", "Automated alert generated by AlertVision 2.0."),
                     data.get("notes"),
                 ),
@@ -572,6 +630,9 @@ class Database:
             "confirmed_incidents": confirmed,
             "false_alerts": false_alerts,
             "resolved_incidents": resolved,
+            "categories": categories,
+            "severities": severities,
+            "statuses": statuses,
             "category_distribution": categories,
             "severity_distribution": severities,
             "status_distribution": statuses,
@@ -586,7 +647,7 @@ class Database:
             profiles = []
             for r in rows:
                 item = dict(r)
-                item["modules"] = json.loads(item["modules_json"])
+                item["modules"] = _normalize_profile_modules(json.loads(item["modules_json"]))
                 item["restricted_zones"] = json.loads(item["restricted_zones_json"])
                 del item["modules_json"]
                 del item["restricted_zones_json"]
@@ -599,7 +660,7 @@ class Database:
             if not row:
                 return None
             item = dict(row)
-            item["modules"] = json.loads(item["modules_json"])
+            item["modules"] = _normalize_profile_modules(json.loads(item["modules_json"]))
             item["restricted_zones"] = json.loads(item["restricted_zones_json"])
             del item["modules_json"]
             del item["restricted_zones_json"]
@@ -611,7 +672,7 @@ class Database:
             if not row:
                 row = conn.execute("SELECT * FROM surveillance_profiles WHERE id = 'custom'").fetchone()
             item = dict(row)
-            item["modules"] = json.loads(item["modules_json"])
+            item["modules"] = _normalize_profile_modules(json.loads(item["modules_json"]))
             item["restricted_zones"] = json.loads(item["restricted_zones_json"])
             del item["modules_json"]
             del item["restricted_zones_json"]
@@ -626,10 +687,60 @@ class Database:
             )
             return cur.rowcount > 0
 
+    def purge_duplicate_demo_incidents(self) -> int:
+        """Purge repetitive demonstration records from operational database."""
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM incidents WHERE source_name = 'person01_walking_d1_uncomp.avi' OR incident_code LIKE 'INC-20261116-%'"
+            )
+            return cur.rowcount
+
+    def reset_profiles_to_defaults(self):
+        """Restore surveillance profiles to system defaults."""
+        with self._connect() as conn:
+            conn.execute("DELETE FROM surveillance_profiles")
+            self._seed_default_profiles(conn)
+
     def update_profile(self, profile_id: str, updates: Dict[str, Any]) -> bool:
         with self._connect() as conn:
-            fields = []
-            params = []
+            row = conn.execute("SELECT * FROM surveillance_profiles WHERE id = ?", (profile_id,)).fetchone()
+            if not row:
+                return False
+            
+            existing_modules = json.loads(row["modules_json"]) if row["modules_json"] else {}
+            
+            if "fall_threshold" in updates:
+                th = float(updates["fall_threshold"])
+                if "fall_detection" not in existing_modules:
+                    existing_modules["fall_detection"] = {"enabled": True, "status": "Ready"}
+                existing_modules["fall_detection"]["threshold"] = th
+                existing_modules["fall_detection"]["confidence_threshold"] = th
+                
+            if "collision_threshold" in updates:
+                th = float(updates["collision_threshold"])
+                for col_k in ("vehicle_collision", "vehicle_accident"):
+                    if col_k not in existing_modules:
+                        existing_modules[col_k] = {"enabled": True, "status": "Ready"}
+                    existing_modules[col_k]["threshold"] = th
+                    existing_modules[col_k]["confidence_threshold"] = th
+
+            if "fall_enabled" in updates:
+                if "fall_detection" not in existing_modules:
+                    existing_modules["fall_detection"] = {"status": "Ready", "threshold": 0.45}
+                existing_modules["fall_detection"]["enabled"] = bool(updates["fall_enabled"])
+
+            if "collision_enabled" in updates:
+                for col_k in ("vehicle_collision", "vehicle_accident"):
+                    if col_k not in existing_modules:
+                        existing_modules[col_k] = {"status": "Ready", "threshold": 0.45}
+                    existing_modules[col_k]["enabled"] = bool(updates["collision_enabled"])
+
+            if "modules" in updates and isinstance(updates["modules"], dict):
+                existing_modules.update(updates["modules"])
+
+            fields = ["modules_json = ?"]
+            params = [json.dumps(existing_modules)]
+
             if "name" in updates:
                 fields.append("name = ?")
                 params.append(updates["name"])
@@ -642,9 +753,6 @@ class Database:
             if "alert_cooldown" in updates:
                 fields.append("alert_cooldown = ?")
                 params.append(int(updates["alert_cooldown"]))
-            if "modules" in updates:
-                fields.append("modules_json = ?")
-                params.append(json.dumps(updates["modules"]))
             if "restricted_zones" in updates:
                 fields.append("restricted_zones_json = ?")
                 params.append(json.dumps(updates["restricted_zones"]))
@@ -673,3 +781,133 @@ class Database:
                 "SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()
             return [dict(r) for r in rows]
+
+    # -------------------------------------------------------------
+    # Notification Settings & Delivery History
+    # -------------------------------------------------------------
+    def get_notification_settings(self, user_id: int = 1) -> Dict[str, Any]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM notification_settings WHERE user_id = ? ORDER BY id ASC LIMIT 1", (user_id,)).fetchone()
+            if not row:
+                now = _now()
+                # Fetch default email from users table if available
+                u_row = conn.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
+                default_email = u_row["email"] if u_row else "admin@alertvision.local"
+                conn.execute(
+                    """INSERT INTO notification_settings 
+                    (user_id, primary_email, secondary_email, phone_number, email_enabled, push_enabled, sms_enabled,
+                     severity_critical, severity_warning, severity_info, categories_json, updated_at)
+                    VALUES (?, ?, '', '', 1, 1, 0, 1, 1, 0, ?, ?)""",
+                    (user_id, default_email, json.dumps([
+                        "Vehicle Proximity & Collision Alert",
+                        "Fall & Collapse Alert",
+                        "Physical Altercation Alert",
+                        "Virtual Restricted Zone Intrusion",
+                        "Fire and Smoke Indicator",
+                        "Unattended Object Alert"
+                    ]), now)
+                )
+                row = conn.execute("SELECT * FROM notification_settings WHERE user_id = ? ORDER BY id ASC LIMIT 1", (user_id,)).fetchone()
+
+            res = dict(row)
+            try:
+                res["categories"] = json.loads(res.get("categories_json", "[]"))
+            except Exception:
+                res["categories"] = []
+            res["email_enabled"] = bool(res.get("email_enabled", 1))
+            res["push_enabled"] = bool(res.get("push_enabled", 1))
+            res["sms_enabled"] = bool(res.get("sms_enabled", 0))
+            res["severity_critical"] = bool(res.get("severity_critical", 1))
+            res["severity_warning"] = bool(res.get("severity_warning", 1))
+            res["severity_info"] = bool(res.get("severity_info", 0))
+            return res
+
+    def update_notification_settings(self, data: Dict[str, Any], user_id: int = 1) -> Dict[str, Any]:
+        # Ensure row exists
+        self.get_notification_settings(user_id)
+        now = _now()
+        categories = data.get("categories")
+        if categories is None:
+            categories_json = None
+        elif isinstance(categories, list):
+            categories_json = json.dumps(categories)
+        else:
+            categories_json = str(categories)
+
+        with self._connect() as conn:
+            conn.execute(
+                """UPDATE notification_settings SET
+                    primary_email = COALESCE(?, primary_email),
+                    secondary_email = COALESCE(?, secondary_email),
+                    phone_number = COALESCE(?, phone_number),
+                    email_enabled = COALESCE(?, email_enabled),
+                    push_enabled = COALESCE(?, push_enabled),
+                    sms_enabled = COALESCE(?, sms_enabled),
+                    severity_critical = COALESCE(?, severity_critical),
+                    severity_warning = COALESCE(?, severity_warning),
+                    severity_info = COALESCE(?, severity_info),
+                    categories_json = COALESCE(?, categories_json),
+                    updated_at = ?
+                WHERE user_id = ?""",
+                (
+                    data.get("primary_email"),
+                    data.get("secondary_email"),
+                    data.get("phone_number"),
+                    1 if data.get("email_enabled") else (0 if "email_enabled" in data else None),
+                    1 if data.get("push_enabled") else (0 if "push_enabled" in data else None),
+                    1 if data.get("sms_enabled") else (0 if "sms_enabled" in data else None),
+                    1 if data.get("severity_critical") else (0 if "severity_critical" in data else None),
+                    1 if data.get("severity_warning") else (0 if "severity_warning" in data else None),
+                    1 if data.get("severity_info") else (0 if "severity_info" in data else None),
+                    categories_json,
+                    now,
+                    user_id
+                )
+            )
+        return self.get_notification_settings(user_id)
+
+    def record_notification_history(
+        self,
+        channel: str,
+        destination: str,
+        subject: str,
+        status: str,
+        details: Optional[str] = None,
+        incident_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        now = _now()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """INSERT INTO notification_history 
+                (incident_id, channel, destination, subject, status, details, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (incident_id, channel, destination, subject, status, details, now)
+            )
+            rec_id = cur.lastrowid
+            row = conn.execute("SELECT * FROM notification_history WHERE id = ?", (rec_id,)).fetchone()
+            return dict(row)
+
+    def list_notification_history(self, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM notification_history ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def find_existing_incident_for_video(
+        self,
+        category: str,
+        source_clean_name: str,
+        video_timestamp: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Check if an identical incident was already created for this video footage to prevent duplication."""
+        with self._connect() as conn:
+            # Match by source name containing the core video filename and same category
+            sql = "SELECT * FROM incidents WHERE category = ? AND (source_name LIKE ? OR source_name = ?)"
+            params = [category, f"%{source_clean_name}%", source_clean_name]
+            if video_timestamp:
+                sql += " AND video_timestamp = ?"
+                params.append(video_timestamp)
+            sql += " ORDER BY id DESC LIMIT 1"
+            row = conn.execute(sql, tuple(params)).fetchone()
+            return dict(row) if row else None

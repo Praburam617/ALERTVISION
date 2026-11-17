@@ -1,36 +1,37 @@
 {% extends "base.html" %}
 
 {% block title %}User Management{% endblock %}
+{% block header_title %}User Management{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h3 class="fw-bold mb-1 text-white" style="letter-spacing: -0.5px;">User Access & Role-Based Authorization</h3>
-    <p class="text-muted small mb-0">Manage Operator Credentials, Cryptographic Password Policies, and Access Tiers</p>
+    <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">User Management</h4>
+    <p class="text-secondary small mb-0">Manage user accounts, roles, and access permissions</p>
   </div>
-  <button class="btn-yellow" data-bs-toggle="modal" data-bs-target="#createUserModal">
-    <i class="bi bi-person-plus-fill me-1"></i> Provision New User
+  <button class="btn-primary-action" data-bs-toggle="modal" data-bs-target="#createUserModal">
+    <i class="bi bi-person-plus-fill"></i> Create User
   </button>
 </div>
 
 <!-- Users Table Card -->
-<div class="card-dark mb-4">
-  <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
-    <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
-      <i class="bi bi-people-fill text-warning me-1"></i> Registered Surveillance Operators
+<div class="surv-card mb-4 p-0">
+  <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--border-light) !important;">
+    <h6 class="surv-card-title">
+      <i class="bi bi-people-fill text-primary me-1"></i> Registered Users
     </h6>
-    <span class="badge bg-dark border text-muted" style="border-color: var(--border-color) !important;">
+    <span class="badge-neutral">
       {{ users_list|length }} Accounts
     </span>
   </div>
 
   <div class="table-responsive">
-    <table class="table table-dark-custom align-middle">
+    <table class="surv-table align-middle">
       <thead>
         <tr>
-          <th>User</th>
-          <th>Role Tier</th>
-          <th>Account Status</th>
+          <th>User Name &amp; Email</th>
+          <th>Role</th>
+          <th>Status</th>
           <th>Created Date</th>
           <th>Last Login (UTC)</th>
           <th class="text-end">Actions</th>
@@ -40,29 +41,29 @@
         {% for u in users_list %}
         <tr>
           <td>
-            <div class="fw-semibold text-white">{{ u.full_name }}</div>
-            <div class="text-muted small font-monospace">{{ u.email }}</div>
+            <div class="fw-semibold text-dark">{{ u.full_name }}</div>
+            <div class="text-secondary small font-monospace">{{ u.email }}</div>
           </td>
           <td>
             {% if u.role == 'admin' %}
-            <span class="badge bg-danger px-2 py-1"><i class="bi bi-shield-fill-check me-1"></i>Administrator</span>
+            <span class="badge" style="background-color: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;"><i class="bi bi-shield-fill-check me-1"></i>Administrator</span>
             {% elif u.role == 'security_officer' %}
-            <span class="badge badge-yellow px-2 py-1"><i class="bi bi-person-badge-fill me-1"></i>Security Officer</span>
+            <span class="badge" style="background-color: #FFFBEB; color: #D97706; border: 1px solid #FDE68A;"><i class="bi bi-person-badge-fill me-1"></i>Security Officer</span>
             {% else %}
-            <span class="badge bg-secondary px-2 py-1"><i class="bi bi-eye-fill me-1"></i>Viewer / Auditor</span>
+            <span class="badge-neutral"><i class="bi bi-eye-fill me-1"></i>Viewer</span>
             {% endif %}
           </td>
           <td>
             {% if u.is_active %}
-            <span class="badge badge-success px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+            <span class="badge-ok"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
             {% else %}
-            <span class="badge bg-secondary px-2 py-1">Disabled</span>
+            <span class="badge-neutral">Disabled</span>
             {% endif %}
           </td>
-          <td class="text-muted small">
+          <td class="text-secondary small font-monospace">
             {{ u.created_at[:10] }}
           </td>
-          <td class="text-muted small">
+          <td class="text-secondary small font-monospace">
             {{ u.last_login[:19].replace('T', ' ') if u.last_login else 'Never' }}
           </td>
           <td class="text-end">
@@ -71,7 +72,7 @@
               Disable
             </button>
             {% else %}
-            <span class="text-muted small">Protected</span>
+            <span class="text-secondary small">Protected</span>
             {% endif %}
           </td>
         </tr>
@@ -81,42 +82,40 @@
   </div>
 </div>
 
-<!-- Audit Log Card -->
-<div class="card-dark">
-  <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
-    <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
-      <i class="bi bi-journal-text text-warning me-1"></i> Cryptographic Audit Trail (Argon2 Authentication Events)
+<!-- Cryptographic Audit Trail -->
+<div class="surv-card p-0">
+  <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--border-light) !important;">
+    <h6 class="surv-card-title">
+      <i class="bi bi-journal-text text-primary me-1"></i> Audit Trail &amp; Access Log
     </h6>
-    <span class="badge bg-dark border text-muted" style="border-color: var(--border-color) !important;">Recent Activity</span>
+    <span class="badge-neutral">Recent 50 Events</span>
   </div>
 
   <div class="table-responsive">
-    <table class="table table-dark-custom align-middle">
+    <table class="surv-table">
       <thead>
         <tr>
           <th>Timestamp (UTC)</th>
-          <th>Actor / Identity</th>
+          <th>User</th>
           <th>Action</th>
-          <th>Details</th>
-          <th>Client IP</th>
+          <th>Description</th>
+          <th>IP Address</th>
         </tr>
       </thead>
       <tbody>
         {% for a in audit_logs %}
         <tr>
-          <td class="text-muted small font-monospace">{{ a.created_at[:19].replace('T', ' ') }}</td>
-          <td class="fw-semibold text-white">{{ a.actor }}</td>
+          <td class="text-secondary small font-monospace">{{ a.created_at[:19].replace('T', ' ') }}</td>
+          <td class="text-dark small fw-semibold font-monospace">{{ a.user_email or 'System' }}</td>
           <td>
-            {% if 'FAILED' in a.action %}
-            <span class="badge badge-critical px-2 py-1">{{ a.action }}</span>
-            {% elif 'SUCCESS' in a.action %}
-            <span class="badge badge-success px-2 py-1">{{ a.action }}</span>
-            {% else %}
-            <span class="badge badge-info px-2 py-1">{{ a.action }}</span>
-            {% endif %}
+            <span class="badge-neutral" style="font-size: 0.72rem;">{{ a.action }}</span>
           </td>
-          <td class="text-muted small">{{ a.details or '-' }}</td>
-          <td class="text-muted small font-monospace">{{ a.ip_address or '127.0.0.1' }}</td>
+          <td class="text-secondary small">{{ a.details }}</td>
+          <td class="text-secondary small font-monospace">{{ a.ip_address or '127.0.0.1' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center py-3 text-secondary small">No audit log records found.</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -124,41 +123,41 @@
   </div>
 </div>
 
-<!-- Provision User Modal -->
+<!-- Create User Modal -->
 <div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content card-dark" style="background-color: var(--bg-surface); border: 1px solid var(--border-color);">
-      <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
-        <h5 class="modal-title fw-bold text-white">Provision New Surveillance User</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal-content" style="background-color: #FFFFFF; border: 1px solid var(--border-light);">
+      <div class="modal-header border-bottom" style="border-color: var(--border-light) !important;">
+        <h5 class="modal-title fw-bold text-dark"><i class="bi bi-person-plus text-primary me-2"></i>Create New User</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form id="newUserForm">
+        <form id="createUserForm">
           <div class="mb-3">
-            <label class="form-label small text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.05em;">Full Name</label>
-            <input type="text" class="form-control" id="newFullName" placeholder="e.g. Marcus Vance" required>
+            <label class="form-label small fw-semibold text-secondary">Full Name</label>
+            <input type="text" class="form-control" id="newFullName" required placeholder="e.g. Officer Marcus Vance">
           </div>
           <div class="mb-3">
-            <label class="form-label small text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.05em;">Email Address</label>
-            <input type="email" class="form-control" id="newEmail" placeholder="m.vance@alertvision.local" required>
+            <label class="form-label small fw-semibold text-secondary">Email Address</label>
+            <input type="email" class="form-control" id="newEmail" required placeholder="user@alertvision.local">
           </div>
           <div class="mb-3">
-            <label class="form-label small text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.05em;">Clearance Tier</label>
-            <select class="form-select" id="newRole">
-              <option value="security_officer">Security Officer (Monitoring &amp; Triage)</option>
-              <option value="viewer">Viewer (Read-Only Analytics &amp; Reports)</option>
-              <option value="admin">Administrator (Full Control)</option>
+            <label class="form-label small fw-semibold text-secondary">Password</label>
+            <input type="password" class="form-control" id="newPassword" required placeholder="At least 8 characters, 1 digit, 1 special char">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary">Role</label>
+            <select class="form-select" id="newRole" required>
+              <option value="security_officer">Security Officer (Monitoring, Video Analysis, Review)</option>
+              <option value="viewer">Viewer (Read-Only Reports)</option>
+              <option value="admin">Administrator (Full Access)</option>
             </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.05em;">Initial Passphrase</label>
-            <input type="password" class="form-control" id="newPassword" placeholder="Minimum 12 characters" required>
           </div>
         </form>
       </div>
-      <div class="modal-footer border-top" style="border-color: var(--border-color) !important;">
-        <button type="button" class="btn btn-sm btn-dark-subtle" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn-yellow btn-sm" onclick="submitNewUser()">Create Account</button>
+      <div class="modal-footer border-top" style="border-color: var(--border-light) !important;">
+        <button type="button" class="btn btn-secondary-action" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary-action" onclick="submitCreateUser()">Create User</button>
       </div>
     </div>
   </div>
@@ -167,37 +166,38 @@
 
 {% block extra_scripts %}
 <script>
-  function submitNewUser() {
-    const fullName = document.getElementById('newFullName').value.trim();
+  function submitCreateUser() {
     const email = document.getElementById('newEmail').value.trim();
-    const role = document.getElementById('newRole').value;
+    const full_name = document.getElementById('newFullName').value.trim();
     const password = document.getElementById('newPassword').value;
+    const role = document.getElementById('newRole').value;
 
-    if (!fullName || !email || !password) {
-      alert('Please fill out all fields.');
+    if (!email || !full_name || !password) {
+      alert('Please fill out all required fields.');
       return;
     }
 
     fetch('/api/users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ full_name: fullName, email: email, role: role, password: password })
+      body: JSON.stringify({ email, full_name, password, role })
     })
     .then(r => r.json())
     .then(data => {
       if (data.ok) {
+        alert('User account created successfully!');
         window.location.reload();
       } else {
-        alert('Failed to provision user: ' + (data.error || 'Server error'));
+        alert('User creation failed: ' + (data.error || 'Server error'));
       }
     })
-    .catch(err => alert('Provisioning error: ' + err));
+    .catch(err => alert('Request failed: ' + err));
   }
 
-  function deactivateUser(userId, email) {
+  function deactivateUser(id, email) {
     if (!confirm(`Are you sure you want to deactivate account ${email}?`)) return;
 
-    fetch(`/api/users/${userId}/status`, {
+    fetch(`/api/users/${id}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ is_active: false })
@@ -207,10 +207,10 @@
       if (data.ok) {
         window.location.reload();
       } else {
-        alert('Deactivation failed: ' + (data.error || 'Server error'));
+        alert('Action failed: ' + (data.error || 'Server error'));
       }
     })
-    .catch(err => alert('Deactivation error: ' + err));
+    .catch(err => alert('Request failed: ' + err));
   }
 </script>
 {% endblock %}

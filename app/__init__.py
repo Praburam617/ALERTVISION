@@ -36,7 +36,12 @@ def create_app(overrides=None, env=None):
     cfg.update(overrides or {})
     validate_config(cfg)  # fail fast, before anything is created
 
-    app = Flask(__name__)
+    from .config import BASE_DIR
+    app = Flask(
+        __name__,
+        static_folder=str(BASE_DIR / "static"),
+        template_folder=str(BASE_DIR / "templates"),
+    )
     app.config.from_mapping(cfg)
     for key in ("DATA_DIR", "LOG_DIR"):
         Path(app.config[key]).mkdir(parents=True, exist_ok=True)

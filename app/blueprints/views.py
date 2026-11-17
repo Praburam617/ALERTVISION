@@ -137,6 +137,25 @@ def analytics_page():
     )
 
 
+@views_bp.get("/alerts")
+@views_bp.get("/notifications")
+@login_required
+def alerts_page():
+    user = get_current_user()
+    db = services().db
+    user_id = user["id"] if user else 1
+    notif_settings = db.get_notification_settings(user_id=user_id)
+    history = db.list_notification_history(limit=50)
+
+    return render_template(
+        "alerts.html",
+        user=user,
+        settings=notif_settings,
+        history=history,
+        active_page="alerts",
+    )
+
+
 @views_bp.get("/settings")
 @roles_required("admin")
 def settings_page():

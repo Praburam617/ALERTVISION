@@ -11,6 +11,7 @@ from flask import current_app
 from .camera_service import CameraService, load_camera_factory
 from .database import Database
 from .identity_store import IdentityStore
+from .notification_service import NotificationService
 from .settings_store import SettingsStore
 
 
@@ -72,6 +73,8 @@ class Services:
     login_limiter: AttemptLimiter
     db: Database
     engine: Any = None
+    notifications: NotificationService = None
+    email: Any = None
 
 
 def init_extensions(app):
@@ -85,9 +88,12 @@ def init_extensions(app):
         cooldown=cfg.get("CAMERA_RESTART_COOLDOWN", 5.0),
     )
     from .surveillance_engine import SurveillanceEngine
+    from .email_service import EmailService
     engine = SurveillanceEngine()
+    email_service = EmailService(db=db)
+    notifications = NotificationService(db=db, email_service=email_service)
 
-    svc = Services(identities, settings, camera, AlertLog(), AttemptLimiter(), db, engine)
+    svc = Services(identities, settings, camera, AlertLog(), AttemptLimiter(), db, engine, notifications, email_service)
     app.extensions["alertvision"] = svc
     if cfg.get("CAMERA_AUTOSTART"):
         camera.start()

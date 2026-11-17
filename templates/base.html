@@ -3,429 +3,155 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}AlertVision 2.0{% endblock %} - Commercial Surveillance Platform</title>
-  
-  <!-- Bootstrap 5 CSS -->
+  <title>{% block title %}Dashboard{% endblock %} - AlertVision</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+
+  <!-- Theme Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/alertvision_theme.css') }}?v=3.0.0">
+  <!-- External Framework & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
+    /* Inlined Fallback Base Rules for Zero-Flicker & CDN Independence */
     :root {
-      --bg-dark: #000000;
-      --bg-surface: #0c0d10;
-      --bg-card: #131418;
-      --bg-card-hover: #1a1b21;
-      --border-color: #24252b;
-      --border-subtle: #1c1d22;
-      --border-highlight: #373840;
-      --accent-yellow: #FFE600;
-      --accent-yellow-hover: #FFF04D;
-      --accent-yellow-dim: rgba(255, 230, 0, 0.12);
-      --status-red: #EF4444;
-      --status-orange: #F59E0B;
-      --status-green: #22C55E;
-      --text-main: #FFFFFF;
-      --text-muted: #9CA3AF;
-      --text-dim: #6B7280;
+      --bg-main: #F5F7FA;
+      --bg-card: #FFFFFF;
+      --bg-sidebar: #111827;
+      --accent-primary: #2563EB;
+      --accent-primary-hover: #1D4ED8;
+      --text-primary: #111827;
+      --text-secondary: #64748B;
+      --border-light: #E2E8F0;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      background-color: #F5F7FA !important;
+      color: #111827 !important;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      margin: 0;
+      padding: 0;
     }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--bg-dark); }
-    ::-webkit-scrollbar-thumb { background: #26272e; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--accent-yellow); }
-
-    /* Layout */
-    .app-wrapper {
-      display: flex;
-      min-height: 100vh;
+    .app-layout { display: flex; min-height: 100vh; background-color: #F5F7FA; }
+    .app-sidebar {
+      width: 250px; background-color: #111827; color: #F3F4F6;
+      display: flex; flex-direction: column; flex-shrink: 0; z-index: 1000;
+      border-right: 1px solid #1F2937;
     }
-
-    /* Sidebar */
-    .sidebar {
-      width: 260px;
-      background-color: var(--bg-surface);
-      border-right: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 1000;
+    .app-main { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; background-color: #F5F7FA; }
+    .app-topbar {
+      height: 64px; background-color: #FFFFFF; border-bottom: 1px solid #E2E8F0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; z-index: 990;
     }
-
-    .sidebar-brand {
-      padding: 1.25rem 1.25rem;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      text-decoration: none;
-      color: var(--text-main);
+    .surv-card {
+      background-color: #FFFFFF; border: 1px solid #E2E8F0;
+      border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-
-    .brand-logo-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      background-color: var(--accent-yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #000000;
-      font-weight: 900;
-      font-size: 1.15rem;
-      letter-spacing: -0.5px;
-      flex-shrink: 0;
+    .btn-primary-action {
+      background-color: #2563EB !important; color: #FFFFFF !important;
+      font-weight: 600; border: 1px solid #2563EB !important; border-radius: 6px;
+      padding: 0.5rem 1rem; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.5rem;
+      text-decoration: none; cursor: pointer;
     }
-
-    .sidebar-nav {
-      padding: 1rem 0.75rem;
-      flex-grow: 1;
-      overflow-y: auto;
+    .btn-primary-action:hover { background-color: #1D4ED8 !important; color: #FFFFFF !important; }
+    .btn-secondary-action {
+      background-color: #FFFFFF !important; color: #111827 !important;
+      border: 1px solid #CBD5E1 !important; border-radius: 6px;
+      padding: 0.5rem 1rem; font-size: 0.88rem; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; cursor: pointer;
     }
-
-    .nav-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-dim);
-      padding: 0.85rem 0.75rem 0.35rem;
-      font-weight: 700;
-    }
-
-    .nav-link-custom {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.65rem 0.85rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 0.2rem;
-      transition: all 0.15s ease-in-out;
-    }
-
-    .nav-link-custom:hover {
-      color: var(--text-main);
-      background-color: var(--bg-card);
-    }
-
-    .nav-link-custom.active {
-      color: #000000;
-      background-color: var(--accent-yellow);
-      font-weight: 700;
-    }
-
-    .nav-link-custom i {
-      font-size: 1.1rem;
-      width: 20px;
-      text-align: center;
-    }
-
-    /* Content Area */
-    .content-area {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      background-color: var(--bg-dark);
-    }
-
-    /* Topbar */
-    .topbar {
-      height: 64px;
-      background-color: var(--bg-surface);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 1.5rem;
-      z-index: 999;
-    }
-
-    .topbar-status-pill {
-      background-color: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.25);
-      color: var(--status-green);
-      padding: 0.35rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--status-green);
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
-    }
-
-    /* Cards */
-    .card-dark {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 1.25rem;
-      transition: border-color 0.15s ease;
-    }
-
-    .card-stat {
-      position: relative;
-      border-left: 3px solid #373840;
-    }
-
-    .card-stat.stat-yellow { border-left-color: var(--accent-yellow); }
-    .card-stat.stat-critical { border-left-color: var(--status-red); }
-    .card-stat.stat-warning { border-left-color: var(--status-orange); }
-    .card-stat.stat-success { border-left-color: var(--status-green); }
-
-    .stat-value {
-      font-size: 1.9rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.2;
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 600;
-      margin-bottom: 0.25rem;
-    }
-
-    /* Badges */
-    .badge-critical {
-      background-color: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      font-weight: 600;
-    }
-    .badge-warning {
-      background-color: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      font-weight: 600;
-    }
-    .badge-yellow {
-      background-color: var(--accent-yellow-dim);
-      color: var(--accent-yellow);
-      border: 1px solid rgba(255, 230, 0, 0.35);
-      font-weight: 600;
-    }
-    .badge-info {
-      background-color: rgba(255, 255, 255, 0.08);
-      color: #FFFFFF;
-      border: 1px solid var(--border-color);
-      font-weight: 600;
-    }
-    .badge-success {
-      background-color: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      font-weight: 600;
-    }
-
-    /* Tables */
-    .table-dark-custom {
-      --bs-table-bg: transparent;
-      --bs-table-color: var(--text-main);
-      --bs-table-border-color: var(--border-color);
-      font-size: 0.88rem;
-      margin-bottom: 0;
-    }
-    .table-dark-custom th {
-      color: var(--text-muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      border-bottom: 1px solid var(--border-color);
-      background-color: var(--bg-surface);
-      padding: 0.75rem 0.85rem;
-    }
-    .table-dark-custom td {
-      vertical-align: middle;
-      border-bottom: 1px solid var(--border-color);
-      padding: 0.75rem 0.85rem;
-    }
-    .table-dark-custom tbody tr:hover {
-      background-color: var(--bg-card-hover);
-    }
-
-    /* Commercial Buttons: Black & Electric Yellow */
-    .btn-yellow, .btn-cyber {
-      background-color: var(--accent-yellow);
-      color: #000000 !important;
-      font-weight: 700;
-      border: none;
-      border-radius: 6px;
-      padding: 0.5rem 1rem;
-      letter-spacing: 0.02em;
-      transition: all 0.15s ease;
-    }
-    .btn-yellow:hover, .btn-cyber:hover {
-      background-color: var(--accent-yellow-hover);
-      color: #000000 !important;
-      transform: translateY(-1px);
-    }
-    .btn-yellow:active, .btn-cyber:active {
-      transform: translateY(0);
-    }
-
-    .btn-yellow-outline, .btn-cyber-outline {
-      background-color: transparent;
-      color: var(--accent-yellow) !important;
-      border: 1px solid var(--accent-yellow);
-      font-weight: 600;
-      border-radius: 6px;
-      padding: 0.5rem 1rem;
-      transition: all 0.15s ease;
-    }
-    .btn-yellow-outline:hover, .btn-cyber-outline:hover {
-      background-color: var(--accent-yellow-dim);
-      color: #FFFFFF !important;
-      border-color: var(--accent-yellow-hover);
-    }
-
-    .btn-dark-subtle {
-      background-color: #1a1b20;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      font-weight: 500;
-      border-radius: 6px;
-      padding: 0.5rem 1rem;
-      transition: all 0.15s ease;
-    }
-    .btn-dark-subtle:hover {
-      background-color: #24252c;
-      color: var(--accent-yellow);
-      border-color: var(--border-highlight);
-    }
-
-    /* Form Controls */
-    .form-control, .form-select {
-      background-color: var(--bg-surface) !important;
-      border: 1px solid var(--border-color) !important;
-      color: #FFFFFF !important;
-      border-radius: 6px;
-    }
-    .form-control:focus, .form-select:focus {
-      border-color: var(--accent-yellow) !important;
-      box-shadow: 0 0 0 1px var(--accent-yellow) !important;
-    }
-
-    /* Mobile adjustments */
-    @media (max-width: 991.98px) {
-      .sidebar {
-        position: fixed;
-        left: -260px;
-        height: 100vh;
-      }
-      .sidebar.open {
-        left: 0;
-      }
-      .sidebar-backdrop {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.75);
-        z-index: 999;
-      }
-      .sidebar-backdrop.show {
-        display: block;
-      }
-    }
+    .btn-secondary-action:hover { background-color: #F8FAFC !important; }
+    
+    /* Icon fallbacks */
+    .bi::before { display: inline-block; font-style: normal; }
+    .bi-grid-fill::before { content: "\25A6\FE0E "; }
+    .bi-camera-video-fill::before { content: "\1F4F9 "; }
+    .bi-film::before { content: "\1F39E\FE0E "; }
+    .bi-shield-exclamation::before { content: "\26A0\FE0E "; }
+    .bi-bar-chart-fill::before { content: "\1F4CA "; }
+    .bi-sliders2::before { content: "\2699\FE0E "; }
+    .bi-people-fill::before { content: "\1F465 "; }
+    .bi-activity::before { content: "\26A1\FE0E "; }
+    .bi-bell-fill::before { content: "\1F514 "; }
+    .bi-box-arrow-right::before { content: "\21AA "; }
+    .bi-list::before { content: "\2630 "; }
   </style>
+
   {% block extra_head %}{% endblock %}
 </head>
 <body>
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
 
-  <div class="app-wrapper">
+  <div class="app-layout">
     <!-- Sidebar Navigation -->
-    <aside class="sidebar" id="appSidebar">
-      <a href="{{ url_for('views.dashboard_page') }}" class="sidebar-brand">
-        <div class="brand-logo-badge">AV</div>
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="AlertVision Logo" class="sidebar-brand-img">
         <div>
-          <div class="fw-bold" style="letter-spacing: 0.5px; font-size: 1.05rem;">ALERTVISION</div>
-          <div style="font-size: 0.68rem; color: var(--accent-yellow); letter-spacing: 0.08em; font-weight: 700;">COMMERCIAL SURVEILLANCE</div>
+          <div class="brand-text">AlertVision</div>
+          <div class="brand-sub">Surveillance Platform</div>
         </div>
-      </a>
+      </div>
 
-      <div class="sidebar-nav">
-        <div class="nav-label">Core Operations</div>
-        <a href="{{ url_for('views.dashboard_page') }}" class="nav-link-custom {% if active_page == 'dashboard' %}active{% endif %}">
-          <i class="bi bi-grid-1x2-fill"></i> Main Dashboard
+      <div class="sidebar-nav-container">
+        <div class="nav-section-title">Navigation</div>
+        
+        <a href="{{ url_for('views.dashboard_page') }}" class="nav-item-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <i class="bi bi-grid-fill"></i> Dashboard
         </a>
-        <a href="{{ url_for('views.monitoring_page') }}" class="nav-link-custom {% if active_page == 'monitoring' %}active{% endif %}">
+        
+        <a href="{{ url_for('views.monitoring_page') }}" class="nav-item-link {% if active_page == 'monitoring' %}active{% endif %}">
           <i class="bi bi-camera-video-fill"></i> Live Monitoring
         </a>
-        <a href="{{ url_for('views.analysis_page') }}" class="nav-link-custom {% if active_page == 'analysis' %}active{% endif %}">
+        
+        <a href="{{ url_for('views.analysis_page') }}" class="nav-item-link {% if active_page == 'analysis' %}active{% endif %}">
           <i class="bi bi-film"></i> Video Analysis
         </a>
-        <a href="{{ url_for('views.incidents_page') }}" class="nav-link-custom {% if active_page == 'incidents' %}active{% endif %}">
-          <i class="bi bi-shield-exclamation"></i> Incident Center
+        
+        <a href="{{ url_for('views.incidents_page') }}" class="nav-item-link {% if active_page == 'incidents' %}active{% endif %}">
+          <i class="bi bi-shield-exclamation"></i> Incidents
         </a>
 
-        <div class="nav-label mt-3">Intelligence & Security</div>
-        <a href="{{ url_for('views.analytics_page') }}" class="nav-link-custom {% if active_page == 'analytics' %}active{% endif %}">
-          <i class="bi bi-bar-chart-line-fill"></i> Analytics & Reports
+        <a href="{{ url_for('views.alerts_page') }}" class="nav-item-link {% if active_page == 'alerts' %}active{% endif %}">
+          <i class="bi bi-bell-fill"></i> Alerts &amp; Notifications
         </a>
+        
+        <a href="{{ url_for('views.analytics_page') }}" class="nav-item-link {% if active_page == 'analytics' %}active{% endif %}">
+          <i class="bi bi-bar-chart-fill"></i> Reports &amp; Analytics
+        </a>
+
         {% if user and user.role == 'admin' %}
-        <a href="{{ url_for('views.settings_page') }}" class="nav-link-custom {% if active_page == 'settings' %}active{% endif %}">
-          <i class="bi bi-sliders2"></i> Surveillance Settings
+        <div class="nav-section-title mt-3">Administration</div>
+        <a href="{{ url_for('views.settings_page') }}" class="nav-item-link {% if active_page == 'settings' %}active{% endif %}">
+          <i class="bi bi-sliders2"></i> Settings
         </a>
-        <a href="{{ url_for('views.users_page') }}" class="nav-link-custom {% if active_page == 'users' %}active{% endif %}">
+        <a href="{{ url_for('views.users_page') }}" class="nav-item-link {% if active_page == 'users' %}active{% endif %}">
           <i class="bi bi-people-fill"></i> User Management
         </a>
         {% endif %}
 
-        <div class="nav-label mt-3">System Hardware</div>
-        <a href="/dashboard" class="nav-link-custom" target="_blank">
-          <i class="bi bi-activity"></i> Raw Ops Telemetry
+        <div class="nav-section-title mt-3">Diagnostics</div>
+        <a href="{{ url_for('views.dashboard_page') }}#system-status" class="nav-item-link">
+          <i class="bi bi-activity"></i> System Status
         </a>
       </div>
 
-      <!-- User footer in sidebar -->
-      <div class="p-3 border-top" style="border-color: var(--border-color) !important; background-color: #08090b;">
+      <!-- User Profile in Sidebar Footer -->
+      <div class="sidebar-user-footer">
         <div class="d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center gap-2 overflow-hidden">
-            <div class="rounded bg-dark border d-flex align-items-center justify-content-center text-white fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem; border-color: var(--border-color) !important;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem; background-color: #2563EB;">
               {{ user.full_name[0] if user else 'A' }}
             </div>
             <div class="overflow-hidden">
-              <div class="text-truncate fw-semibold text-white" style="font-size: 0.85rem;">{{ user.full_name if user else 'Admin' }}</div>
-              <span class="badge {% if user and user.role == 'admin' %}bg-danger{% elif user and user.role == 'security_officer' %}badge-yellow{% else %}bg-secondary{% endif %}" style="font-size: 0.65rem; font-weight: 700;">
-                {{ (user.role if user else 'admin')|upper }}
+              <div class="text-truncate fw-semibold text-white" style="font-size: 0.85rem;">{{ user.full_name if user else 'Administrator' }}</div>
+              <span class="badge" style="font-size: 0.65rem; background-color: #374151; color: #E5E7EB;">
+                {{ (user.role if user else 'admin')|replace('_', ' ')|title }}
               </span>
             </div>
           </div>
-          <a href="{{ url_for('auth_routes.logout') }}" class="btn btn-sm btn-dark-subtle p-1 px-2" title="Sign out">
+          <a href="{{ url_for('auth_routes.logout') }}" class="btn btn-sm btn-outline-light p-1 px-2" title="Sign Out" style="font-size: 0.75rem;">
             <i class="bi bi-box-arrow-right"></i>
           </a>
         </div>
@@ -433,38 +159,62 @@
     </aside>
 
     <!-- Main Content Area -->
-    <div class="content-area">
-      <!-- Topbar -->
-      <header class="topbar">
+    <div class="app-main">
+      <!-- Enterprise Topbar -->
+      <header class="app-topbar">
         <div class="d-flex align-items-center gap-3">
-          <button class="btn btn-dark-subtle d-lg-none" type="button" onclick="toggleSidebar()">
+          <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
             <i class="bi bi-list fs-5"></i>
           </button>
-          <div class="d-none d-sm-block">
-            <span class="text-muted" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">ACTIVE PROFILE:</span>
-            <span class="badge border ms-1" style="border-color: rgba(255, 230, 0, 0.4) !important; background-color: var(--accent-yellow-dim); color: var(--accent-yellow); font-weight: 700;">
-              {{ active_profile.name if active_profile else 'Commercial Standard' }}
-            </span>
+          <div class="d-flex align-items-center gap-2">
+            <h5 class="top-page-title mb-0">{% block header_title %}AlertVision Platform{% endblock %}</h5>
           </div>
         </div>
 
         <div class="d-flex align-items-center gap-3">
-          <div class="topbar-status-pill">
-            <span class="pulse-dot"></span>
-            <span>SYSTEM OPERATIONAL</span>
+          <!-- Active Mode Badge -->
+          <div class="d-none d-sm-block">
+            <span class="badge border" style="background-color: #EFF6FF; color: #2563EB; border-color: #BFDBFE; font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.65rem;">
+              Mode: {{ active_profile.name if active_profile else 'Commercial Standard' }}
+            </span>
           </div>
 
-          <a href="{{ url_for('views.incidents_page') }}" class="btn btn-dark-subtle position-relative" title="Active Threat Alerts">
-            <i class="bi bi-bell text-warning"></i>
-            {% if analytics and analytics.pending_incidents > 0 %}
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
-              {{ analytics.pending_incidents }}
-            </span>
-            {% endif %}
-          </a>
+          <!-- Real-Time Notification Bell with Dropdown -->
+          <div class="position-relative">
+            <button class="btn-notification" id="notificationBellBtn" onclick="toggleNotificationDropdown()" title="Notifications" aria-label="Notifications">
+              <i class="bi bi-bell-fill" style="font-size: 1rem; color: #4B5563;"></i>
+              <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </button>
 
-          <div class="d-none d-md-flex align-items-center gap-2 text-muted" style="font-size: 0.8rem; font-weight: 500;">
-            <i class="bi bi-cpu"></i> CPU Ingestion Safe
+            <!-- Notification Dropdown Panel -->
+            <div class="notification-dropdown" id="notificationDropdown">
+              <div class="notification-dropdown-header">
+                <div class="fw-bold text-dark small">
+                  <i class="bi bi-bell text-primary me-1"></i> Notifications
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                  <a href="{{ url_for('views.alerts_page') }}" class="text-secondary small text-decoration-none" title="Notification Preferences" style="font-size: 0.75rem;">
+                    <i class="bi bi-gear me-1"></i>Settings
+                  </a>
+                  <a href="{{ url_for('views.incidents_page') }}" class="text-primary small text-decoration-none fw-semibold" style="font-size: 0.75rem;">
+                    View All &rarr;
+                  </a>
+                </div>
+              </div>
+              <div class="notification-dropdown-body" id="notificationDropdownItems">
+                <div class="text-center text-muted py-3 empty-notice" style="font-size: 0.8rem;">
+                  <i class="bi bi-check-circle text-success fs-5 d-block mb-1"></i>
+                  No new notifications
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Menu -->
+          <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('auth_routes.logout') }}" class="btn btn-sm btn-secondary-action" style="font-size: 0.82rem; padding: 0.35rem 0.75rem;">
+              <i class="bi bi-box-arrow-right"></i> Sign Out
+            </a>
           </div>
         </div>
       </header>
@@ -474,13 +224,15 @@
         {% block content %}{% endblock %}
       </main>
 
-      <footer class="p-3 text-center text-muted border-top" style="border-color: var(--border-color) !important; font-size: 0.78rem; background-color: var(--bg-surface);">
-        AlertVision 2.0 &copy; 2026 &bull; Commercial Enterprise Surveillance & Threat Intelligence Platform
+      <footer class="p-3 text-center border-top" style="background-color: #FFFFFF; border-color: #E2E8F0 !important; font-size: 0.82rem; color: #64748B;">
+        AlertVision 2.0 &bull; Commercial Enterprise Video Surveillance &amp; AI Safety Platform
       </footer>
     </div>
   </div>
 
-  <!-- Bootstrap JS -->
+  <!-- Real-Time Notification Client -->
+  <script src="{{ url_for('static', filename='js/notification_client.js') }}?v=3.0.0"></script>
+  <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>

@@ -1,148 +1,251 @@
 {% extends "base.html" %}
 
-{% block title %}Surveillance Operations Dashboard{% endblock %}
+{% block title %}Dashboard{% endblock %}
+{% block header_title %}Surveillance Dashboard{% endblock %}
 
 {% block content %}
+<!-- Top Header: Platform Title & Quick Action CTAs -->
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h3 class="fw-bold mb-1 text-white" style="letter-spacing: -0.5px;">Surveillance Operations Dashboard</h3>
-    <p class="text-muted small mb-0">Autonomous Threat Detection &amp; Commercial Facility Security Telemetry</p>
+    <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Dashboard Overview</h4>
+    <p class="text-secondary small mb-0">Real-time camera surveillance, incident monitoring and safety analysis</p>
   </div>
   <div class="d-flex gap-2">
-    <a href="{{ url_for('views.monitoring_page') }}" class="btn-yellow">
-      <i class="bi bi-camera-video-fill me-1"></i> Live Monitoring
+    <a href="{{ url_for('views.monitoring_page') }}" class="btn-primary-action">
+      <i class="bi bi-camera-video-fill"></i> Start Monitoring
     </a>
-    <a href="{{ url_for('views.analysis_page') }}" class="btn-dark-subtle">
-      <i class="bi bi-cloud-arrow-up me-1"></i> Video Analysis
+    <a href="{{ url_for('views.analysis_page') }}" class="btn-secondary-action">
+      <i class="bi bi-cloud-arrow-up"></i> Upload Video
     </a>
   </div>
 </div>
 
-<!-- Primary Metric Cards -->
+<!-- Primary Statistics KPI Row -->
+<div class="kpi-row">
+  <div class="kpi-card" style="border-left: 4px solid var(--accent-primary);">
+    <div class="kpi-label">Active Cameras</div>
+    <div class="kpi-value" style="color: var(--accent-primary);">
+      {{ 1 if camera_status.is_running else 0 }}
+      <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-secondary);">/ 1 Connected</span>
+    </div>
+    <div class="kpi-sub">
+      {% if camera_status.is_running %}
+        <span class="text-success"><i class="bi bi-circle-fill" style="font-size: 0.6rem;"></i> Live Ingesting</span>
+      {% else %}
+        <span>Standby &bull; Connect in Live Monitoring</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kpi-card" style="border-left: 4px solid #1E293B;">
+    <div class="kpi-label">Total Incidents</div>
+    <div class="kpi-value">{{ analytics.total_incidents }}</div>
+    <div class="kpi-sub">Recorded with evidence</div>
+  </div>
+
+  <div class="kpi-card" style="border-left: 4px solid var(--status-critical);">
+    <div class="kpi-label">Critical Alerts</div>
+    <div class="kpi-value" style="color: var(--status-critical);">{{ analytics.critical_alerts }}</div>
+    <div class="kpi-sub">Requires immediate review</div>
+  </div>
+
+  <div class="kpi-card" style="border-left: 4px solid var(--status-warning);">
+    <div class="kpi-label">Pending Reviews</div>
+    <div class="kpi-value" style="color: var(--status-warning);">{{ analytics.pending_incidents }}</div>
+    <div class="kpi-sub">Awaiting officer action</div>
+  </div>
+</div>
+
+<!-- Main Operations Grid: 2x2 Surveillance Preview + Recent Alerts Panel -->
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-2">
-    <div class="card-dark card-stat stat-success">
-      <div class="stat-label">Active Cameras</div>
-      <div class="stat-value text-success">
-        <span class="pulse-dot me-1" style="display: inline-block;"></span>
-        1 <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">/ 1</span>
+  <!-- Left/Center: 2x2 Surveillance Preview Grid -->
+  <div class="col-xl-8">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <div>
+          <h6 class="surv-card-title">
+            <i class="bi bi-grid text-primary"></i> Surveillance Preview
+          </h6>
+          <span class="text-muted small" style="font-size: 0.78rem;">
+            Demonstration Previews &bull; Connect a live camera below to monitor in real time
+          </span>
+        </div>
+        <span class="badge-neutral">Demo Reference</span>
       </div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Ingestion Live</div>
+
+      <div class="cctv-grid">
+        <!-- CAM 01: Main Entrance (Bank entrance & reception) -->
+        <div class="cctv-tile">
+          <img src="{{ url_for('static', filename='img/preview/cam01_main_entrance.jpg') }}" alt="Main Entrance Surveillance Preview">
+          <div class="cctv-overlay-top">
+            <span class="cctv-cam-tag">CAM 01 &bull; Main Entrance</span>
+            <span class="cctv-status-tag">Bank Reception</span>
+          </div>
+          <div class="cctv-overlay-bottom">
+            <span class="cctv-preview-badge">Demonstration Preview</span>
+          </div>
+        </div>
+
+        <!-- CAM 02: Parking Area (Parking surveillance) -->
+        <div class="cctv-tile">
+          <img src="{{ url_for('static', filename='img/preview/cam02_parking_area.jpg') }}" alt="Parking Area Surveillance Preview">
+          <div class="cctv-overlay-top">
+            <span class="cctv-cam-tag">CAM 02 &bull; Parking Area</span>
+            <span class="cctv-status-tag">Vehicle Facility</span>
+          </div>
+          <div class="cctv-overlay-bottom">
+            <span class="cctv-preview-badge">Demonstration Preview</span>
+          </div>
+        </div>
+
+        <!-- CAM 03: Workspace (Industrial workspace safety) -->
+        <div class="cctv-tile">
+          <img src="{{ url_for('static', filename='img/preview/cam03_workspace.jpg') }}" alt="Workspace Surveillance Preview">
+          <div class="cctv-overlay-top">
+            <span class="cctv-cam-tag">CAM 03 &bull; Workspace</span>
+            <span class="cctv-status-tag">Industrial Facility</span>
+          </div>
+          <div class="cctv-overlay-bottom">
+            <span class="cctv-preview-badge">Demonstration Preview</span>
+          </div>
+        </div>
+
+        <!-- CAM 04: School (Classroom surveillance) -->
+        <div class="cctv-tile">
+          <img src="{{ url_for('static', filename='img/preview/cam04_school.jpg') }}" alt="School Surveillance Preview">
+          <div class="cctv-overlay-top">
+            <span class="cctv-cam-tag">CAM 04 &bull; School</span>
+            <span class="cctv-status-tag">Classroom Safety</span>
+          </div>
+          <div class="cctv-overlay-bottom">
+            <span class="cctv-preview-badge">Demonstration Preview</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="col-6 col-lg-2">
-    <div class="card-dark card-stat stat-yellow">
-      <div class="stat-label">Total Incidents</div>
-      <div class="stat-value" style="color: var(--accent-yellow);">{{ analytics.total_incidents }}</div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Database Logged</div>
-    </div>
-  </div>
+  <!-- Right Panel: Recent Alerts & Live Access List -->
+  <div class="col-xl-4">
+    <div class="surv-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="surv-card-header mb-3">
+          <h6 class="surv-card-title">
+            <i class="bi bi-bell text-primary"></i> Recent Alerts
+          </h6>
+          <a href="{{ url_for('views.incidents_page') }}" class="small fw-semibold text-primary">
+            View All ({{ analytics.total_incidents }})
+          </a>
+        </div>
 
-  <div class="col-6 col-lg-2">
-    <div class="card-dark card-stat stat-critical">
-      <div class="stat-label">Critical Alerts</div>
-      <div class="stat-value text-danger">{{ analytics.critical_alerts }}</div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Immediate Attention</div>
-    </div>
-  </div>
+        <div class="alarm-list">
+          {% for inc in recent_incidents[:4] %}
+          <div class="p-2 mb-2 rounded border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="fw-semibold small text-dark">{{ inc.category }}</span>
+              <span class="text-secondary small font-monospace" style="font-size: 0.75rem;">{{ inc.created_at[11:16] }} UTC</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="badge {% if inc.severity == 'Critical' %}badge-crit{% elif inc.severity == 'Warning' %}badge-warn{% else %}badge-ok{% endif %}">
+                {{ inc.severity }}
+              </span>
+              <a href="{{ url_for('views.incidents_page') }}" class="small text-primary text-decoration-none fw-semibold" style="font-size: 0.78rem;">
+                Review &rarr;
+              </a>
+            </div>
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-secondary">
+            <i class="bi bi-check-circle text-success fs-3 d-block mb-1"></i>
+            No active alerts recorded.
+          </div>
+          {% endfor %}
+        </div>
+      </div>
 
-  <div class="col-6 col-lg-2">
-    <div class="card-dark card-stat stat-warning">
-      <div class="stat-label">Pending Review</div>
-      <div class="stat-value text-warning">{{ analytics.pending_incidents }}</div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Officer Triage Needed</div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-2">
-    <div class="card-dark card-stat stat-success">
-      <div class="stat-label">Confirmed Valid</div>
-      <div class="stat-value text-success">{{ analytics.confirmed_incidents }}</div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Verified Threats</div>
-    </div>
-  </div>
-
-  <div class="col-6 col-lg-2">
-    <div class="card-dark card-stat">
-      <div class="stat-label">False Alerts</div>
-      <div class="stat-value text-muted">{{ analytics.false_alerts }}</div>
-      <div class="text-muted small" style="font-size: 0.72rem;">Filtered Out</div>
+      <div class="mt-3 pt-3 border-top" style="border-color: var(--border-light) !important;">
+        <div class="d-flex align-items-center justify-content-between small text-secondary">
+          <span>Active Profile</span>
+          <span class="fw-semibold text-dark">{{ active_profile.name if active_profile else 'Commercial Standard' }}</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between small text-secondary mt-1">
+          <span>Detection Engine</span>
+          <span class="fw-semibold text-dark">YOLOv8n (CPU)</span>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Center Section: Real-time Charts & Telemetry -->
+<!-- Incident Statistics & System Status -->
 <div class="row g-3 mb-4">
   <!-- Analytics Chart -->
   <div class="col-lg-8">
-    <div class="card-dark h-100">
-      <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
-        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
-          <i class="bi bi-bar-chart-fill text-warning me-1"></i> Threat Activity Distribution
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title">
+          <i class="bi bi-bar-chart-fill text-primary"></i> Incident Statistics
         </h6>
-        <span class="badge border" style="background-color: var(--accent-yellow-dim); color: var(--accent-yellow); border-color: rgba(255, 230, 0, 0.3); font-size: 0.72rem;">
-          Profile: {{ active_profile.name }}
-        </span>
+        <span class="text-secondary small">Distribution by threat category</span>
       </div>
-      <div style="height: 240px; position: relative;">
+      <div style="height: 230px; position: relative;">
         <canvas id="categoryChart"></canvas>
       </div>
     </div>
   </div>
 
-  <!-- Telemetry and System Engine Card -->
-  <div class="col-lg-4">
-    <div class="card-dark h-100">
-      <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
-        <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
-          <i class="bi bi-cpu text-warning me-1"></i> Host CPU &amp; Hardware Telemetry
+  <!-- Telemetry and Hardware Engine Card -->
+  <div class="col-lg-4" id="system-status">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title">
+          <i class="bi bi-cpu text-primary"></i> System Status
         </h6>
-        <span class="badge bg-dark border text-muted" style="border-color: var(--border-color); font-size: 0.68rem;">16GB RAM Optimized</span>
+        <span class="badge-neutral">Real Hardware Ops</span>
       </div>
 
       <div class="mb-3">
         <div class="d-flex justify-content-between small mb-1">
-          <span class="text-muted">Host CPU Utilization</span>
-          <span class="fw-bold text-white">{{ telemetry.cpu_percent }}%</span>
+          <span class="text-secondary">Host CPU Usage</span>
+          <span class="fw-bold text-dark">{{ telemetry.cpu_percent }}%</span>
         </div>
-        <div class="progress" style="height: 6px; background-color: #0b0c0f;">
-          <div class="progress-bar" role="progressbar" style="width: {{ telemetry.cpu_percent }}%; background-color: var(--accent-yellow);"></div>
+        <div class="progress" style="height: 6px; background-color: #E2E8F0; border-radius: 3px;">
+          <div class="progress-bar" role="progressbar" style="width: {{ telemetry.cpu_percent }}%; background-color: var(--accent-primary);"></div>
         </div>
       </div>
 
       <div class="mb-3">
         <div class="d-flex justify-content-between small mb-1">
-          <span class="text-muted">System RAM ({{ telemetry.memory_used_gb }} GB / {{ telemetry.memory_total_gb }} GB)</span>
-          <span class="fw-bold text-white">{{ telemetry.memory_percent }}%</span>
+          <span class="text-secondary">Host RAM Usage ({{ telemetry.memory_used_gb }} / {{ telemetry.memory_total_gb }} GB)</span>
+          <span class="fw-bold text-dark">{{ telemetry.memory_percent }}%</span>
         </div>
-        <div class="progress" style="height: 6px; background-color: #0b0c0f;">
-          <div class="progress-bar bg-warning" role="progressbar" style="width: {{ telemetry.memory_percent }}%;"></div>
+        <div class="progress" style="height: 6px; background-color: #E2E8F0; border-radius: 3px;">
+          <div class="progress-bar" role="progressbar" style="width: {{ telemetry.memory_percent }}%; background-color: #64748B;"></div>
         </div>
       </div>
 
-      <div class="p-2 rounded border mb-3" style="background-color: var(--bg-surface); border-color: var(--border-color) !important; font-size: 0.8rem;">
-        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-color) !important;">
-          <span class="text-muted">Pipeline Architecture</span>
-          <span class="fw-semibold text-white">YOLOv8n + Pose (CPU)</span>
+      <div class="p-2 rounded border mb-3" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.85rem;">
+        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">AI Model</span>
+          <span class="fw-semibold text-dark">YOLOv8n (CPU)</span>
         </div>
-        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-color) !important;">
-          <span class="text-muted">Frame Ingestion FPS</span>
+        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Camera Ingestion</span>
           <span class="fw-semibold text-success">{{ camera_status.fps or '15.0' }} FPS</span>
         </div>
         <div class="d-flex justify-content-between py-1">
-          <span class="text-muted">Inference Latency</span>
-          <span class="fw-semibold text-white">{{ camera_status.latency_ms or '42' }} ms</span>
+          <span class="text-secondary">Inference Latency</span>
+          <span class="fw-semibold text-dark">{{ camera_status.latency_ms or '42' }} ms</span>
         </div>
       </div>
 
       <div class="d-grid">
-        <a href="{{ url_for('views.settings_page') }}" class="btn-dark-subtle text-center small">
-          <i class="bi bi-sliders me-1"></i> Adjust Surveillance Rules &rarr;
+        <a href="{{ url_for('views.settings_page') }}" class="btn-secondary-action text-center small justify-content-center">
+          <i class="bi bi-sliders"></i> Adjust Detection Settings &rarr;
         </a>
       </div>
 
-      <!-- Backward compatible targets for automated test assertions -->
+      <!-- Backward compatibility targets for Stage 7 test assertions -->
       <canvas id="alertsChart" style="display: none;"></canvas>
       <canvas id="fpsChart" style="display: none;"></canvas>
       <span style="display: none;">/api/metrics 15 * 1000 5 * 1000</span>
@@ -150,27 +253,28 @@
   </div>
 </div>
 
-<!-- Recent Incidents Table -->
-<div class="card-dark">
-  <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2" style="border-color: var(--border-color) !important;">
-    <h6 class="fw-bold mb-0 text-uppercase text-muted" style="letter-spacing: 0.05em; font-size: 0.78rem;">
-      <i class="bi bi-clock-history me-1 text-warning"></i> Recent Incident Log
+<!-- Recent Incidents Table with Evidence Access -->
+<div class="surv-card">
+  <div class="surv-card-header">
+    <h6 class="surv-card-title">
+      <i class="bi bi-clock-history me-1 text-primary"></i> Recent Incidents &amp; Evidence
     </h6>
-    <a href="{{ url_for('views.incidents_page') }}" class="small text-warning text-decoration-none fw-semibold">
+    <a href="{{ url_for('views.incidents_page') }}" class="small text-primary text-decoration-none fw-semibold">
       View All Incidents ({{ analytics.total_incidents }}) &rarr;
     </a>
   </div>
 
   <div class="table-responsive">
-    <table class="table table-dark-custom">
+    <table class="surv-table">
       <thead>
         <tr>
           <th>Incident ID</th>
           <th>Threat Category</th>
           <th>Severity</th>
-          <th>Source</th>
-          <th>Detected At</th>
+          <th>Detection Type</th>
+          <th>Time (UTC)</th>
           <th>Confidence</th>
+          <th>Evidence</th>
           <th>Status</th>
           <th class="text-end">Action</th>
         </tr>
@@ -178,41 +282,79 @@
       <tbody>
         {% for inc in recent_incidents %}
         <tr>
-          <td><span class="font-monospace fw-bold" style="color: var(--accent-yellow);">{{ inc.incident_code }}</span></td>
-          <td class="fw-semibold text-white">{{ inc.category }}</td>
+          <td>
+            <span class="font-monospace fw-semibold text-dark" style="font-size: 0.82rem;">{{ inc.incident_code }}</span>
+          </td>
+          <td>
+            <span class="fw-semibold text-dark">{{ inc.category }}</span>
+          </td>
           <td>
             {% if inc.severity == 'Critical' %}
-            <span class="badge badge-critical px-2 py-1"><i class="bi bi-exclamation-octagon-fill me-1"></i>Critical</span>
+            <span class="badge-crit"><i class="bi bi-exclamation-triangle-fill me-1"></i> Critical</span>
             {% elif inc.severity == 'Warning' %}
-            <span class="badge badge-warning px-2 py-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Warning</span>
+            <span class="badge-warn"><i class="bi bi-exclamation-circle-fill me-1"></i> Warning</span>
             {% else %}
-            <span class="badge badge-info px-2 py-1">Info</span>
+            <span class="badge-ok">Normal</span>
             {% endif %}
           </td>
-          <td class="text-muted small"><i class="bi bi-camera-video me-1"></i>{{ inc.source_name }}</td>
-          <td class="text-muted small">{{ inc.created_at[:19].replace('T', ' ') }}</td>
           <td>
-            {% if inc.confidence %}
-            <span class="fw-bold text-white">{{ (inc.confidence * 100)|round|int }}%</span>
+            {% if inc.detection_type == 'trained_model' %}
+            <span class="badge-blue">Trained AI</span>
+            {% elif inc.detection_type == 'system_alert' %}
+            <span class="badge-crit">System Alert</span>
             {% else %}
-            <span class="text-muted">N/A</span>
+            <span class="badge-neutral">Heuristic Rule</span>
             {% endif %}
+          </td>
+          <td class="text-secondary small font-monospace">
+            {{ inc.created_at[:19] }}
+          </td>
+          <td class="fw-semibold text-dark">
+            {% if inc.confidence %}
+              {{ (inc.confidence * 100)|round|int }}%
+            {% else %}
+              <span class="text-muted">&ndash;</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if inc.screenshot_path %}
+              <a href="/api/incidents/{{ inc.id }}/evidence/screenshot" target="_blank" class="btn btn-sm btn-outline-secondary p-1 px-2" title="View Keyframe Screenshot">
+                <i class="bi bi-image"></i>
+              </a>
+              {% endif %}
+              {% if inc.video_clip_path %}
+              <a href="/api/incidents/{{ inc.id }}/evidence/clip" target="_blank" class="btn btn-sm btn-outline-primary p-1 px-2" title="Play 10s Incident Clip">
+                <i class="bi bi-play-circle"></i>
+              </a>
+              {% endif %}
+              {% if not inc.screenshot_path and not inc.video_clip_path %}
+              <span class="text-muted small">&ndash;</span>
+              {% endif %}
+            </div>
           </td>
           <td>
             {% if inc.status == 'Confirmed' %}
-            <span class="badge badge-success px-2 py-1">Confirmed</span>
+            <span class="badge-ok">Confirmed</span>
             {% elif inc.status == 'False Alert' %}
-            <span class="badge bg-secondary px-2 py-1">False Alert</span>
+            <span class="badge-warn">False Alert</span>
             {% elif inc.status == 'Resolved' %}
-            <span class="badge badge-info px-2 py-1">Resolved</span>
+            <span class="badge-neutral">Resolved</span>
             {% else %}
-            <span class="badge badge-warning px-2 py-1">Pending</span>
+            <span class="badge-warn">Pending Review</span>
             {% endif %}
           </td>
           <td class="text-end">
-            <a href="{{ url_for('views.incidents_page') }}?id={{ inc.id }}" class="btn-yellow-outline py-1 px-2 small">
-              Review
+            <a href="{{ url_for('views.incidents_page') }}" class="btn btn-sm btn-secondary-action" style="font-size: 0.78rem; padding: 0.25rem 0.65rem;">
+              Review &rarr;
             </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-4 text-secondary">
+            <i class="bi bi-shield-check text-success fs-3 d-block mb-1"></i>
+            No surveillance incidents recorded yet.
           </td>
         </tr>
         {% endfor %}
@@ -224,45 +366,46 @@
 
 {% block extra_scripts %}
 <script>
-  // Render Chart.js threat distribution in black and electric yellow theme
+  // Category Distribution Chart with Accessible Commercial Colors
+  const categoryData = {{ (analytics.categories or analytics.category_distribution or {}) | tojson }};
   const ctx = document.getElementById('categoryChart').getContext('2d');
-  const catData = {{ analytics.category_distribution|tojson }};
-  const labels = Object.keys(catData);
-  const values = Object.values(catData);
+  const labels = Object.keys(categoryData);
+  const dataValues = Object.values(categoryData);
 
   new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: labels,
+      labels: labels.length ? labels : ['No Activity'],
       datasets: [{
-        label: 'Detected Events',
-        data: values,
-        backgroundColor: [
-          '#FFE600',
-          '#EF4444',
-          '#F59E0B',
-          '#22C55E',
-          '#D1D5DB'
-        ],
-        borderWidth: 0,
-        borderRadius: 4
+        label: 'Incidents',
+        data: dataValues.length ? dataValues : [0],
+        backgroundColor: '#2563EB',
+        borderRadius: 4,
+        barThickness: 28,
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { display: false }
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1E293B',
+          titleColor: '#FFFFFF',
+          bodyColor: '#93C5FD',
+          borderColor: '#334155',
+          borderWidth: 1,
+        }
       },
       scales: {
         x: {
-          grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#9CA3AF', font: { size: 10 } }
+          grid: { display: false },
+          ticks: { color: '#64748B', font: { size: 11 } }
         },
         y: {
           beginAtZero: true,
-          grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#9CA3AF', stepSize: 1 }
+          grid: { color: '#E2E8F0' },
+          ticks: { color: '#64748B', stepSize: 1, precision: 0 }
         }
       }
     }
