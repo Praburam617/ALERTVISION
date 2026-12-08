@@ -4,263 +4,309 @@
 {% block header_title %}Alerts &amp; Notification Settings{% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.4px;">Alerts &amp; Notification Settings</h3>
+    <p class="text-secondary small mb-0">Review active alerts, resolve flagged incidents, and manage notification delivery preferences</p>
+  </div>
+  <div>
+    <button type="button" class="btn-primary-action" id="btnTestNotification" onclick="sendTestNotification()">
+      <i class="bi bi-send-check"></i> Send Test Alert
+    </button>
+  </div>
+</div>
 
-  <!-- Top Alert Banner / Feedback Toast Area -->
-  <div id="alertsFeedbackContainer" class="mb-3" style="display: none;">
-    <div id="alertsFeedbackAlert" class="alert py-2 small d-flex align-items-center justify-content-between rounded" role="alert">
-      <span id="alertsFeedbackText"></span>
-      <button type="button" class="btn-close btn-sm" onclick="hideAlertsFeedback()"></button>
+<!-- Top Alert Banner / Feedback Toast Area -->
+<div id="alertsFeedbackContainer" class="mb-3" style="display: none;">
+  <div id="alertsFeedbackAlert" class="alert py-2 px-3 small d-flex align-items-center justify-content-between rounded-3" role="alert">
+    <span id="alertsFeedbackText"></span>
+    <button type="button" class="btn-close btn-sm" onclick="hideAlertsFeedback()"></button>
+  </div>
+</div>
+
+<!-- Recent Operational Alerts Feed with Quick Review / Resolve -->
+<div class="surv-card mb-4 p-0 overflow-hidden">
+  <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--border-light) !important;">
+    <h6 class="surv-card-title">
+      <i class="bi bi-bell-fill text-primary"></i> Recent Security Alerts
+    </h6>
+    <a href="{{ url_for('views.incidents_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--accent-primary);">
+      Manage All in Incident Center &rarr;
+    </a>
+  </div>
+  <div class="p-3">
+    <div class="row g-2">
+      {% for al in (recent_alerts or [])[:6] %}
+      <div class="col-md-6">
+        <div class="alert-feed-item h-100 mb-0">
+          <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <div class="alert-thumb-icon {% if al.severity == 'Critical' %}kpi-icon-red{% elif al.severity == 'Warning' %}kpi-icon-amber{% else %}kpi-icon-blue{% endif %}">
+              <i class="bi {% if al.severity == 'Critical' %}bi-exclamation-triangle-fill{% elif al.severity == 'Warning' %}bi-exclamation-circle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+            </div>
+            <div class="overflow-hidden">
+              <div class="fw-semibold small text-truncate" style="color: var(--text-primary);">{{ al.category }}</div>
+              <div class="text-secondary" style="font-size: 0.74rem;">
+                {{ al.source_name }} &bull; {{ al.created_at[:19].replace('T', ' ') }}
+              </div>
+              <div class="mt-1 d-flex align-items-center gap-1">
+                <span class="badge {% if al.severity == 'Critical' %}badge-crit{% elif al.severity == 'Warning' %}badge-warn{% else %}badge-blue{% endif %}">
+                  {{ al.severity }}
+                </span>
+                <span class="badge {% if al.status == 'Resolved' %}badge-blue{% elif al.status == 'Confirmed' %}badge-ok{% else %}badge-neutral{% endif %}" id="alert-status-{{ al.id }}">
+                  {{ al.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex flex-column gap-1 flex-shrink-0">
+            <a href="/incidents?id={{ al.id }}" class="btn btn-sm btn-secondary-action py-1 px-2" style="font-size: 0.74rem;">Review</a>
+            {% if user and user.role in ('admin', 'security_officer') and al.status != 'Resolved' %}
+            <button type="button" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size: 0.72rem; border-radius: 8px;" onclick="quickResolveAlert({{ al.id }}, this)">
+              Resolve
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12 text-center py-4 text-secondary small">
+        <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
+        No security alerts logged.
+      </div>
+      {% endfor %}
     </div>
   </div>
+</div>
 
-  <div class="row g-4">
-    <!-- Left Column: Notification Configuration Form -->
-    <div class="col-lg-7">
-      <div class="card border-0 shadow-sm rounded-3 mb-4" style="background-color: #FFFFFF; border: 1px solid #E2E8F0 !important;">
-        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between" style="border-color: #E2E8F0 !important;">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-bell-fill text-primary fs-5"></i>
+<div class="row g-4">
+  <!-- Left Column: Notification Configuration Form -->
+  <div class="col-lg-7">
+    <div class="surv-card mb-4">
+      <div class="surv-card-header">
+        <div>
+          <h6 class="surv-card-title">
+            <i class="bi bi-sliders text-primary"></i> Notification Preferences &amp; Endpoints
+          </h6>
+          <span class="text-secondary small">Define primary and secondary destinations for automated incident alerts</span>
+        </div>
+      </div>
+
+      <form id="notificationSettingsForm" onsubmit="saveNotificationSettings(event)">
+        <!-- Section 1: Contact Endpoints -->
+        <div class="mb-4">
+          <h6 class="fw-bold small text-uppercase mb-3" style="letter-spacing: 0.5px; color: var(--text-primary);">
+            <i class="bi bi-person-check text-primary me-1"></i> Contact Endpoints
+          </h6>
+
+          <div class="mb-3">
+            <label for="primaryEmail" class="form-label small fw-semibold text-secondary">
+              Primary Registered Email Address <span class="badge-ok ms-1">Verified</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text border-end-0" style="background-color: var(--bg-subtle); border-color: var(--border-light); border-radius: 10px 0 0 10px;"><i class="bi bi-envelope text-secondary"></i></span>
+              <input type="email" class="form-control border-start-0" style="border-radius: 0 10px 10px 0;" id="primaryEmail" name="primaryEmail" value="{{ settings.primary_email }}" required>
+            </div>
+            <div class="form-text small text-muted">Surveillance alerts are dispatched to this destination by default.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="secondaryEmail" class="form-label small fw-semibold text-secondary">
+              Secondary / Escalation Email Address <span class="text-muted fw-normal">(Optional)</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text border-end-0" style="background-color: var(--bg-subtle); border-color: var(--border-light); border-radius: 10px 0 0 10px;"><i class="bi bi-envelope-plus text-secondary"></i></span>
+              <input type="email" class="form-control border-start-0" style="border-radius: 0 10px 10px 0;" id="secondaryEmail" name="secondaryEmail" value="{{ settings.secondary_email }}" placeholder="e.g. security-team@company.com">
+            </div>
+            <div class="form-text small text-muted">Additional mailbox for security operations or supervisor escalation.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="phoneNumber" class="form-label small fw-semibold text-secondary">
+              Mobile Contact Number with Country Code <span class="text-muted fw-normal">(Optional)</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text border-end-0" style="background-color: var(--bg-subtle); border-color: var(--border-light); border-radius: 10px 0 0 10px;"><i class="bi bi-telephone text-secondary"></i></span>
+              <input type="tel" class="form-control border-start-0" style="border-radius: 0 10px 10px 0;" id="phoneNumber" name="phoneNumber" value="{{ settings.phone_number }}" placeholder="e.g. +1 555-019-2834 or +91 9876543210">
+            </div>
+            <div class="form-text small text-muted">Used for critical audio notifications and mobile emergency dispatch.</div>
+          </div>
+        </div>
+
+        <hr style="border-color: var(--border-light);">
+
+        <!-- Section 2: Active Dispatch Channels -->
+        <div class="mb-4">
+          <h6 class="fw-bold small text-uppercase mb-3" style="letter-spacing: 0.5px; color: var(--text-primary);">
+            <i class="bi bi-broadcast text-primary me-1"></i> Active Notification Channels
+          </h6>
+
+          <div class="d-flex align-items-center justify-content-between p-3 rounded-3 border mb-2" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
             <div>
-              <h6 class="fw-bold mb-0 text-dark">Notification Destinations &amp; Channels</h6>
-              <span class="text-secondary small">Define primary and secondary endpoints for automated incident alerts</span>
+              <div class="fw-semibold small" style="color: var(--text-primary);"><i class="bi bi-envelope-at me-2 text-primary"></i>Email Alert Notifications</div>
+              <div class="text-secondary small">Delivers detailed incident summary, timestamp, and review link via SMTP.</div>
+            </div>
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" id="emailEnabled" {% if settings.email_enabled %}checked{% endif %}>
             </div>
           </div>
-          <button type="button" class="btn btn-sm btn-outline-primary" id="btnTestNotification" onclick="sendTestNotification()">
-            <i class="bi bi-send-check me-1"></i> Send Test Alert
-          </button>
-        </div>
 
-        <div class="card-body p-4">
-          <form id="notificationSettingsForm" onsubmit="saveNotificationSettings(event)">
-            
-            <!-- Section 1: Contact Endpoints -->
-            <div class="mb-4">
-              <h6 class="fw-bold text-dark small text-uppercase mb-3" style="letter-spacing: 0.5px;">
-                <i class="bi bi-person-check text-secondary me-1"></i> Contact Endpoints
-              </h6>
-              
-              <div class="mb-3">
-                <label for="primaryEmail" class="form-label small fw-semibold text-secondary">
-                  Primary Registered Email Address <span class="badge bg-success-subtle text-success ms-1">Verified</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light border-end-0" style="border-color: #CBD5E1;"><i class="bi bi-envelope text-secondary"></i></span>
-                  <input type="email" class="form-control" id="primaryEmail" name="primaryEmail" value="{{ settings.primary_email }}" required>
-                </div>
-                <div class="form-text small text-muted">Surveillance alerts are dispatched to this destination by default.</div>
-              </div>
-
-              <div class="mb-3">
-                <label for="secondaryEmail" class="form-label small fw-semibold text-secondary">
-                  Secondary / Escalation Email Address <span class="text-muted fw-normal">(Optional)</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light border-end-0" style="border-color: #CBD5E1;"><i class="bi bi-envelope-plus text-secondary"></i></span>
-                  <input type="email" class="form-control" id="secondaryEmail" name="secondaryEmail" value="{{ settings.secondary_email }}" placeholder="e.g. security-team@company.com">
-                </div>
-                <div class="form-text small text-muted">Additional mailbox for security operations or supervisor escalation.</div>
-              </div>
-
-              <div class="mb-3">
-                <label for="phoneNumber" class="form-label small fw-semibold text-secondary">
-                  Mobile Contact Number with Country Code <span class="text-muted fw-normal">(Optional)</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text bg-light border-end-0" style="border-color: #CBD5E1;"><i class="bi bi-telephone text-secondary"></i></span>
-                  <input type="tel" class="form-control" id="phoneNumber" name="phoneNumber" value="{{ settings.phone_number }}" placeholder="e.g. +1 555-019-2834 or +91 9876543210">
-                </div>
-                <div class="form-text small text-muted">Used for critical audio notifications and mobile emergency dispatch.</div>
-              </div>
+          <div class="d-flex align-items-center justify-content-between p-3 rounded-3 border mb-2" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+            <div>
+              <div class="fw-semibold small" style="color: var(--text-primary);"><i class="bi bi-phone me-2 text-primary"></i>Browser &amp; Mobile Web Push</div>
+              <div class="text-secondary small">Displays system banner notifications and audible chimes on desktop and mobile.</div>
             </div>
-
-            <hr style="border-color: #E2E8F0;">
-
-            <!-- Section 2: Active Dispatch Channels -->
-            <div class="mb-4">
-              <h6 class="fw-bold text-dark small text-uppercase mb-3" style="letter-spacing: 0.5px;">
-                <i class="bi bi-broadcast text-secondary me-1"></i> Active Notification Channels
-              </h6>
-
-              <div class="d-flex align-items-center justify-content-between p-3 rounded border mb-2" style="background-color: #F8FAFC; border-color: #E2E8F0 !important;">
-                <div>
-                  <div class="fw-semibold text-dark small"><i class="bi bi-envelope-at me-2 text-primary"></i>Email Alert Notifications</div>
-                  <div class="text-secondary small">Delivers detailed incident summary, timestamp, and review link via SMTP.</div>
-                </div>
-                <div class="form-check form-switch m-0">
-                  <input class="form-check-input" type="checkbox" id="emailEnabled" {% if settings.email_enabled %}checked{% endif %}>
-                </div>
-              </div>
-
-              <div class="d-flex align-items-center justify-content-between p-3 rounded border mb-2" style="background-color: #F8FAFC; border-color: #E2E8F0 !important;">
-                <div>
-                  <div class="fw-semibold text-dark small"><i class="bi bi-phone me-2 text-primary"></i>Browser &amp; Mobile Web Push</div>
-                  <div class="text-secondary small">Displays system banner notifications and audible chimes on desktop and mobile.</div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="requestBrowserPermission()">
-                    Request Permission
-                  </button>
-                  <div class="form-check form-switch m-0">
-                    <input class="form-check-input" type="checkbox" id="pushEnabled" {% if settings.push_enabled %}checked{% endif %}>
-                  </div>
-                </div>
-              </div>
-
-              <div class="d-flex align-items-center justify-content-between p-3 rounded border" style="background-color: #F8FAFC; border-color: #E2E8F0 !important; opacity: 0.7;">
-                <div>
-                  <div class="fw-semibold text-dark small">
-                    <i class="bi bi-chat-text me-2 text-secondary"></i>SMS Text Notifications 
-                    <span class="badge bg-secondary ms-1" style="font-size: 0.65rem;">Requires Gateway</span>
-                  </div>
-                  <div class="text-secondary small">Direct SMS alerts for remote personnel. Connect an authorized SMS provider in enterprise settings.</div>
-                </div>
-                <div class="form-check form-switch m-0">
-                  <input class="form-check-input" type="checkbox" id="smsEnabled" disabled>
-                </div>
-              </div>
-            </div>
-
-            <hr style="border-color: #E2E8F0;">
-
-            <!-- Section 3: Severity & Threat Filters -->
-            <div class="mb-4">
-              <h6 class="fw-bold text-dark small text-uppercase mb-3" style="letter-spacing: 0.5px;">
-                <i class="bi bi-funnel text-secondary me-1"></i> Alert Severity Filtering
-              </h6>
-              
-              <div class="row g-2">
-                <div class="col-sm-4">
-                  <div class="border rounded p-2 d-flex align-items-center gap-2" style="background-color: #FFFFFF; border-color: #E2E8F0 !important;">
-                    <input class="form-check-input m-0" type="checkbox" id="sevCritical" {% if settings.severity_critical %}checked{% endif %}>
-                    <label for="sevCritical" class="form-check-label small fw-semibold text-danger">Critical Alerts</label>
-                  </div>
-                </div>
-                <div class="col-sm-4">
-                  <div class="border rounded p-2 d-flex align-items-center gap-2" style="background-color: #FFFFFF; border-color: #E2E8F0 !important;">
-                    <input class="form-check-input m-0" type="checkbox" id="sevWarning" {% if settings.severity_warning %}checked{% endif %}>
-                    <label for="sevWarning" class="form-check-label small fw-semibold" style="color: #92400E;">Warning Alerts</label>
-                  </div>
-                </div>
-                <div class="col-sm-4">
-                  <div class="border rounded p-2 d-flex align-items-center gap-2" style="background-color: #FFFFFF; border-color: #E2E8F0 !important;">
-                    <input class="form-check-input m-0" type="checkbox" id="sevInfo" {% if settings.severity_info %}checked{% endif %}>
-                    <label for="sevInfo" class="form-check-label small fw-semibold text-secondary">System Info</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Save Action Button -->
-            <div class="d-flex justify-content-end gap-2 pt-2">
-              <button type="submit" class="btn btn-primary-action px-4" id="btnSaveAlertSettings">
-                <i class="bi bi-check2-circle"></i> Save Alert Preferences
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-sm btn-secondary-action py-1 px-2" style="font-size: 0.74rem;" onclick="requestBrowserPermission()">
+                Request Permission
               </button>
-            </div>
-
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Column: Delivery Status & Delivery History Table -->
-    <div class="col-lg-5">
-      <!-- SMTP Diagnostic Status Card -->
-      <div class="card border-0 shadow-sm rounded-3 mb-4" style="background-color: #FFFFFF; border: 1px solid #E2E8F0 !important;">
-        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between" style="border-color: #E2E8F0 !important;">
-          <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-check text-success me-1"></i> Service Status</h6>
-          <span class="badge bg-success-subtle text-success">Active</span>
-        </div>
-        <div class="card-body p-3">
-          <div class="p-3 rounded border mb-2" style="background-color: #F8FAFC; border-color: #E2E8F0 !important; font-size: 0.85rem;">
-            <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #E2E8F0 !important;">
-              <span class="text-secondary">Email Pipeline:</span>
-              <span class="fw-semibold text-dark">SMTP Compatible (TLS/SSL)</span>
-            </div>
-            <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #E2E8F0 !important;">
-              <span class="text-secondary">Browser Push:</span>
-              <span class="fw-semibold text-dark" id="browserPushStatus">Checking...</span>
-            </div>
-            <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #E2E8F0 !important;">
-              <span class="text-secondary">Duplicate Cooldown:</span>
-              <span class="fw-semibold text-dark">60s Suppression Window</span>
-            </div>
-            <div class="d-flex justify-content-between pt-1">
-              <span class="text-secondary">Settings Storage:</span>
-              <span class="fw-semibold text-dark">SQLite Persistent</span>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="pushEnabled" {% if settings.push_enabled %}checked{% endif %}>
+              </div>
             </div>
           </div>
-          <div class="text-muted small" style="font-size: 0.78rem; line-height: 1.4;">
-            <i class="bi bi-info-circle me-1"></i> Email dispatch credentials can be customized via <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, and <code>SMTP_USER</code> environment variables.
+
+          <div class="d-flex align-items-center justify-content-between p-3 rounded-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; opacity: 0.75;">
+            <div>
+              <div class="fw-semibold small" style="color: var(--text-primary);">
+                <i class="bi bi-chat-text me-2 text-secondary"></i>SMS Text Notifications
+                <span class="badge-neutral ms-1" style="font-size: 0.66rem;">Requires Gateway</span>
+              </div>
+              <div class="text-secondary small">Direct SMS alerts for remote personnel when an enterprise SMS gateway is configured.</div>
+            </div>
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" id="smsEnabled" disabled>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Recent Delivery Audit History -->
-      <div class="card border-0 shadow-sm rounded-3" style="background-color: #FFFFFF; border: 1px solid #E2E8F0 !important;">
-        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between" style="border-color: #E2E8F0 !important;">
-          <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-secondary me-1"></i> Notification Delivery History</h6>
-          <button type="button" class="btn btn-sm btn-outline-secondary p-1 px-2" onclick="refreshNotificationHistory()" title="Refresh History">
-            <i class="bi bi-arrow-clockwise"></i>
+        <hr style="border-color: var(--border-light);">
+
+        <!-- Section 3: Severity Filters -->
+        <div class="mb-4">
+          <h6 class="fw-bold small text-uppercase mb-3" style="letter-spacing: 0.5px; color: var(--text-primary);">
+            <i class="bi bi-funnel text-primary me-1"></i> Alert Severity Filtering
+          </h6>
+
+          <div class="row g-2">
+            <div class="col-sm-4">
+              <div class="border rounded-3 p-2 px-3 d-flex align-items-center gap-2" style="background-color: #FFFFFF; border-color: var(--border-light) !important;">
+                <input class="form-check-input m-0" type="checkbox" id="sevCritical" {% if settings.severity_critical %}checked{% endif %}>
+                <label for="sevCritical" class="form-check-label small fw-semibold text-danger">Critical Alerts</label>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="border rounded-3 p-2 px-3 d-flex align-items-center gap-2" style="background-color: #FFFFFF; border-color: var(--border-light) !important;">
+                <input class="form-check-input m-0" type="checkbox" id="sevWarning" {% if settings.severity_warning %}checked{% endif %}>
+                <label for="sevWarning" class="form-check-label small fw-semibold" style="color: #B45309;">Warning Alerts</label>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="border rounded-3 p-2 px-3 d-flex align-items-center gap-2" style="background-color: #FFFFFF; border-color: var(--border-light) !important;">
+                <input class="form-check-input m-0" type="checkbox" id="sevInfo" {% if settings.severity_info %}checked{% endif %}>
+                <label for="sevInfo" class="form-check-label small fw-semibold text-secondary">System Info</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Save Action Button -->
+        <div class="d-flex justify-content-end gap-2 pt-2">
+          <button type="submit" class="btn btn-primary-action px-4" id="btnSaveAlertSettings">
+            <i class="bi bi-check2-circle"></i> Save Alert Preferences
           </button>
         </div>
-        <div class="card-body p-0">
-          <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
-            <table class="table table-hover align-middle mb-0" style="font-size: 0.82rem;">
-              <thead class="table-light">
-                <tr>
-                  <th class="ps-3">Time</th>
-                  <th>Channel</th>
-                  <th>Destination</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="notificationHistoryBody">
-                {% for item in history %}
-                <tr>
-                  <td class="ps-3 text-secondary font-monospace" style="font-size: 0.75rem;">
-                    {{ item.created_at[11:19] }}
-                  </td>
-                  <td>
-                    <span class="badge bg-light text-dark border">{{ item.channel }}</span>
-                  </td>
-                  <td class="text-truncate text-dark" style="max-width: 140px;" title="{{ item.destination }}">
-                    {{ item.destination }}
-                  </td>
-                  <td>
-                    {% if item.status == 'Delivered' %}
-                    <span class="badge-ok">Delivered</span>
-                    {% elif 'Suppressed' in item.status %}
-                    <span class="badge-warn">Suppressed</span>
-                    {% elif 'Ready' in item.status %}
-                    <span class="badge-blue">Queued</span>
-                    {% else %}
-                    <span class="badge-crit">Failed</span>
-                    {% endif %}
-                  </td>
-                </tr>
-                {% else %}
-                <tr>
-                  <td colspan="4" class="text-center py-4 text-muted">
-                    No notification history recorded yet.
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
+      </form>
     </div>
   </div>
 
+  <!-- Right Column: Service Status & Delivery History -->
+  <div class="col-lg-5">
+    <div class="surv-card mb-4">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title"><i class="bi bi-shield-check text-success"></i> Service Status</h6>
+        <span class="badge-ok">Active</span>
+      </div>
+      <div class="p-3 rounded-3 border mb-2" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.84rem;">
+        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Email Pipeline</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">SMTP Compatible (TLS/SSL)</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Browser Push</span>
+          <span class="fw-semibold" style="color: var(--text-primary);" id="browserPushStatus">Checking...</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Duplicate Cooldown</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">60s Suppression Window</span>
+        </div>
+        <div class="d-flex justify-content-between pt-1">
+          <span class="text-secondary">Settings Storage</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">SQLite Persistent</span>
+        </div>
+      </div>
+      <div class="text-secondary small" style="font-size: 0.78rem; line-height: 1.4;">
+        <i class="bi bi-info-circle me-1"></i> Customize SMTP settings via <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, and <code>SMTP_USER</code>.
+      </div>
+    </div>
+
+    <div class="surv-card p-0 overflow-hidden">
+      <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--border-light) !important;">
+        <h6 class="surv-card-title"><i class="bi bi-clock-history text-primary"></i> Notification Delivery History</h6>
+        <button type="button" class="btn btn-sm btn-secondary-action py-1 px-2" onclick="refreshNotificationHistory()" title="Refresh History">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+      <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+        <table class="surv-table" style="font-size: 0.82rem;">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Channel</th>
+              <th>Destination</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="notificationHistoryBody">
+            {% for item in history %}
+            <tr>
+              <td class="text-secondary font-monospace" style="font-size: 0.75rem;">
+                {{ item.created_at[11:19] }}
+              </td>
+              <td>
+                <span class="badge-blue">{{ item.channel }}</span>
+              </td>
+              <td class="text-truncate" style="max-width: 140px; color: var(--text-primary);" title="{{ item.destination }}">
+                {{ item.destination }}
+              </td>
+              <td>
+                {% if item.status == 'Delivered' %}
+                <span class="badge-ok">Delivered</span>
+                {% elif 'Suppressed' in item.status %}
+                <span class="badge-warn">Suppressed</span>
+                {% elif 'Ready' in item.status %}
+                <span class="badge-blue">Queued</span>
+                {% else %}
+                <span class="badge-crit">Failed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center py-4 text-secondary">
+                No notification history recorded yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-  // Check browser notification permission on page load
   document.addEventListener('DOMContentLoaded', () => {
     updateBrowserPushStatus();
   });
@@ -302,8 +348,8 @@
     const cont = document.getElementById('alertsFeedbackContainer');
     const alertBox = document.getElementById('alertsFeedbackAlert');
     const txt = document.getElementById('alertsFeedbackText');
-    
-    alertBox.className = `alert alert-${type} py-2 small d-flex align-items-center justify-content-between rounded`;
+
+    alertBox.className = `alert alert-${type} py-2 px-3 small d-flex align-items-center justify-content-between rounded-3`;
     txt.textContent = msg;
     cont.style.display = 'block';
     setTimeout(() => { cont.style.display = 'none'; }, 6000);
@@ -311,6 +357,32 @@
 
   function hideAlertsFeedback() {
     document.getElementById('alertsFeedbackContainer').style.display = 'none';
+  }
+
+  async function quickResolveAlert(incidentId, btnEl) {
+    btnEl.disabled = true;
+    try {
+      const resp = await fetch(`/api/incidents/${incidentId}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Resolved', notes: 'Resolved from Alerts & Notifications view.' })
+      });
+      if (resp.ok) {
+        const badge = document.getElementById(`alert-status-${incidentId}`);
+        if (badge) {
+          badge.className = 'badge badge-blue';
+          badge.textContent = 'Resolved';
+        }
+        btnEl.remove();
+        showFeedback('Incident marked as Resolved.', 'success');
+      } else {
+        btnEl.disabled = false;
+        showFeedback('Unable to update incident status.', 'danger');
+      }
+    } catch (e) {
+      btnEl.disabled = false;
+      showFeedback('Network error updating alert.', 'danger');
+    }
   }
 
   async function saveNotificationSettings(e) {
@@ -377,7 +449,7 @@
       showFeedback('Network error while sending test alert.', 'danger');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="bi bi-send-check me-1"></i> Send Test Alert';
+      btn.innerHTML = '<i class="bi bi-send-check"></i> Send Test Alert';
     }
   }
 
@@ -388,7 +460,7 @@
       if (resp.ok && data.history) {
         const tbody = document.getElementById('notificationHistoryBody');
         if (!data.history.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No notification history recorded yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-secondary">No notification history recorded yet.</td></tr>';
           return;
         }
         tbody.innerHTML = data.history.map(item => {
@@ -400,9 +472,9 @@
           const timeStr = (item.created_at || '').substring(11, 19);
           return `
             <tr>
-              <td class="ps-3 text-secondary font-monospace" style="font-size: 0.75rem;">${timeStr}</td>
-              <td><span class="badge bg-light text-dark border">${item.channel}</span></td>
-              <td class="text-truncate text-dark" style="max-width: 140px;" title="${item.destination}">${item.destination}</td>
+              <td class="text-secondary font-monospace" style="font-size: 0.75rem;">${timeStr}</td>
+              <td><span class="badge-blue">${item.channel}</span></td>
+              <td class="text-truncate" style="max-width: 140px; color: var(--text-primary);" title="${item.destination}">${item.destination}</td>
               <td><span class="${badgeClass}">${item.status}</span></td>
             </tr>
           `;

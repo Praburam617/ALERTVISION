@@ -84,20 +84,20 @@
     div.className = "notification-item " + (item.severity === "Critical" ? "critical" : "warning");
     div.innerHTML =
       '<div class="d-flex justify-content-between align-items-center">' +
-      '<strong style="font-size: 0.8rem; color: #FFFFFF;">' +
+      '<strong style="font-size: 0.82rem; color: #172F49;">' +
       (item.category || "Surveillance Threat") +
       "</strong>" +
-      '<span style="font-size: 0.68rem; color: var(--text-dim);">' +
+      '<span style="font-size: 0.68rem; color: #64748B;">' +
       (item.time_ago || "Just now") +
       "</span>" +
       "</div>" +
-      '<div style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.3;">' +
+      '<div style="font-size: 0.76rem; color: #475569; line-height: 1.35;">' +
       (item.summary || item.message || "") +
       "</div>" +
       (item.incident_id
         ? '<div class="mt-1"><a href="/incidents?id=' +
           item.incident_id +
-          '" style="font-size: 0.7rem; color: var(--accent-yellow); text-decoration: none; font-weight: 700;">View Incident &rarr;</a></div>'
+          '" style="font-size: 0.72rem; color: #0866CF; text-decoration: none; font-weight: 600;">View Incident &rarr;</a></div>'
         : "");
 
     container.insertBefore(div, container.firstChild);

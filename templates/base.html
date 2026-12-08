@@ -6,76 +6,35 @@
   <title>{% block title %}Dashboard{% endblock %} - AlertVision</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 
-  <!-- Theme Stylesheet -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/alertvision_theme.css') }}?v=3.0.0">
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- External Framework & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Theme Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/alertvision_theme.css') }}?v=4.0.0">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
-    /* Inlined Fallback Base Rules for Zero-Flicker & CDN Independence */
-    :root {
-      --bg-main: #F5F7FA;
-      --bg-card: #FFFFFF;
-      --bg-sidebar: #111827;
-      --accent-primary: #2563EB;
-      --accent-primary-hover: #1D4ED8;
-      --text-primary: #111827;
-      --text-secondary: #64748B;
-      --border-light: #E2E8F0;
-    }
+    /* Critical Base Fallbacks for Zero-Flicker */
     body {
-      background-color: #F5F7FA !important;
-      color: #111827 !important;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      margin: 0;
-      padding: 0;
+      background-color: #EAF4FC !important;
+      color: #172F49 !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .app-layout { display: flex; min-height: 100vh; background-color: #F5F7FA; }
     .app-sidebar {
-      width: 250px; background-color: #111827; color: #F3F4F6;
-      display: flex; flex-direction: column; flex-shrink: 0; z-index: 1000;
-      border-right: 1px solid #1F2937;
+      width: 256px;
+      background: linear-gradient(180deg, #0B63CE 0%, #0851AC 55%, #053A82 100%);
+      color: #FFFFFF;
     }
-    .app-main { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; background-color: #F5F7FA; }
     .app-topbar {
-      height: 64px; background-color: #FFFFFF; border-bottom: 1px solid #E2E8F0;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 1.5rem; z-index: 990;
+      height: 68px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #DCEBF7;
     }
-    .surv-card {
-      background-color: #FFFFFF; border: 1px solid #E2E8F0;
-      border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .btn-primary-action {
-      background-color: #2563EB !important; color: #FFFFFF !important;
-      font-weight: 600; border: 1px solid #2563EB !important; border-radius: 6px;
-      padding: 0.5rem 1rem; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.5rem;
-      text-decoration: none; cursor: pointer;
-    }
-    .btn-primary-action:hover { background-color: #1D4ED8 !important; color: #FFFFFF !important; }
-    .btn-secondary-action {
-      background-color: #FFFFFF !important; color: #111827 !important;
-      border: 1px solid #CBD5E1 !important; border-radius: 6px;
-      padding: 0.5rem 1rem; font-size: 0.88rem; font-weight: 500;
-      display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; cursor: pointer;
-    }
-    .btn-secondary-action:hover { background-color: #F8FAFC !important; }
-    
-    /* Icon fallbacks */
-    .bi::before { display: inline-block; font-style: normal; }
-    .bi-grid-fill::before { content: "\25A6\FE0E "; }
-    .bi-camera-video-fill::before { content: "\1F4F9 "; }
-    .bi-film::before { content: "\1F39E\FE0E "; }
-    .bi-shield-exclamation::before { content: "\26A0\FE0E "; }
-    .bi-bar-chart-fill::before { content: "\1F4CA "; }
-    .bi-sliders2::before { content: "\2699\FE0E "; }
-    .bi-people-fill::before { content: "\1F465 "; }
-    .bi-activity::before { content: "\26A1\FE0E "; }
-    .bi-bell-fill::before { content: "\1F514 "; }
-    .bi-box-arrow-right::before { content: "\21AA "; }
-    .bi-list::before { content: "\2630 "; }
   </style>
 
   {% block extra_head %}{% endblock %}
@@ -84,45 +43,45 @@
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
 
   <div class="app-layout">
-    <!-- Sidebar Navigation -->
+    <!-- Blue SaaS Sidebar Navigation -->
     <aside class="app-sidebar" id="appSidebar">
       <div class="sidebar-header">
-        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="AlertVision Logo" class="sidebar-brand-img">
+        <div class="sidebar-logo-wrap">
+          <img src="{{ url_for('static', filename='img/logo.png') }}" alt="AlertVision Logo" class="sidebar-brand-img">
+        </div>
         <div>
           <div class="brand-text">AlertVision</div>
-          <div class="brand-sub">Surveillance Platform</div>
+          <div class="brand-sub">AI Video Surveillance</div>
         </div>
       </div>
 
       <div class="sidebar-nav-container">
-        <div class="nav-section-title">Navigation</div>
-        
         <a href="{{ url_for('views.dashboard_page') }}" class="nav-item-link {% if active_page == 'dashboard' %}active{% endif %}">
-          <i class="bi bi-grid-fill"></i> Dashboard
+          <i class="bi bi-house-door-fill"></i> Dashboard
         </a>
-        
+
         <a href="{{ url_for('views.monitoring_page') }}" class="nav-item-link {% if active_page == 'monitoring' %}active{% endif %}">
           <i class="bi bi-camera-video-fill"></i> Live Monitoring
         </a>
-        
+
         <a href="{{ url_for('views.analysis_page') }}" class="nav-item-link {% if active_page == 'analysis' %}active{% endif %}">
-          <i class="bi bi-film"></i> Video Analysis
+          <i class="bi bi-bar-chart-line-fill"></i> Video Analysis
         </a>
-        
+
         <a href="{{ url_for('views.incidents_page') }}" class="nav-item-link {% if active_page == 'incidents' %}active{% endif %}">
-          <i class="bi bi-shield-exclamation"></i> Incidents
+          <i class="bi bi-exclamation-triangle-fill"></i> Incidents
         </a>
 
         <a href="{{ url_for('views.alerts_page') }}" class="nav-item-link {% if active_page == 'alerts' %}active{% endif %}">
           <i class="bi bi-bell-fill"></i> Alerts &amp; Notifications
         </a>
-        
+
         <a href="{{ url_for('views.analytics_page') }}" class="nav-item-link {% if active_page == 'analytics' %}active{% endif %}">
-          <i class="bi bi-bar-chart-fill"></i> Reports &amp; Analytics
+          <i class="bi bi-pie-chart-fill"></i> Reports &amp; Analytics
         </a>
 
+        <div class="nav-section-title mt-2">Administration</div>
         {% if user and user.role == 'admin' %}
-        <div class="nav-section-title mt-3">Administration</div>
         <a href="{{ url_for('views.settings_page') }}" class="nav-item-link {% if active_page == 'settings' %}active{% endif %}">
           <i class="bi bi-sliders2"></i> Settings
         </a>
@@ -130,91 +89,110 @@
           <i class="bi bi-people-fill"></i> User Management
         </a>
         {% endif %}
-
-        <div class="nav-section-title mt-3">Diagnostics</div>
         <a href="{{ url_for('views.dashboard_page') }}#system-status" class="nav-item-link">
           <i class="bi bi-activity"></i> System Status
         </a>
       </div>
 
-      <!-- User Profile in Sidebar Footer -->
+      <!-- User Profile Card in Sidebar Footer -->
       <div class="sidebar-user-footer">
-        <div class="d-flex align-items-center justify-content-between">
+        <div class="sidebar-user-card">
           <div class="d-flex align-items-center gap-2 overflow-hidden">
-            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem; background-color: #2563EB;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.88rem; background-color: #FFFFFF; color: #0866CF;">
               {{ user.full_name[0] if user else 'A' }}
             </div>
             <div class="overflow-hidden">
-              <div class="text-truncate fw-semibold text-white" style="font-size: 0.85rem;">{{ user.full_name if user else 'Administrator' }}</div>
-              <span class="badge" style="font-size: 0.65rem; background-color: #374151; color: #E5E7EB;">
+              <div class="text-truncate fw-semibold text-white" style="font-size: 0.84rem;">{{ user.full_name if user else 'Administrator' }}</div>
+              <div class="text-truncate" style="font-size: 0.70rem; color: rgba(255,255,255,0.75);">
                 {{ (user.role if user else 'admin')|replace('_', ' ')|title }}
-              </span>
+              </div>
             </div>
           </div>
-          <a href="{{ url_for('auth_routes.logout') }}" class="btn btn-sm btn-outline-light p-1 px-2" title="Sign Out" style="font-size: 0.75rem;">
+          <a href="{{ url_for('auth_routes.logout') }}" class="btn btn-sm p-1 px-2 text-white" title="Sign Out" style="background: rgba(255,255,255,0.14); border-radius: 8px; font-size: 0.82rem;">
             <i class="bi bi-box-arrow-right"></i>
           </a>
         </div>
       </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- Main Workspace Area -->
     <div class="app-main">
-      <!-- Enterprise Topbar -->
+      <!-- Clean White Enterprise Topbar -->
       <header class="app-topbar">
-        <div class="d-flex align-items-center gap-3">
-          <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
-            <i class="bi bi-list fs-5"></i>
+        <div class="d-flex align-items-center gap-3 flex-grow-1">
+          <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu" style="border-radius: 8px; border-color: #DCEBF7;">
+            <i class="bi bi-list fs-5" style="color: #172F49;"></i>
           </button>
-          <div class="d-flex align-items-center gap-2">
-            <h5 class="top-page-title mb-0">{% block header_title %}AlertVision Platform{% endblock %}</h5>
-          </div>
+
+          <form class="top-search-box" onsubmit="handleTopSearch(event)">
+            <i class="bi bi-search"></i>
+            <input type="search" id="globalTopSearch" class="form-control top-search-input" placeholder="Search cameras, incidents, or sectors..." aria-label="Search cameras or incidents">
+          </form>
+
+          <span class="d-none d-xl-inline-block text-secondary small fw-medium ps-2 border-start" style="border-color: #DCEBF7 !important;">
+            {% block header_title %}AlertVision Platform{% endblock %}
+          </span>
         </div>
 
-        <div class="d-flex align-items-center gap-3">
-          <!-- Active Mode Badge -->
-          <div class="d-none d-sm-block">
-            <span class="badge border" style="background-color: #EFF6FF; color: #2563EB; border-color: #BFDBFE; font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.65rem;">
-              Mode: {{ active_profile.name if active_profile else 'Commercial Standard' }}
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <!-- Active Surveillance Mode Badge -->
+          <div class="d-none d-md-block">
+            <span class="mode-pill">
+              <i class="bi bi-shield-check"></i>
+              {{ active_profile.name if active_profile else 'Commercial Standard' }}
             </span>
           </div>
 
           <!-- Real-Time Notification Bell with Dropdown -->
           <div class="position-relative">
             <button class="btn-notification" id="notificationBellBtn" onclick="toggleNotificationDropdown()" title="Notifications" aria-label="Notifications">
-              <i class="bi bi-bell-fill" style="font-size: 1rem; color: #4B5563;"></i>
+              <i class="bi bi-bell" style="font-size: 1.05rem;"></i>
               <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
             </button>
 
-            <!-- Notification Dropdown Panel -->
             <div class="notification-dropdown" id="notificationDropdown">
               <div class="notification-dropdown-header">
-                <div class="fw-bold text-dark small">
-                  <i class="bi bi-bell text-primary me-1"></i> Notifications
+                <div class="fw-bold small" style="color: #172F49;">
+                  <i class="bi bi-bell-fill text-primary me-1"></i> Notifications
                 </div>
                 <div class="d-flex gap-2 align-items-center">
                   <a href="{{ url_for('views.alerts_page') }}" class="text-secondary small text-decoration-none" title="Notification Preferences" style="font-size: 0.75rem;">
                     <i class="bi bi-gear me-1"></i>Settings
                   </a>
-                  <a href="{{ url_for('views.incidents_page') }}" class="text-primary small text-decoration-none fw-semibold" style="font-size: 0.75rem;">
+                  <a href="{{ url_for('views.incidents_page') }}" class="small text-decoration-none fw-semibold" style="font-size: 0.75rem; color: #0866CF;">
                     View All &rarr;
                   </a>
                 </div>
               </div>
               <div class="notification-dropdown-body" id="notificationDropdownItems">
-                <div class="text-center text-muted py-3 empty-notice" style="font-size: 0.8rem;">
+                <div class="text-center text-secondary py-3 empty-notice" style="font-size: 0.82rem;">
                   <i class="bi bi-check-circle text-success fs-5 d-block mb-1"></i>
-                  No new notifications
+                  No unread notifications
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- User Menu -->
-          <div class="d-flex align-items-center gap-2">
-            <a href="{{ url_for('auth_routes.logout') }}" class="btn btn-sm btn-secondary-action" style="font-size: 0.82rem; padding: 0.35rem 0.75rem;">
-              <i class="bi bi-box-arrow-right"></i> Sign Out
-            </a>
+          <!-- User Profile Dropdown -->
+          <div class="dropdown">
+            <button class="topbar-profile-pill dropdown-toggle border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 28px; height: 28px; font-size: 0.78rem; background-color: #0866CF;">
+                {{ user.full_name[0] if user else 'A' }}
+              </span>
+              <span class="d-none d-sm-inline">{{ user.full_name.split()[0] if user and user.full_name else 'Admin' }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-color: #DCEBF7 !important; border-radius: 12px; min-width: 210px;">
+              <li class="px-3 py-2 border-bottom" style="border-color: #DCEBF7 !important;">
+                <div class="fw-bold small" style="color: #172F49;">{{ user.full_name if user else 'Administrator' }}</div>
+                <div class="text-secondary" style="font-size: 0.74rem;">{{ user.email if user else '' }}</div>
+              </li>
+              <li><a class="dropdown-item small py-2" href="{{ url_for('views.alerts_page') }}"><i class="bi bi-bell me-2 text-primary"></i>Alert Preferences</a></li>
+              {% if user and user.role == 'admin' %}
+              <li><a class="dropdown-item small py-2" href="{{ url_for('views.settings_page') }}"><i class="bi bi-sliders2 me-2 text-primary"></i>System Settings</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider my-1"></li>
+              <li><a class="dropdown-item small py-2 text-danger fw-semibold" href="{{ url_for('auth_routes.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+            </ul>
           </div>
         </div>
       </header>
@@ -224,14 +202,14 @@
         {% block content %}{% endblock %}
       </main>
 
-      <footer class="p-3 text-center border-top" style="background-color: #FFFFFF; border-color: #E2E8F0 !important; font-size: 0.82rem; color: #64748B;">
-        AlertVision 2.0 &bull; Commercial Enterprise Video Surveillance &amp; AI Safety Platform
+      <footer class="px-4 py-3 text-center border-top" style="background-color: #FFFFFF; border-color: #DCEBF7 !important; font-size: 0.80rem; color: #64748B;">
+        AlertVision &bull; Enterprise AI Video Surveillance &amp; Safety Management Platform
       </footer>
     </div>
   </div>
 
   <!-- Real-Time Notification Client -->
-  <script src="{{ url_for('static', filename='js/notification_client.js') }}?v=3.0.0"></script>
+  <script src="{{ url_for('static', filename='js/notification_client.js') }}?v=4.0.0"></script>
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -241,6 +219,19 @@
       const bd = document.getElementById('sidebarBackdrop');
       sb.classList.toggle('open');
       bd.classList.toggle('show');
+    }
+
+    function handleTopSearch(evt) {
+      evt.preventDefault();
+      const q = (document.getElementById('globalTopSearch').value || '').trim();
+      if (window.location.pathname === '/incidents' && document.getElementById('searchFilter')) {
+        document.getElementById('searchFilter').value = q;
+        if (typeof filterIncidents === 'function') filterIncidents();
+      } else if (q) {
+        window.location.href = '/incidents?q=' + encodeURIComponent(q);
+      } else {
+        window.location.href = '/incidents';
+      }
     }
   </script>
   {% block extra_scripts %}{% endblock %}

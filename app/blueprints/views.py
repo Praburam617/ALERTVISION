@@ -94,11 +94,17 @@ def analysis_page():
     user = get_current_user()
     db = services().db
     active_profile = db.get_active_profile()
+    recent_videos = [
+        inc for inc in db.list_incidents(limit=40)
+        if inc.get("source_type") in ("video", "video_upload", "recorded_video")
+        or (inc.get("source_name") or "").lower().endswith((".mp4", ".avi", ".webm", ".mov"))
+    ]
 
     return render_template(
         "analysis.html",
         user=user,
         active_profile=active_profile,
+        analyzed_incidents=recent_videos[:12],
         active_page="analysis",
     )
 
@@ -110,12 +116,14 @@ def incidents_page():
     db = services().db
     incidents = db.list_incidents(limit=100)
     analytics = db.get_analytics_summary()
+    active_profile = db.get_active_profile()
 
     return render_template(
         "incidents.html",
         user=user,
         incidents=incidents,
         analytics=analytics,
+        active_profile=active_profile,
         active_page="incidents",
     )
 
@@ -127,12 +135,14 @@ def analytics_page():
     db = services().db
     analytics = db.get_analytics_summary()
     incidents = db.list_incidents(limit=50)
+    active_profile = db.get_active_profile()
 
     return render_template(
         "analytics.html",
         user=user,
         analytics=analytics,
         incidents=incidents,
+        active_profile=active_profile,
         active_page="analytics",
     )
 
@@ -146,12 +156,16 @@ def alerts_page():
     user_id = user["id"] if user else 1
     notif_settings = db.get_notification_settings(user_id=user_id)
     history = db.list_notification_history(limit=50)
+    recent_alerts = db.list_incidents(limit=15)
+    active_profile = db.get_active_profile()
 
     return render_template(
         "alerts.html",
         user=user,
         settings=notif_settings,
         history=history,
+        recent_alerts=recent_alerts,
+        active_profile=active_profile,
         active_page="alerts",
     )
 
@@ -180,11 +194,13 @@ def users_page():
     db = services().db
     users_list = db.list_users()
     audit_logs = db.list_audit_logs(limit=25)
+    active_profile = db.get_active_profile()
 
     return render_template(
         "users.html",
         user=user,
         users_list=users_list,
         audit_logs=audit_logs,
+        active_profile=active_profile,
         active_page="users",
     )

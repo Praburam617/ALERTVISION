@@ -6,46 +6,57 @@
 {% block content %}
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Video Analysis</h4>
-    <p class="text-secondary small mb-0">Upload recorded security footage to scan for safety incidents and extract 10-second evidence clips</p>
+    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.4px;">Video Analysis</h3>
+    <p class="text-secondary small mb-0">Upload recorded security footage to detect incidents and extract 10-second evidence clips</p>
   </div>
   <div>
-    <span class="badge-neutral p-2">
+    <span class="badge-blue py-2 px-3">
       <i class="bi bi-file-earmark-play me-1"></i> Formats: MP4, WebM, AVI (Max: 50MB)
     </span>
   </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 mb-4">
   <!-- Upload and Video Player Preview -->
   <div class="col-lg-7">
-    <div class="surv-card p-3">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title">
+          <i class="bi bi-cloud-arrow-up text-primary"></i> Footage Upload &amp; Playback
+        </h6>
+        <button type="button" class="btn btn-sm btn-secondary-action py-1 px-2 d-none" id="resetUploadBtn" onclick="resetVideoUpload()" style="font-size: 0.78rem;">
+          <i class="bi bi-arrow-repeat"></i> Choose Another File
+        </button>
+      </div>
+
       <!-- Drag and Drop Zone -->
-      <div id="dropZone" class="border border-dashed rounded p-4 text-center" style="border-color: #CBD5E1 !important; background-color: var(--bg-subtle); cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('videoFileInput').click()">
+      <div id="dropZone" class="rounded-3 p-5 text-center" style="border: 2px dashed var(--bg-soft); background-color: var(--bg-subtle); cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('videoFileInput').click()">
         <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/avi" style="display: none;" onchange="handleFileSelect(event)">
-        <i class="bi bi-cloud-arrow-up text-primary" style="font-size: 2.75rem;"></i>
-        <h6 class="fw-bold mt-2 text-dark">Click or Drag &amp; Drop Video Footage Here</h6>
-        <p class="text-secondary small mb-0">Select an MP4, WebM, or AVI recorded video file to start analysis</p>
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 64px; height: 64px; background-color: #E6F1FC; color: var(--accent-primary);">
+          <i class="bi bi-cloud-arrow-up fs-2"></i>
+        </div>
+        <h6 class="fw-bold mb-1" style="color: var(--text-primary);">Click or Drag &amp; Drop Video Footage Here</h6>
+        <p class="text-secondary small mb-0">Select an MP4, WebM, or AVI surveillance file to run AI detection</p>
       </div>
 
       <!-- Video Player (hidden initially) -->
-      <div id="playerContainer" class="mt-3 d-none">
-        <div class="position-relative bg-dark rounded overflow-hidden border" style="border-color: var(--border-light);">
+      <div id="playerContainer" class="mt-2 d-none">
+        <div class="position-relative bg-dark rounded-3 overflow-hidden border" style="border-color: var(--border-light) !important;">
           <video id="analysisVideoPlayer" controls style="width: 100%; max-height: 400px; display: block;"></video>
         </div>
-        <div class="d-flex justify-content-between align-items-center mt-2 small text-secondary">
-          <span id="videoFileName" class="text-dark fw-semibold">file_name.mp4</span>
-          <span id="videoDuration" class="font-monospace">00:00</span>
+        <div class="d-flex justify-content-between align-items-center mt-2 p-2 px-3 rounded-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border-light);">
+          <span id="videoFileName" class="small fw-semibold" style="color: var(--text-primary);">file_name.mp4</span>
+          <span id="videoDuration" class="badge-blue font-monospace">00:00</span>
         </div>
       </div>
 
       <!-- Analysis Progress Bar -->
-      <div id="progressSection" class="mt-3 d-none">
-        <div class="d-flex justify-content-between small mb-1">
-          <span class="text-primary fw-semibold" id="progressStatusText"><i class="bi bi-arrow-repeat spin"></i> Analyzing Frames...</span>
-          <span class="fw-bold text-dark font-monospace" id="progressPercent">0%</span>
+      <div id="progressSection" class="mt-3 p-3 rounded-3 d-none" style="background-color: var(--bg-subtle); border: 1px solid var(--border-light);">
+        <div class="d-flex justify-content-between small mb-2">
+          <span class="fw-semibold" style="color: var(--accent-primary);" id="progressStatusText"><i class="bi bi-arrow-repeat"></i> Analyzing Frames...</span>
+          <span class="fw-bold font-monospace" style="color: var(--text-primary);" id="progressPercent">0%</span>
         </div>
-        <div class="progress" style="height: 6px; background-color: #E2E8F0; border-radius: 3px;">
+        <div class="progress" style="height: 8px; background-color: var(--bg-main); border-radius: 999px;">
           <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%; background-color: var(--accent-primary);"></div>
         </div>
       </div>
@@ -56,57 +67,140 @@
   <div class="col-lg-5">
     <!-- Feature Toggles Card -->
     <div class="surv-card mb-3">
-      <div class="surv-card-header mb-3">
+      <div class="surv-card-header">
         <h6 class="surv-card-title">
-          <i class="bi bi-toggles me-1 text-primary"></i> Detection Features
+          <i class="bi bi-toggles text-primary"></i> Detection Features
         </h6>
-        <span class="badge-neutral" style="font-size: 0.75rem;">YOLOv8 + Pose Radar</span>
+        <span class="badge-blue" style="font-size: 0.74rem;">YOLOv8 + Pose Radar</span>
       </div>
 
       <div class="d-flex flex-column gap-2 mb-3">
-        <div class="form-check form-switch p-2 rounded" style="background-color: var(--bg-subtle);">
+        <div class="form-check form-switch p-2 px-3 rounded-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
           <input class="form-check-input ms-0 me-2" type="checkbox" id="chkEnableAll" checked onchange="toggleAllFeatures(this.checked)">
-          <label class="form-check-label small fw-bold text-dark" for="chkEnableAll">Enable All Available Detections</label>
+          <label class="form-check-label small fw-bold" style="color: var(--text-primary);" for="chkEnableAll">Enable All Available Detections</label>
         </div>
-        <div class="form-check form-switch ps-4">
+        <div class="form-check form-switch ps-4 py-1">
           <input class="form-check-input" type="checkbox" id="chkCollision" checked>
-          <label class="form-check-label small fw-semibold text-dark" for="chkCollision">Vehicle Collision &amp; Crash Detection</label>
+          <label class="form-check-label small fw-semibold" style="color: var(--text-primary);" for="chkCollision">Vehicle Collision &amp; Crash Detection</label>
         </div>
-        <div class="form-check form-switch ps-4">
+        <div class="form-check form-switch ps-4 py-1">
           <input class="form-check-input" type="checkbox" id="chkFall" checked>
-          <label class="form-check-label small fw-semibold text-dark" for="chkFall">Fall &amp; Immobility Detection</label>
+          <label class="form-check-label small fw-semibold" style="color: var(--text-primary);" for="chkFall">Fall &amp; Immobility Detection</label>
         </div>
-        <div class="form-check form-switch ps-4">
+        <div class="form-check form-switch ps-4 py-1">
           <input class="form-check-input" type="checkbox" id="chkZone" checked>
-          <label class="form-check-label small fw-semibold text-dark" for="chkZone">Restricted Area Intrusion</label>
+          <label class="form-check-label small fw-semibold" style="color: var(--text-primary);" for="chkZone">Restricted Area Intrusion</label>
         </div>
-        <div class="form-check form-switch ps-4">
+        <div class="form-check form-switch ps-4 py-1">
           <input class="form-check-input" type="checkbox" id="chkFight" checked>
-          <label class="form-check-label small fw-semibold text-dark" for="chkFight">Physical Altercation Detection</label>
+          <label class="form-check-label small fw-semibold" style="color: var(--text-primary);" for="chkFight">Physical Altercation Detection</label>
         </div>
       </div>
 
-      <button class="btn-primary-action w-100 justify-content-center" id="analyzeBtn" onclick="startVideoAnalysis()" disabled>
+      <button class="btn-primary-action w-100 justify-content-center py-2" id="analyzeBtn" onclick="startVideoAnalysis()" disabled>
         <i class="bi bi-play-circle-fill"></i> Start Video Analysis
       </button>
     </div>
 
     <!-- Extracted Incidents List -->
     <div class="surv-card">
-      <div class="surv-card-header mb-2">
+      <div class="surv-card-header">
         <h6 class="surv-card-title">
           <i class="bi bi-exclamation-triangle text-primary"></i> Incidents Found
         </h6>
-        <span class="badge-neutral" id="incidentBadgeCount">0 Recorded</span>
+        <span class="badge-blue" id="incidentBadgeCount">0 Recorded</span>
       </div>
 
-      <div id="incidentsListContainer" style="max-height: 280px; overflow-y: auto;">
-        <div class="text-center py-4 text-secondary small" id="noIncidentsPlaceholder">
-          <i class="bi bi-info-circle text-primary fs-3 d-block mb-1"></i>
-          Upload video footage to automatically extract and record incidents.
+      <div id="incidentsListContainer" style="max-height: 260px; overflow-y: auto;">
+        <div class="text-center py-4 text-secondary small rounded-3" style="background-color: var(--bg-subtle); border: 1px dashed var(--border-medium);" id="noIncidentsPlaceholder">
+          <i class="bi bi-film text-primary fs-3 d-block mb-1"></i>
+          Upload video footage to automatically detect incidents and save evidence clips.
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Previously Analyzed Video Recordings History -->
+<div class="surv-card p-0 overflow-hidden">
+  <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--border-light) !important;">
+    <h6 class="surv-card-title">
+      <i class="bi bi-collection-play text-primary"></i> Previously Analyzed Video Evidence
+    </h6>
+    <a href="{{ url_for('views.incidents_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--accent-primary);">
+      Open Incident Center &rarr;
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="surv-table">
+      <thead>
+        <tr>
+          <th>Incident ID</th>
+          <th>Source Video</th>
+          <th>Detected Activity</th>
+          <th>Severity</th>
+          <th>Video Timestamp</th>
+          <th>Evidence</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vid in analyzed_incidents %}
+        <tr>
+          <td><span class="font-monospace fw-semibold" style="font-size: 0.82rem;">{{ vid.incident_code }}</span></td>
+          <td class="text-secondary small text-truncate" style="max-width: 220px;" title="{{ vid.source_name }}">
+            <i class="bi bi-file-earmark-play text-primary me-1"></i>{{ vid.source_name }}
+          </td>
+          <td class="fw-semibold" style="color: var(--text-primary);">{{ vid.category }}</td>
+          <td>
+            {% if vid.severity == 'Critical' %}
+            <span class="badge-crit">Critical</span>
+            {% elif vid.severity == 'Warning' %}
+            <span class="badge-warn">Warning</span>
+            {% else %}
+            <span class="badge-ok">Normal</span>
+            {% endif %}
+          </td>
+          <td class="font-monospace small" style="color: var(--accent-primary);">{{ vid.video_timestamp or '00:00' }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if vid.screenshot_path %}
+              <a href="/api/incidents/{{ vid.id }}/evidence/screenshot" target="_blank" class="btn btn-sm btn-outline-secondary p-1 px-2" style="border-radius: 8px;" title="Screenshot">
+                <i class="bi bi-image"></i>
+              </a>
+              {% endif %}
+              {% if vid.video_clip_path %}
+              <a href="/api/incidents/{{ vid.id }}/evidence/clip" target="_blank" class="btn btn-sm btn-outline-primary p-1 px-2" style="border-radius: 8px;" title="10s Clip">
+                <i class="bi bi-play-circle"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            {% if vid.status == 'Confirmed' %}
+            <span class="badge-ok">Confirmed</span>
+            {% elif vid.status == 'Resolved' %}
+            <span class="badge-blue">Resolved</span>
+            {% elif vid.status == 'False Alert' %}
+            <span class="badge-warn">False Alert</span>
+            {% else %}
+            <span class="badge-warn">Pending Review</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('views.incidents_page') }}" class="btn btn-sm btn-secondary-action py-1 px-2" style="font-size: 0.78rem;">Review &rarr;</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-secondary small">
+            No analyzed video footage archived yet. Upload a clip above to begin.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}
@@ -142,7 +236,19 @@
     };
 
     document.getElementById('playerContainer').classList.remove('d-none');
+    document.getElementById('resetUploadBtn').classList.remove('d-none');
     document.getElementById('dropZone').classList.add('d-none');
+  }
+
+  function resetVideoUpload() {
+    selectedFile = null;
+    document.getElementById('videoFileInput').value = '';
+    document.getElementById('analysisVideoPlayer').src = '';
+    document.getElementById('playerContainer').classList.add('d-none');
+    document.getElementById('resetUploadBtn').classList.add('d-none');
+    document.getElementById('progressSection').classList.add('d-none');
+    document.getElementById('dropZone').classList.remove('d-none');
+    document.getElementById('analyzeBtn').disabled = true;
   }
 
   async function startVideoAnalysis() {
@@ -158,7 +264,7 @@
     progressSection.classList.remove('d-none');
     progressBar.style.width = '20%';
     progressPercent.textContent = '20%';
-    progressStatus.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Uploading video to engine...';
+    progressStatus.innerHTML = '<i class="bi bi-arrow-repeat"></i> Uploading video to engine...';
 
     const formData = new FormData();
     formData.append('video_file', selectedFile);
@@ -176,7 +282,7 @@
     try {
       progressBar.style.width = '55%';
       progressPercent.textContent = '55%';
-      progressStatus.innerHTML = '<i class="bi bi-cpu spin"></i> Running AI multi-threat inference...';
+      progressStatus.innerHTML = '<i class="bi bi-cpu"></i> Running AI multi-threat inference...';
 
       const resp = await fetch('/api/analysis/process', {
         method: 'POST',
@@ -212,7 +318,7 @@
 
     if (threats.length === 0) {
       container.innerHTML = `
-        <div class="text-center py-4 text-secondary small">
+        <div class="text-center py-4 text-secondary small rounded-3" style="background-color: var(--bg-subtle);">
           <i class="bi bi-shield-check text-success fs-3 d-block mb-1"></i>
           Analysis completed: No safety incidents or anomalies detected by enabled models.
         </div>
@@ -223,7 +329,7 @@
     container.innerHTML = '';
     threats.forEach(t => {
       const card = document.createElement('div');
-      card.className = 'p-3 mb-2 rounded border';
+      card.className = 'p-3 mb-2 rounded-3 border';
       const isCrit = t.severity === 'Critical';
       card.style.backgroundColor = isCrit ? '#FEF2F2' : '#FFFBEB';
       card.style.borderColor = isCrit ? '#FECACA' : '#FDE68A';
@@ -240,7 +346,7 @@
         <div class="small text-secondary mb-2" style="font-size: 0.8rem;">${t.summary || t.description || 'Safety incident recorded.'}</div>
         <div class="d-flex justify-content-between align-items-center">
           <span class="text-secondary small font-monospace" style="font-size: 0.72rem;">Video Timestamp: ${timeTag}</span>
-          <a href="/incidents" class="btn btn-sm btn-primary-action py-0 px-2" style="font-size: 0.75rem;">View in Incidents &rarr;</a>
+          <a href="/incidents" class="btn btn-sm btn-primary-action py-1 px-2" style="font-size: 0.75rem;">View in Incidents &rarr;</a>
         </div>
       `;
       container.appendChild(card);

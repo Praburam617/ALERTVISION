@@ -6,10 +6,10 @@
 {% block content %}
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Settings &amp; Surveillance Profiles</h4>
-    <p class="text-secondary small mb-0">Configure sector-specific detection modes, neural network thresholds, and virtual security boundaries</p>
+    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.4px;">Settings &amp; Surveillance Profiles</h3>
+    <p class="text-secondary small mb-0">Configure facility detection modes, AI model thresholds, and system preferences</p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-2">
     <button class="btn btn-secondary-action" onclick="resetToDefaults()">
       <i class="bi bi-arrow-counterclockwise"></i> Reset to Default
     </button>
@@ -19,32 +19,41 @@
   </div>
 </div>
 
-<!-- Industry Profiles Selection Cards -->
-<div class="surv-card mb-4">
+<!-- Clean Category Filter Pills -->
+<div class="av-pills mb-4" id="settingsTabs">
+  <button type="button" class="av-pill-btn active" onclick="switchSettingsSection('all', this)">All Settings</button>
+  <button type="button" class="av-pill-btn" onclick="switchSettingsSection('profiles', this)">Surveillance Profiles</button>
+  <button type="button" class="av-pill-btn" onclick="switchSettingsSection('ai', this)">AI Thresholds &amp; Sensitivity</button>
+  <button type="button" class="av-pill-btn" onclick="switchSettingsSection('registry', this)">AI Capability Registry</button>
+  <button type="button" class="av-pill-btn" onclick="switchSettingsSection('security', this)">General &amp; Security</button>
+</div>
+
+<!-- Section 1: Industry Profiles Selection Cards -->
+<div class="surv-card mb-4 settings-section" data-section="profiles">
   <div class="surv-card-header">
     <h6 class="surv-card-title">
-      <i class="bi bi-building text-primary"></i> 7 Industry Profiles
+      <i class="bi bi-building text-primary"></i> 7 Industry Surveillance Profiles
     </h6>
-    <span class="badge-neutral">Click a profile card to select and activate</span>
+    <span class="badge-blue">Click a profile card to select</span>
   </div>
 
   <div class="row g-3">
     {% for prof in profiles %}
     <div class="col-md-6 col-lg-3">
-      <div class="p-3 rounded border h-100 d-flex flex-column justify-content-between profile-card {% if prof.is_active %}active-profile{% endif %}" 
-           id="prof-card-{{ prof.id }}" 
+      <div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between profile-card {% if prof.is_active %}active-profile{% endif %}"
+           id="prof-card-{{ prof.id }}"
            onclick="selectProfile('{{ prof.id }}', '{{ prof.name }}')"
-           style="background-color: {% if prof.is_active %}#EFF6FF{% else %}#FFFFFF{% endif %}; border-color: {% if prof.is_active %}var(--accent-primary){% else %}var(--border-light){% endif %} !important; cursor: pointer; transition: all 0.2s;">
+           style="background-color: {% if prof.is_active %}#EAF4FC{% else %}#FFFFFF{% endif %}; border: {% if prof.is_active %}2px solid #0866CF{% else %}1px solid #DCEBF7{% endif %} !important; cursor: pointer; transition: all 0.2s;">
         <div>
-          <div class="d-flex justify-content-between align-items-start mb-2">
-            <span class="fw-bold text-dark">{{ prof.name }}</span>
+          <div class="d-flex justify-content-between align-items-start mb-2 gap-1">
+            <span class="fw-bold" style="color: var(--text-primary);">{{ prof.name }}</span>
             {% if prof.is_active %}
             <span class="badge-blue" id="badge-active-{{ prof.id }}">ACTIVE</span>
             {% else %}
             <span class="badge-neutral" id="badge-active-{{ prof.id }}">Select</span>
             {% endif %}
           </div>
-          <p class="text-secondary small mb-3" style="font-size: 0.8rem;">{{ prof.description }}</p>
+          <p class="text-secondary small mb-3" style="font-size: 0.80rem;">{{ prof.description }}</p>
         </div>
 
         <div>
@@ -65,13 +74,73 @@
   </div>
 </div>
 
-<!-- Honest AI Capability Registry -->
-<div class="surv-card mb-4">
+<!-- Section 2: Active Profile AI Threshold Calibration -->
+<div class="surv-card mb-4 settings-section" data-section="ai">
   <div class="surv-card-header">
+    <h6 class="surv-card-title">
+      <i class="bi bi-sliders text-primary"></i> Sensitivity Settings: <span id="currentProfileNameDisplay" class="fw-bold" style="color: var(--accent-primary);">{{ active_profile.name }}</span>
+    </h6>
+    <span class="badge-neutral">Detection Thresholds</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Fall Detection Settings -->
+    <div class="col-md-6">
+      <div class="p-3 rounded-3 border h-100" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-semibold" style="color: var(--text-primary);"><i class="bi bi-person-walking text-primary me-1"></i> Fall Detection</div>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" id="mod-fall-enabled"
+                   {% if active_profile.modules.fall_detection and active_profile.modules.fall_detection.enabled %}checked{% endif %}>
+          </div>
+        </div>
+        <p class="text-secondary small mb-3">Detects sudden horizontal torso tilt angle (&gt;50&deg;) and rapid vertical posture collapse.</p>
+
+        <label class="form-label small text-secondary d-flex justify-content-between align-items-center">
+          <span>Sensitivity Threshold</span>
+          <span class="badge-blue font-monospace" id="val-fall-thresh">
+            {{ active_profile.modules.fall_detection.threshold if (active_profile.modules.fall_detection and active_profile.modules.fall_detection.threshold) else 0.45 }}
+          </span>
+        </label>
+        <input type="range" class="form-range" min="0.10" max="0.95" step="0.05" id="range-fall-thresh"
+               value="{{ active_profile.modules.fall_detection.threshold if (active_profile.modules.fall_detection and active_profile.modules.fall_detection.threshold) else 0.45 }}"
+               oninput="document.getElementById('val-fall-thresh').textContent = parseFloat(this.value).toFixed(2)">
+      </div>
+    </div>
+
+    <!-- Vehicle Collision Settings -->
+    <div class="col-md-6">
+      <div class="p-3 rounded-3 border h-100" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-semibold" style="color: var(--text-primary);"><i class="bi bi-car-front text-primary me-1"></i> Vehicle Collision Detection</div>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" id="mod-collision-enabled"
+                   {% if (active_profile.modules.vehicle_collision and active_profile.modules.vehicle_collision.enabled) or (active_profile.modules.vehicle_accident and active_profile.modules.vehicle_accident.enabled) %}checked{% endif %}>
+          </div>
+        </div>
+        <p class="text-secondary small mb-3">Tracks vehicle-to-vehicle, vehicle-to-pedestrian, and vehicle-to-bike impact trajectories.</p>
+
+        <label class="form-label small text-secondary d-flex justify-content-between align-items-center">
+          <span>Sensitivity Threshold</span>
+          <span class="badge-blue font-monospace" id="val-collision-thresh">
+            {{ (active_profile.modules.vehicle_collision.threshold or active_profile.modules.vehicle_accident.threshold) if (active_profile.modules.vehicle_collision or active_profile.modules.vehicle_accident) else 0.50 }}
+          </span>
+        </label>
+        <input type="range" class="form-range" min="0.10" max="0.95" step="0.05" id="range-collision-thresh"
+               value="{{ (active_profile.modules.vehicle_collision.threshold or active_profile.modules.vehicle_accident.threshold) if (active_profile.modules.vehicle_collision or active_profile.modules.vehicle_accident) else 0.50 }}"
+               oninput="document.getElementById('val-collision-thresh').textContent = parseFloat(this.value).toFixed(2)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 3: Honest AI Capability Registry -->
+<div class="surv-card mb-4 p-0 overflow-hidden settings-section" data-section="registry">
+  <div class="p-3 px-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-color: var(--border-light) !important;">
     <h6 class="surv-card-title">
       <i class="bi bi-cpu text-primary"></i> AI Capability Registry &amp; Implementation Status
     </h6>
-    <span class="badge-neutral">
+    <span class="badge-blue">
       Verified Model Architecture (Zero Synthetic Incidents)
     </span>
   </div>
@@ -89,77 +158,77 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong class="text-dark">Object Detection (People, Vehicles, Luggage)</strong></td>
+          <td><strong style="color: var(--text-primary);">Object Detection (People, Vehicles, Luggage)</strong></td>
           <td><span class="badge-blue">Trained AI</span></td>
           <td class="text-secondary small">Ultralytics YOLOv8n running on CPU (models/yolov8n.pt)</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="fw-bold text-success">High (Verified)</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Human Pose &amp; Observable Activity Recognition</strong></td>
+          <td><strong style="color: var(--text-primary);">Human Pose &amp; Activity Recognition</strong></td>
           <td><span class="badge-blue">Trained Pose AI</span></td>
           <td class="text-secondary small">Ultralytics YOLOv8n-Pose with 17 keypoint skeletal extraction</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="fw-bold text-success">High (Verified)</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Vehicle Collision &amp; Crash Radar</strong></td>
+          <td><strong style="color: var(--text-primary);">Vehicle Collision &amp; Crash Radar</strong></td>
           <td><span class="badge-blue">Collision Radar</span></td>
           <td class="text-secondary small">Multi-entity IoMin tracking: Vehicle-Vehicle, Vehicle-Pedestrian, Vehicle-Bike</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="fw-bold text-success">High (Verified)</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Fall &amp; Collapse Detection</strong></td>
+          <td><strong style="color: var(--text-primary);">Fall &amp; Collapse Detection</strong></td>
           <td><span class="badge-blue">Pose + Velocity</span></td>
           <td class="text-secondary small">Spine keypoint vector angle (&gt;50&deg;) and rapid vertical velocity drop</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="fw-bold text-success">High (Verified)</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Virtual Restricted Area Intrusion</strong></td>
+          <td><strong style="color: var(--text-primary);">Virtual Restricted Area Intrusion</strong></td>
           <td><span class="badge-neutral">Heuristic Rule</span></td>
           <td class="text-secondary small">Geometric boundary intersection with single-entry suppression cooldown</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="fw-bold text-success">High (Verified)</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Unattended Object Detection</strong></td>
+          <td><strong style="color: var(--text-primary);">Unattended Object Detection</strong></td>
           <td><span class="badge-neutral">Temporal Radar</span></td>
           <td class="text-secondary small">Multi-frame persistence tracker for backpacks, handbags, suitcases (&gt;10s)</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="text-secondary fw-semibold">Moderate</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Physical Fight / Altercation</strong></td>
+          <td><strong style="color: var(--text-primary);">Physical Fight / Altercation</strong></td>
           <td><span class="badge-warn">Flag for Review</span></td>
           <td class="text-secondary small">Spatial proximity and antagonistic limb motion flagged for human officer review</td>
           <td><span class="badge-warn">Human Review</span></td>
           <td><span class="text-warning fw-semibold">Moderate</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Fire &amp; Smoke Detection</strong></td>
+          <td><strong style="color: var(--text-primary);">Fire &amp; Smoke Detection</strong></td>
           <td><span class="badge-neutral">Spectral Filter</span></td>
           <td class="text-secondary small">HSV chromaticity bounds [H:0-25, S&gt;120, V&gt;200] &amp; smoke variance filter</td>
           <td><span class="badge-ok">Operational</span></td>
           <td><span class="text-secondary fw-semibold">Moderate</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Robbery / Threat Activity</strong></td>
+          <td><strong style="color: var(--text-primary);">Robbery / Threat Activity</strong></td>
           <td><span class="badge-warn">Flag for Review</span></td>
           <td class="text-secondary small">Weapon-like posture and aggressive proximity flagged for human verification</td>
           <td><span class="badge-warn">Human Review</span></td>
           <td><span class="text-warning fw-semibold">Moderate</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Bullying / Group Altercation</strong></td>
+          <td><strong style="color: var(--text-primary);">Bullying / Group Altercation</strong></td>
           <td><span class="badge-warn">Flag for Review</span></td>
           <td class="text-secondary small">Multi-person encirclement and aggressive group convergence</td>
           <td><span class="badge-warn">Human Review</span></td>
           <td><span class="text-warning fw-semibold">Moderate</span></td>
         </tr>
         <tr>
-          <td><strong class="text-dark">Possible Kidnapping</strong></td>
+          <td><strong style="color: var(--text-primary);">Possible Kidnapping</strong></td>
           <td><span class="badge-warn">Flag for Review</span></td>
           <td class="text-secondary small">Forced trajectory deviation and coupled movement deviation</td>
           <td><span class="badge-warn">Human Review</span></td>
@@ -170,61 +239,50 @@
   </div>
 </div>
 
-<!-- Active Profile Calibration Form -->
-<div class="surv-card mb-4">
-  <div class="surv-card-header">
-    <h6 class="surv-card-title">
-      <i class="bi bi-sliders text-primary"></i> Sensitivity Settings: <span id="currentProfileNameDisplay" class="text-dark fw-bold">{{ active_profile.name }}</span>
-    </h6>
-    <span class="text-secondary small">Detection Thresholds</span>
-  </div>
-
-  <div class="row g-4">
-    <!-- Fall Detection Settings -->
-    <div class="col-md-6">
-      <div class="p-3 rounded border h-100" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div class="fw-semibold text-dark"><i class="bi bi-person-walking text-primary me-1"></i> Fall Detection</div>
-          <div class="form-check form-switch m-0">
-            <input class="form-check-input" type="checkbox" id="mod-fall-enabled" 
-                   {% if active_profile.modules.fall_detection and active_profile.modules.fall_detection.enabled %}checked{% endif %}>
-          </div>
+<!-- Section 4: General, Camera & Security Settings Summary -->
+<div class="row g-4 settings-section" data-section="security">
+  <div class="col-md-6">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title"><i class="bi bi-camera-video text-primary"></i> Camera &amp; Alert Configuration</h6>
+        <a href="{{ url_for('views.alerts_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--accent-primary);">Open Alerts &rarr;</a>
+      </div>
+      <div class="p-3 rounded-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.85rem;">
+        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Alert Cooldown Window</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">{{ active_profile.alert_cooldown or 15 }} seconds</span>
         </div>
-        <p class="text-secondary small mb-3">Detects sudden horizontal torso tilt angle (&gt;50&deg;) and rapid vertical posture collapse.</p>
-
-        <label class="form-label small text-secondary d-flex justify-content-between">
-          <span>Sensitivity Threshold</span>
-          <span class="fw-bold text-dark font-monospace" id="val-fall-thresh">
-            {{ active_profile.modules.fall_detection.threshold if (active_profile.modules.fall_detection and active_profile.modules.fall_detection.threshold) else 0.45 }}
-          </span>
-        </label>
-        <input type="range" class="form-range" min="0.10" max="0.95" step="0.05" id="range-fall-thresh" 
-               value="{{ active_profile.modules.fall_detection.threshold if (active_profile.modules.fall_detection and active_profile.modules.fall_detection.threshold) else 0.45 }}"
-               oninput="document.getElementById('val-fall-thresh').textContent = parseFloat(this.value).toFixed(2)">
+        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Evidence Clip Duration</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">10 seconds (5s pre / 5s post)</span>
+        </div>
+        <div class="d-flex justify-content-between pt-2">
+          <span class="text-secondary">Live Webcam Processing</span>
+          <span class="fw-semibold text-success">Configured in Live Monitoring</span>
+        </div>
       </div>
     </div>
+  </div>
 
-    <!-- Vehicle Collision Settings -->
-    <div class="col-md-6">
-      <div class="p-3 rounded border h-100" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div class="fw-semibold text-dark"><i class="bi bi-car-front text-primary me-1"></i> Vehicle Collision Detection</div>
-          <div class="form-check form-switch m-0">
-            <input class="form-check-input" type="checkbox" id="mod-collision-enabled" 
-                   {% if (active_profile.modules.vehicle_collision and active_profile.modules.vehicle_collision.enabled) or (active_profile.modules.vehicle_accident and active_profile.modules.vehicle_accident.enabled) %}checked{% endif %}>
-          </div>
+  <div class="col-md-6">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title"><i class="bi bi-shield-lock text-primary"></i> Security &amp; Storage Policy</h6>
+        <a href="{{ url_for('views.users_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--accent-primary);">Manage Users &rarr;</a>
+      </div>
+      <div class="p-3 rounded-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.85rem;">
+        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Password Cryptography</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">Argon2id (64MB Memory Cost)</span>
         </div>
-        <p class="text-secondary small mb-3">Tracks vehicle-to-vehicle, vehicle-to-pedestrian, and vehicle-to-bike impact trajectories.</p>
-
-        <label class="form-label small text-secondary d-flex justify-content-between">
-          <span>Sensitivity Threshold</span>
-          <span class="fw-bold text-dark font-monospace" id="val-collision-thresh">
-            {{ (active_profile.modules.vehicle_collision.threshold or active_profile.modules.vehicle_accident.threshold) if (active_profile.modules.vehicle_collision or active_profile.modules.vehicle_accident) else 0.50 }}
-          </span>
-        </label>
-        <input type="range" class="form-range" min="0.10" max="0.95" step="0.05" id="range-collision-thresh"
-               value="{{ (active_profile.modules.vehicle_collision.threshold or active_profile.modules.vehicle_accident.threshold) if (active_profile.modules.vehicle_collision or active_profile.modules.vehicle_accident) else 0.50 }}"
-               oninput="document.getElementById('val-collision-thresh').textContent = parseFloat(this.value).toFixed(2)">
+        <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-light) !important;">
+          <span class="text-secondary">Evidence Integrity Hash</span>
+          <span class="fw-semibold" style="color: var(--text-primary);">SHA-256 Tamper Audit</span>
+        </div>
+        <div class="d-flex justify-content-between pt-2">
+          <span class="text-secondary">Access Enforcement</span>
+          <span class="fw-semibold" style="color: var(--accent-primary);">Strict RBAC (Admin / Officer / Viewer)</span>
+        </div>
       </div>
     </div>
   </div>
@@ -235,13 +293,25 @@
 <script>
   let selectedProfileId = "{{ active_profile.id }}";
 
+  function switchSettingsSection(section, btnEl) {
+    document.querySelectorAll('#settingsTabs .av-pill-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.querySelectorAll('.settings-section').forEach(el => {
+      if (section === 'all' || el.getAttribute('data-section') === section) {
+        el.style.display = '';
+      } else {
+        el.style.display = 'none';
+      }
+    });
+  }
+
   function selectProfile(profileId, profileName) {
     selectedProfileId = profileId;
     document.getElementById('currentProfileNameDisplay').textContent = profileName;
 
     document.querySelectorAll('.profile-card').forEach(card => {
       card.style.backgroundColor = '#FFFFFF';
-      card.style.borderColor = 'var(--border-light)';
+      card.style.border = '1px solid #DCEBF7';
     });
     document.querySelectorAll('[id^="badge-active-"]').forEach(b => {
       b.className = 'badge-neutral';
@@ -250,8 +320,8 @@
 
     const activeCard = document.getElementById(`prof-card-${profileId}`);
     if (activeCard) {
-      activeCard.style.backgroundColor = '#EFF6FF';
-      activeCard.style.borderColor = 'var(--accent-primary)';
+      activeCard.style.backgroundColor = '#EAF4FC';
+      activeCard.style.border = '2px solid #0866CF';
     }
     const activeBadge = document.getElementById(`badge-active-${profileId}`);
     if (activeBadge) {

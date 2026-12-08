@@ -5,31 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AlertVision - Intelligent Surveillance &amp; Safety Platform</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+
+  <!-- Typography matching Dashboard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  
+
   <style>
     :root {
-      --bg-main: #F5F7FA;
+      --bg-main: #EAF4FC;
+      --bg-soft-page: #F4F8FC;
       --bg-card: #FFFFFF;
-      --text-primary: #111827;
-      --text-secondary: #64748B;
-      --border-color: #E2E8F0;
-      --accent-primary: #2563EB;
-      --accent-hover: #1D4ED8;
+      --bg-accent-soft: #DCEAF7;
+      --bg-pill-blue: #E8F2FC;
+      --accent-primary: #0866CF;
+      --accent-secondary: #2D7BEA;
+      --accent-hover: #0652A8;
+      --text-heading: #172F49;
+      --text-body: #64748B;
+      --border-light: #D9E7F2;
+      --status-success: #16A34A;
+      --status-success-bg: #DCFCE7;
+      --status-success-text: #15803D;
+      --shadow-card: 0 4px 18px rgba(23, 47, 73, 0.05);
+      --shadow-showcase: 0 14px 36px rgba(23, 47, 73, 0.09);
+      --shadow-hover: 0 10px 26px rgba(8, 102, 207, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-soft-page);
+      color: var(--text-heading);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
       padding: 0;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* Clean White Navbar */
     .landing-nav {
-      background-color: #FFFFFF;
-      border-bottom: 1px solid var(--border-color);
+      background-color: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
       position: sticky;
       top: 0;
       z-index: 1000;
@@ -37,66 +60,257 @@
     }
 
     .nav-logo-img {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       object-fit: contain;
     }
 
+    .nav-brand-pill {
+      background-color: var(--bg-pill-blue);
+      color: var(--accent-primary);
+      border: 1px solid #B9D9EF;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.24rem 0.65rem;
+    }
+
+    .nav-link-clean {
+      color: var(--text-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-link-clean:hover {
+      color: var(--accent-primary);
+    }
+
+    /* Royal Blue & Pure White Buttons */
     .btn-nav-primary {
       background-color: var(--accent-primary);
       color: #FFFFFF !important;
       font-weight: 600;
-      border-radius: 6px;
-      padding: 0.5rem 1.15rem;
+      border: 1px solid var(--accent-primary);
+      border-radius: 9px;
+      padding: 0.56rem 1.2rem;
       text-decoration: none;
       font-size: 0.9rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      transition: background-color 0.15s ease;
+      gap: 0.45rem;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(8, 102, 207, 0.20);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .btn-nav-primary:hover {
       background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
       color: #FFFFFF !important;
     }
 
     .btn-nav-secondary {
       background-color: #FFFFFF;
-      color: var(--text-primary) !important;
-      border: 1px solid #CBD5E1;
-      border-radius: 6px;
-      padding: 0.5rem 1.15rem;
+      color: var(--text-heading) !important;
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 0.56rem 1.2rem;
       text-decoration: none;
       font-size: 0.9rem;
-      font-weight: 500;
-      transition: background-color 0.15s ease;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(23, 47, 73, 0.04);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .btn-nav-secondary:hover {
-      background-color: #F8FAFC;
+      background-color: var(--bg-soft-page);
+      border-color: #B9D9EF;
+      color: var(--accent-primary) !important;
     }
 
+    /* Soft Light-Blue Hero Section matching Image 3 */
     .hero-section {
-      padding: 4.5rem 0 3.5rem;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 100%);
-      border-bottom: 1px solid var(--border-color);
+      padding: 4rem 0 4.5rem;
+      background: linear-gradient(180deg, #F6FAFE 0%, #EAF4FC 100%);
+      border-bottom: 1px solid var(--border-light);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      background-color: #FFFFFF;
+      border: 1px solid #B9D9EF;
+      color: var(--accent-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      padding: 0.34rem 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 2px 6px rgba(8, 102, 207, 0.05);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--status-success);
+      display: inline-block;
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 3.8vw, 2.95rem);
+      font-weight: 800;
+      letter-spacing: -0.9px;
+      line-height: 1.13;
+      color: var(--text-heading);
+    }
+
+    .hero-title-accent {
+      color: var(--accent-primary);
+    }
+
+    .hero-lead {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--text-body);
+      max-width: 540px;
+    }
+
+    /* 3 White Stat Cards beneath Hero CTAs (Image 1 & Image 3) */
+    .hero-stat-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      height: 100%;
+      box-shadow: 0 3px 10px rgba(23, 47, 73, 0.04);
+    }
+
+    .hero-stat-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .hero-stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-body);
+    }
+
+    /* Right Hero Console Card (Image 1 & Image 3) */
+    .console-showcase-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 0.85rem;
+      box-shadow: var(--shadow-showcase);
+    }
+
+    .console-img-frame {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #0F233A;
+    }
+
+    .console-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .overlay-badge-dark {
+      background: rgba(15, 29, 48, 0.84);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.32rem 0.7rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .overlay-badge-green {
+      background-color: var(--status-success);
+      color: #FFFFFF;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.32rem 0.75rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.30);
+    }
+
+    .v2-ready-pill {
+      background-color: var(--bg-pill-blue);
+      color: var(--accent-primary);
+      border: 1px solid #B9D9EF;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.3rem 0.72rem;
+      white-space: nowrap;
+    }
+
+    /* Alternating Clean Light Sections */
+    .section-white {
+      background-color: #FFFFFF;
+      padding: 4.5rem 0;
+    }
+
+    .section-ice {
+      background-color: var(--bg-main);
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      padding: 4.5rem 0;
+    }
+
+    .section-badge {
+      display: inline-block;
+      background-color: var(--bg-pill-blue);
+      border: 1px solid #B9D9EF;
+      color: var(--accent-primary);
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      margin-bottom: 0.7rem;
     }
 
     .preview-card {
       background-color: #FFFFFF;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      height: 100%;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .preview-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow-hover);
+      border-color: #B9D9EF;
     }
+
     .preview-img-wrapper {
       position: relative;
       aspect-ratio: 16 / 9;
-      background-color: #0F172A;
+      background-color: #172F49;
       overflow: hidden;
     }
     .preview-img-wrapper img {
@@ -105,114 +319,191 @@
       object-fit: cover;
       display: block;
     }
+
     .preview-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(17, 24, 39, 0.85);
+      top: 12px;
+      left: 12px;
+      background: rgba(23, 47, 73, 0.86);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #22C55E;
+      display: inline-block;
+    }
+
+    .preview-sector-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-heading);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.70rem;
       font-weight: 600;
     }
 
     .feature-box {
       background-color: #FFFFFF;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 1.5rem;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 1.65rem;
       height: 100%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    .feature-box:hover {
+      border-color: #B9D9EF;
+      box-shadow: var(--shadow-hover);
+    }
+
     .feature-icon-wrapper {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background-color: #EFF6FF;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--bg-accent-soft);
       color: var(--accent-primary);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.35rem;
-      margin-bottom: 1rem;
+      margin-bottom: 1.1rem;
     }
 
     footer {
       background-color: #FFFFFF;
-      border-top: 1px solid var(--border-color);
-      padding: 2.5rem 0 1.5rem;
-      font-size: 0.88rem;
-      color: var(--text-secondary);
+      padding: 2.25rem 0;
+      font-size: 0.87rem;
+      color: var(--text-body);
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation -->
+  <!-- Clean SaaS Navigation (Image 1 & Image 3) -->
   <header class="landing-nav">
     <div class="container d-flex align-items-center justify-content-between">
       <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
         <img src="{{ url_for('static', filename='img/logo.png') }}" alt="AlertVision" class="nav-logo-img">
-        <div>
-          <span class="fw-bold fs-5 text-dark" style="letter-spacing: -0.3px;">AlertVision</span>
-          <span class="d-none d-sm-inline-block ms-2 badge" style="background-color: #EFF6FF; color: #2563EB; font-weight: 600;">Surveillance Platform</span>
+        <div class="d-flex align-items-center">
+          <span class="fw-bold fs-5" style="color: var(--text-heading); letter-spacing: -0.35px;">AlertVision</span>
+          <span class="d-none d-sm-inline-block ms-2 nav-brand-pill">AI Command 2.0</span>
         </div>
       </a>
 
-      <div class="d-flex align-items-center gap-3">
-        <a href="#sectors" class="text-secondary text-decoration-none small d-none d-md-block">Sectors</a>
-        <a href="#features" class="text-secondary text-decoration-none small d-none d-md-block">Features</a>
+      <div class="d-flex align-items-center gap-4">
+        <a href="#sectors" class="nav-link-clean d-none d-md-block">Sectors</a>
+        <a href="#capabilities" class="nav-link-clean d-none d-md-block">Capabilities</a>
         <a href="{{ url_for('auth_routes.login_page') }}" class="btn-nav-primary">
-          <i class="bi bi-box-arrow-in-right"></i> Sign In
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/><path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
+          Sign In
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
+  <!-- Hero Section (Exact Image 1 Layout + Image 3 Light Blue & White Theme) -->
   <section class="hero-section">
     <div class="container">
       <div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background-color: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; font-size: 0.82rem; font-weight: 600;">
-            <i class="bi bi-shield-check"></i> Enterprise Video Surveillance &amp; Safety
+          <div class="hero-eyebrow mb-3">
+            <span class="eyebrow-dot"></span> AI Video Surveillance &amp; Safety Control
           </div>
-          <h1 class="fw-bold mb-3" style="font-size: 2.6rem; letter-spacing: -0.8px; line-height: 1.15; color: #111827;">
-            Intelligent Video Surveillance &amp; Incident Detection
+
+          <h1 class="hero-title mb-3">
+            Next-Gen <span class="hero-title-accent">AI Surveillance</span><br>&amp; Incident Detection
           </h1>
-          <p class="text-secondary mb-4" style="font-size: 1.1rem; line-height: 1.6;">
-            AlertVision empowers organizations with real-time video monitoring, automated incident detection, and forensic evidence tracking across banking, workplaces, parking, and schools.
+
+          <p class="hero-lead mb-4">
+            Monitor live camera feeds, analyze recorded security video, and manage real-time safety alerts from one unified command interface. Built for banks, parking facilities, workplaces, and schools.
           </p>
 
           <div class="d-flex flex-wrap gap-3 mb-4">
-            <a href="{{ url_for('auth_routes.login_page') }}" class="btn-nav-primary" style="padding: 0.7rem 1.5rem; font-size: 0.95rem;">
-              <i class="bi bi-shield-lock-fill"></i> Access Dashboard
+            <a href="{{ url_for('auth_routes.login_page') }}" class="btn-nav-primary" style="padding: 0.72rem 1.45rem; font-size: 0.94rem;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99a11.8 11.8 0 0 0 2.517 2.453c.386.273.744.482 1.048.625.28.132.581.24.829.24s.548-.108.829-.24a7 7 0 0 0 1.048-.625 11.8 11.8 0 0 0 2.517-2.453c1.678-2.195 3.061-5.513 2.465-9.99a1.54 1.54 0 0 0-1.044-1.263 63 63 0 0 0-2.887-.87C9.843.266 8.69 0 8 0m2.146 5.146a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793z"/></svg>
+              Launch Command Center
             </a>
-            <a href="#sectors" class="btn-nav-secondary" style="padding: 0.7rem 1.5rem; font-size: 0.95rem;">
-              <i class="bi bi-camera-video"></i> View Sectors
+            <a href="#sectors" class="btn-nav-secondary" style="padding: 0.72rem 1.45rem; font-size: 0.94rem;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>
+              Explore Sectors
             </a>
           </div>
 
-          <div class="d-flex align-items-center gap-4 text-secondary small">
-            <div><i class="bi bi-check-circle-fill text-success me-1"></i> Private On-Premise</div>
-            <div><i class="bi bi-check-circle-fill text-success me-1"></i> CPU Optimized</div>
-            <div><i class="bi bi-check-circle-fill text-success me-1"></i> Role-Based Access</div>
+          <!-- 3 Feature Highlight Cards (Exact Image 1 & Image 3 Layout) -->
+          <div class="row g-2 g-sm-3">
+            <div class="col-sm-4">
+              <div class="hero-stat-card">
+                <div class="hero-stat-title">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="#0866CF" aria-hidden="true"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 13A5 5 0 1 1 8 3a5 5 0 0 1 0 10m0 1A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/><path d="M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/></svg>
+                  YOLOv8 AI
+                </div>
+                <div class="hero-stat-sub">CPU-optimized vision</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="hero-stat-card">
+                <div class="hero-stat-title">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="#16A34A" aria-hidden="true"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/></svg>
+                  Private Data
+                </div>
+                <div class="hero-stat-sub">Local SQLite storage</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="hero-stat-card">
+                <div class="hero-stat-title">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="#0866CF" aria-hidden="true"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg>
+                  SHA-256
+                </div>
+                <div class="hero-stat-sub">Verified evidence logs</div>
+              </div>
+            </div>
           </div>
         </div>
 
+        <!-- Right Hero Showcase Card (Original AI Robot Surveillance Image inside Clean White Frame) -->
         <div class="col-lg-6">
-          <div class="preview-card">
-            <div class="preview-img-wrapper">
-              <img src="{{ url_for('static', filename='img/preview/cam01_main_entrance.jpg') }}" alt="Main Entrance Demonstration">
-              <div class="preview-tag">CAM 01 &bull; Main Entrance</div>
-            </div>
-            <div class="p-3 d-flex align-items-center justify-content-between">
-              <div>
-                <div class="fw-bold text-dark small">Live Security Preview</div>
-                <div class="text-secondary small" style="font-size: 0.78rem;">Bank reception and customer entry security</div>
+          <div class="console-showcase-card">
+            <div class="console-img-frame">
+              <img src="{{ url_for('static', filename='img/hero_command_center.jpg') }}" alt="Autonomous Surveillance Console">
+
+              <!-- Top-Right Badge -->
+              <div class="position-absolute top-0 end-0 m-3">
+                <span class="overlay-badge-dark">UNIFIED MONITOR</span>
               </div>
-              <span class="badge" style="background-color: #DCFCE7; color: #16A34A; font-weight: 600;">Demonstration</span>
+
+              <!-- Bottom Overlay Badges -->
+              <div class="position-absolute bottom-0 start-0 end-0 p-3 d-flex justify-content-between align-items-center gap-2">
+                <span class="overlay-badge-dark">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="#60A5FA" aria-hidden="true"><path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/></svg>
+                  Real-Time Threat Detection Engine
+                </span>
+                <span class="overlay-badge-green">System Active</span>
+              </div>
+            </div>
+
+            <!-- White Card Footer -->
+            <div class="pt-3 px-2 pb-1 d-flex align-items-center justify-content-between gap-2">
+              <div>
+                <div class="fw-bold" style="font-size: 0.96rem; color: var(--text-heading);">Autonomous Surveillance Console</div>
+                <div class="small" style="color: var(--text-body); font-size: 0.80rem;">Unified live feeds, video forensics, and verified incident triage</div>
+              </div>
+              <span class="v2-ready-pill">v2.0 Ready</span>
             </div>
           </div>
         </div>
@@ -220,13 +511,13 @@
     </div>
   </section>
 
-  <!-- Sectors & Camera Preview Grid -->
-  <section class="py-5" id="sectors">
-    <div class="container py-3">
-      <div class="text-center max-w-xl mx-auto mb-5" style="max-width: 650px;">
-        <span class="text-primary fw-semibold small text-uppercase" style="letter-spacing: 0.08em;">Surveillance Environments</span>
-        <h2 class="fw-bold mt-1 text-dark" style="letter-spacing: -0.5px;">Surveillance Preview by Sector</h2>
-        <p class="text-secondary">Tailored detection and monitoring designed for commercial and institutional facilities.</p>
+  <!-- Sectors & Camera Preview Grid (Image 1 Headings + 4 Authorized Preview Cards) -->
+  <section class="section-white" id="sectors">
+    <div class="container">
+      <div class="text-center mx-auto mb-5" style="max-width: 660px;">
+        <span class="section-badge">Surveillance Environments</span>
+        <h2 class="fw-bold mt-1 mb-2" style="color: var(--text-heading); letter-spacing: -0.5px;">Monitoring Configured by Sector</h2>
+        <p class="mb-0" style="color: var(--text-body);">Dedicated safety rules and detection sensitivity profiles tailored for real facilities.</p>
       </div>
 
       <div class="row g-4">
@@ -235,11 +526,12 @@
           <div class="preview-card">
             <div class="preview-img-wrapper">
               <img src="{{ url_for('static', filename='img/preview/cam01_main_entrance.jpg') }}" alt="Main Entrance">
-              <div class="preview-tag">CAM 01 &bull; Main Entrance</div>
+              <div class="preview-tag"><span class="preview-dot"></span> CAM 01 &bull; Main Entrance</div>
+              <div class="preview-sector-pill">Bank Reception</div>
             </div>
-            <div class="p-3">
-              <h5 class="fw-bold text-dark mb-1">Main Entrance &amp; Reception</h5>
-              <p class="text-secondary small mb-0">High-volume entry tracking for banks, offices, and commercial buildings.</p>
+            <div class="p-3 px-4">
+              <h5 class="fw-bold mb-1" style="color: var(--text-heading);">Main Entrance &amp; Reception</h5>
+              <p class="small mb-0" style="color: var(--text-body);">High-volume entry tracking for banks, offices, and commercial buildings.</p>
             </div>
           </div>
         </div>
@@ -249,11 +541,12 @@
           <div class="preview-card">
             <div class="preview-img-wrapper">
               <img src="{{ url_for('static', filename='img/preview/cam02_parking_area.jpg') }}" alt="Parking Area">
-              <div class="preview-tag">CAM 02 &bull; Parking Area</div>
+              <div class="preview-tag"><span class="preview-dot"></span> CAM 02 &bull; Parking Area</div>
+              <div class="preview-sector-pill">Vehicle Facility</div>
             </div>
-            <div class="p-3">
-              <h5 class="fw-bold text-dark mb-1">Parking Area Surveillance</h5>
-              <p class="text-secondary small mb-0">Vehicle movement tracking, parking safety, and facility perimeter security.</p>
+            <div class="p-3 px-4">
+              <h5 class="fw-bold mb-1" style="color: var(--text-heading);">Parking Area Surveillance</h5>
+              <p class="small mb-0" style="color: var(--text-body);">Vehicle movement tracking, parking safety, and facility perimeter security.</p>
             </div>
           </div>
         </div>
@@ -263,11 +556,12 @@
           <div class="preview-card">
             <div class="preview-img-wrapper">
               <img src="{{ url_for('static', filename='img/preview/cam03_workspace.jpg') }}" alt="Workspace">
-              <div class="preview-tag">CAM 03 &bull; Workspace</div>
+              <div class="preview-tag"><span class="preview-dot"></span> CAM 03 &bull; Workspace</div>
+              <div class="preview-sector-pill">Industrial Facility</div>
             </div>
-            <div class="p-3">
-              <h5 class="fw-bold text-dark mb-1">Industrial &amp; Corporate Workspace</h5>
-              <p class="text-secondary small mb-0">Occupational safety, worker compliance, and restricted machinery access control.</p>
+            <div class="p-3 px-4">
+              <h5 class="fw-bold mb-1" style="color: var(--text-heading);">Industrial &amp; Corporate Workspace</h5>
+              <p class="small mb-0" style="color: var(--text-body);">Occupational safety, worker compliance, and restricted machinery access control.</p>
             </div>
           </div>
         </div>
@@ -277,11 +571,12 @@
           <div class="preview-card">
             <div class="preview-img-wrapper">
               <img src="{{ url_for('static', filename='img/preview/cam04_school.jpg') }}" alt="School">
-              <div class="preview-tag">CAM 04 &bull; School</div>
+              <div class="preview-tag"><span class="preview-dot"></span> CAM 04 &bull; School</div>
+              <div class="preview-sector-pill">Classroom Safety</div>
             </div>
-            <div class="p-3">
-              <h5 class="fw-bold text-dark mb-1">School &amp; Classroom Safety</h5>
-              <p class="text-secondary small mb-0">Student protection, classroom safety, and corridor monitoring with strict privacy preservation.</p>
+            <div class="p-3 px-4">
+              <h5 class="fw-bold mb-1" style="color: var(--text-heading);">School &amp; Classroom Safety</h5>
+              <p class="small mb-0" style="color: var(--text-body);">Student protection, classroom safety, and corridor monitoring with strict privacy preservation.</p>
             </div>
           </div>
         </div>
@@ -289,37 +584,43 @@
     </div>
   </section>
 
-  <!-- Core Features -->
-  <section class="py-5 bg-white border-top border-bottom" id="features" style="border-color: #E2E8F0 !important;">
-    <div class="container py-3">
-      <div class="text-center max-w-xl mx-auto mb-5" style="max-width: 650px;">
-        <span class="text-primary fw-semibold small text-uppercase" style="letter-spacing: 0.08em;">Core Capabilities</span>
-        <h2 class="fw-bold mt-1 text-dark" style="letter-spacing: -0.5px;">Engineered for Real-Time Safety</h2>
-        <p class="text-secondary">Comprehensive surveillance tools built with accuracy, speed, and privacy in mind.</p>
+  <!-- Core Capabilities -->
+  <section class="section-ice" id="capabilities">
+    <div class="container">
+      <div class="text-center mx-auto mb-5" style="max-width: 650px;">
+        <span class="section-badge">Core Capabilities</span>
+        <h2 class="fw-bold mt-1 mb-2" style="color: var(--text-heading); letter-spacing: -0.5px;">Engineered for Real-Time Safety</h2>
+        <p class="mb-0" style="color: var(--text-body);">Comprehensive surveillance tools built with accuracy, speed, and privacy in mind.</p>
       </div>
 
       <div class="row g-4">
         <div class="col-md-4">
           <div class="feature-box">
-            <div class="feature-icon-wrapper"><i class="bi bi-camera-video"></i></div>
-            <h5 class="fw-bold text-dark mb-2">Live Camera Monitoring</h5>
-            <p class="text-secondary small mb-0">Connect local webcams or mobile camera feeds to run real-time AI object and zone detection.</p>
+            <div class="feature-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--text-heading);">Live Camera Monitoring</h5>
+            <p class="small mb-0" style="color: var(--text-body); line-height: 1.6;">Connect local webcams or mobile camera feeds to run real-time AI object and zone detection.</p>
           </div>
         </div>
 
         <div class="col-md-4">
           <div class="feature-box">
-            <div class="feature-icon-wrapper"><i class="bi bi-film"></i></div>
-            <h5 class="fw-bold text-dark mb-2">Video Analysis</h5>
-            <p class="text-secondary small mb-0">Upload recorded security footage to automatically scan for falls, collisions, and restricted zone entries.</p>
+            <div class="feature-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm4 0v6h8V1zm8 8H4v6h8zM1 1v2h2V1zm2 3H1v2h2zM1 7v2h2V7zm2 3H1v2h2zm-2 3v2h2v-2zM15 1h-2v2h2zm-2 3v2h2V4zm2 3h-2v2h2zm-2 3v2h2v-2zm2 3h-2v2h2z"/></svg>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--text-heading);">Video Analysis</h5>
+            <p class="small mb-0" style="color: var(--text-body); line-height: 1.6;">Upload recorded security footage to automatically scan for falls, collisions, and restricted zone entries.</p>
           </div>
         </div>
 
         <div class="col-md-4">
           <div class="feature-box">
-            <div class="feature-icon-wrapper"><i class="bi bi-file-earmark-pdf"></i></div>
-            <h5 class="fw-bold text-dark mb-2">Forensic Reports</h5>
-            <p class="text-secondary small mb-0">Generate audit-ready PDF and CSV reports with tamper-proof cryptographic SHA-256 evidence checksums.</p>
+            <div class="feature-icon-wrapper">
+              <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.523 12.424q.21-.124.459-.238a8 8 0 0 1-.45.606c-.28.337-.498.516-.635.572l-.035.012a.3.3 0 0 1-.026-.044c-.056-.11-.054-.216.04-.36.106-.165.319-.354.647-.548m2.455-1.647q-.178.037-.356.078a21 21 0 0 0 .5-1.05 12 12 0 0 0 .51.858q-.326.048-.654.114m2.525.939a4 4 0 0 1-.435-.41q.344.007.612.054c.317.057.466.147.518.209a.1.1 0 0 1 .026.064.44.44 0 0 1-.06.2.3.3 0 0 1-.094.124.1.1 0 0 1-.069.015c-.09-.003-.258-.066-.498-.256M8.278 6.97c-.04.244-.108.524-.2.829a5 5 0 0 1-.089-.346c-.076-.353-.087-.63-.046-.822.038-.177.11-.248.196-.283a.5.5 0 0 1 .145-.04c.013.03.028.092.032.198q.008.183-.038.465z"/><path fill-rule="evenodd" d="M4 0h5.293A1 1 0 0 1 10 .293L13.707 4a1 1 0 0 1 .293.707V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2m5.5 1.5v2a1 1 0 0 0 1 1h2z"/></svg>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--text-heading);">Forensic Reports</h5>
+            <p class="small mb-0" style="color: var(--text-body); line-height: 1.6;">Generate audit-ready PDF and CSV reports with tamper-proof cryptographic SHA-256 evidence checksums.</p>
           </div>
         </div>
       </div>
@@ -332,13 +633,13 @@
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
         <div class="d-flex align-items-center gap-2">
           <img src="{{ url_for('static', filename='img/logo.png') }}" alt="AlertVision" style="width: 28px; height: 28px; object-fit: contain;">
-          <span class="fw-bold text-dark">AlertVision 2.0</span>
-          <span class="text-secondary small ms-2">&copy; 2026. All rights reserved.</span>
+          <span class="fw-bold" style="color: var(--text-heading);">AlertVision 2.0</span>
+          <span class="small ms-2" style="color: var(--text-body);">&copy; 2026. All rights reserved.</span>
         </div>
-        <div class="d-flex gap-3 small">
-          <a href="/login" class="text-secondary text-decoration-none">Sign In</a>
-          <a href="#sectors" class="text-secondary text-decoration-none">Sectors</a>
-          <a href="#features" class="text-secondary text-decoration-none">Features</a>
+        <div class="d-flex gap-4 small fw-medium">
+          <a href="/login" class="nav-link-clean">Sign In</a>
+          <a href="#sectors" class="nav-link-clean">Sectors</a>
+          <a href="#capabilities" class="nav-link-clean">Capabilities</a>
         </div>
       </div>
     </div>

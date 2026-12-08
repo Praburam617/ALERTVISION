@@ -4,17 +4,18 @@
 {% block header_title %}Live Camera Monitoring{% endblock %}
 
 {% block content %}
+<!-- Top Header -->
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Live Camera Monitoring</h4>
-    <p class="text-secondary small mb-0">Monitor live video feeds using laptop webcam or mobile cameras with real-time AI computer vision</p>
+    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.4px;">Live Monitoring</h3>
+    <p class="text-secondary small mb-0">Monitor real-time video feeds via laptop webcam or mobile camera with AI detection overlays</p>
   </div>
-  <div class="d-flex gap-2 align-items-center">
-    <span class="badge-neutral" id="streamFpsBadge">
-      Stream FPS: <span id="fpsCounter" class="fw-bold text-dark font-monospace">0.0</span>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="badge-blue py-2 px-3" id="streamFpsBadge">
+      Stream FPS: <span id="fpsCounter" class="fw-bold font-monospace ms-1">0.0</span>
     </span>
-    <span class="badge-neutral" id="latencyBadge">
-      AI Latency: <span id="latencyCounter" class="fw-bold text-dark font-monospace">0 ms</span>
+    <span class="badge-neutral py-2 px-3" id="latencyBadge">
+      AI Latency: <span id="latencyCounter" class="fw-bold font-monospace ms-1">0 ms</span>
     </span>
     <button class="btn-primary-action" id="startCamBtn" onclick="toggleCamera()">
       <i class="bi bi-camera-video-fill"></i> Start Camera
@@ -25,53 +26,65 @@
 <div class="row g-4">
   <!-- Video Feed & Overlay Container -->
   <div class="col-lg-8">
-    <div class="surv-card p-2 position-relative" style="background-color: #0F172A; border-color: var(--border-light); border-radius: 8px; min-height: 480px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;">
-      
-      <!-- Video Element -->
-      <video id="webcamVideo" autoplay playsinline muted style="width: 100%; max-height: 520px; object-fit: contain; border-radius: 6px; display: none;"></video>
-      
-      <!-- Canvas for detection overlays -->
-      <canvas id="overlayCanvas" style="position: absolute; top: 8px; left: 8px; pointer-events: none; border-radius: 6px;"></canvas>
-
-      <!-- Placeholder before start -->
-      <div id="camPlaceholder" class="text-center p-5 text-white">
-        <i class="bi bi-camera-video-off text-secondary" style="font-size: 3.5rem;"></i>
-        <h5 class="fw-bold mt-3 text-white">Camera is Currently Offline</h5>
-        <p class="text-secondary small mx-auto mb-3" style="max-width: 440px; line-height: 1.5; color: #94A3B8 !important;">
-          Select your camera hardware below and grant browser camera permissions. Supports laptop front webcams and mobile front / rear cameras.
-        </p>
-        <button class="btn-primary-action" onclick="toggleCamera()">
-          <i class="bi bi-play-circle-fill"></i> Turn On Camera
-        </button>
-      </div>
-
-      <!-- Live Stream Top HUD Badge -->
-      <div id="streamHud" class="position-absolute top-0 start-0 m-3 px-2 py-1 rounded small d-none" style="background-color: rgba(17, 24, 39, 0.90); border: 1px solid rgba(255, 255, 255, 0.2); z-index: 10;">
-        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--status-success); display: inline-block;" class="me-1"></span>
-        <span class="text-white fw-bold" id="hudStatus">Live Optical Node Active</span>
-        <span class="text-white-50 ms-2" id="hudResolution">| 640x480</span>
-      </div>
-
-      <!-- Bottom Live Detection Telemetry HUD -->
-      <div id="detectionTelemetryHud" class="position-absolute bottom-0 start-0 end-0 m-3 p-2 rounded small d-none d-flex justify-content-between align-items-center" style="background-color: rgba(17, 24, 39, 0.88); border: 1px solid rgba(255, 255, 255, 0.15); z-index: 10;">
-        <div class="d-flex gap-3 align-items-center">
-          <span class="text-white fw-semibold" id="hudPersonCount">
-            <i class="bi bi-person-fill text-primary me-1"></i>0 People Visible
-          </span>
-          <span class="text-white-50">|</span>
-          <span class="text-white fw-semibold" id="hudActivityTag">
-            <i class="bi bi-activity text-success me-1"></i>Activity: None
-          </span>
+    <div class="surv-card p-3">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge-blue"><i class="bi bi-broadcast"></i> Active Camera Node</span>
+          <span class="small fw-semibold" style="color: var(--text-primary);">Primary Optical Sensor</span>
         </div>
-        <div class="text-white-50 small font-monospace" id="hudObjectSummary">
-          Objects: None
+        <span class="text-secondary small">YOLOv8n + Pose Estimation</span>
+      </div>
+
+      <!-- Video Viewport Stage -->
+      <div class="position-relative" style="background-color: #102338; border: 1px solid var(--border-light); border-radius: 12px; min-height: 460px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;">
+        <!-- Video Element -->
+        <video id="webcamVideo" autoplay playsinline muted style="width: 100%; max-height: 500px; object-fit: contain; border-radius: 10px; display: none;"></video>
+
+        <!-- Canvas for detection overlays -->
+        <canvas id="overlayCanvas" style="position: absolute; top: 0; left: 0; pointer-events: none; border-radius: 10px;"></canvas>
+
+        <!-- Placeholder before start -->
+        <div id="camPlaceholder" class="text-center p-5 text-white">
+          <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 72px; height: 72px; background: rgba(255,255,255,0.10); border: 1px solid rgba(185, 217, 239, 0.3);">
+            <i class="bi bi-camera-video-off" style="font-size: 2rem; color: #B9D9EF;"></i>
+          </div>
+          <h5 class="fw-bold text-white mb-2">Camera is Currently Offline</h5>
+          <p class="small mx-auto mb-4" style="max-width: 440px; line-height: 1.55; color: #B9D9EF;">
+            Select your camera hardware below and grant browser permissions. Supports laptop webcams and mobile front / rear cameras.
+          </p>
+          <button class="btn-primary-action" onclick="toggleCamera()">
+            <i class="bi bi-play-circle-fill"></i> Turn On Camera
+          </button>
+        </div>
+
+        <!-- Live Stream Top HUD Badge -->
+        <div id="streamHud" class="position-absolute top-0 start-0 m-3 px-3 py-1 rounded-pill small d-none" style="background-color: rgba(23, 47, 73, 0.88); border: 1px solid rgba(255, 255, 255, 0.2); z-index: 10;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #22C55E; display: inline-block;" class="me-1"></span>
+          <span class="text-white fw-semibold" id="hudStatus">Live Optical Node Active</span>
+          <span class="text-white-50 ms-2" id="hudResolution">| 640x480</span>
+        </div>
+
+        <!-- Bottom Live Detection Telemetry HUD -->
+        <div id="detectionTelemetryHud" class="position-absolute bottom-0 start-0 end-0 m-3 p-2 px-3 rounded-3 small d-none d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: rgba(23, 47, 73, 0.88); border: 1px solid rgba(255, 255, 255, 0.16); z-index: 10;">
+          <div class="d-flex gap-3 align-items-center">
+            <span class="text-white fw-semibold" id="hudPersonCount">
+              <i class="bi bi-person-fill me-1" style="color: #B9D9EF;"></i>0 People Visible
+            </span>
+            <span class="text-white-50">|</span>
+            <span class="text-white fw-semibold" id="hudActivityTag">
+              <i class="bi bi-activity text-success me-1"></i>Activity: None
+            </span>
+          </div>
+          <div class="text-white-50 small font-monospace" id="hudObjectSummary">
+            Objects: None
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Camera Hardware & Sampling Control Bar -->
     <div class="surv-card mt-3">
-      <div class="row g-3 align-items-center">
+      <div class="row g-3 align-items-end">
         <div class="col-md-5">
           <label class="form-label small fw-semibold text-secondary mb-1">Camera Sensor Hardware</label>
           <select class="form-select form-select-sm" id="cameraSourceSelect" onchange="onSourceChanged()">
@@ -83,48 +96,93 @@
         <div class="col-md-4">
           <label class="form-label small fw-semibold text-secondary mb-1">Inference Frequency</label>
           <select class="form-select form-select-sm" id="sampleRateSelect">
-            <option value="3">3 FPS (Recommended for Standard CPU)</option>
-            <option value="5">5 FPS (High Precision Radar)</option>
-            <option value="1">1 FPS (Low Resource Mode)</option>
+            <option value="3">3 FPS (Standard CPU)</option>
+            <option value="5">5 FPS (High Precision)</option>
+            <option value="1">1 FPS (Low Resource)</option>
           </select>
         </div>
 
-        <div class="col-md-3 text-end pt-3">
-          <button class="btn btn-sm btn-outline-danger w-100 fw-semibold" id="stopBtn" onclick="stopCamera()" disabled>
+        <div class="col-md-3">
+          <button class="btn btn-sm btn-outline-danger w-100 fw-semibold py-2" style="border-radius: 10px;" id="stopBtn" onclick="stopCamera()" disabled>
             <i class="bi bi-stop-circle me-1"></i> Stop Camera
           </button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Real-time Alerts & Detection Feed -->
-  <div class="col-lg-4">
-    <div class="surv-card h-100 d-flex flex-column">
+    <!-- Sector Reference Strip (Honest Demo Previews) -->
+    <div class="surv-card mt-3">
       <div class="surv-card-header mb-3">
         <h6 class="surv-card-title">
-          <i class="bi bi-shield-exclamation text-primary"></i> Live Detection Alerts
+          <i class="bi bi-grid text-primary"></i> Configured Sector Reference Views
         </h6>
-        <span class="badge-neutral" id="threatCountBadge">
-          0 Alerts
-        </span>
+        <span class="badge-blue">Demo Reference</span>
       </div>
+      <div class="row g-2">
+        <div class="col-6 col-md-3">
+          <div class="cctv-tile">
+            <img src="{{ url_for('static', filename='img/preview/cam01_main_entrance.jpg') }}" alt="CAM 01 Main Entrance">
+            <div class="cctv-overlay-bottom">
+              <span class="cctv-cam-tag" style="font-size: 0.68rem;">CAM 01 &bull; Entrance</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="cctv-tile">
+            <img src="{{ url_for('static', filename='img/preview/cam02_parking_area.jpg') }}" alt="CAM 02 Parking Area">
+            <div class="cctv-overlay-bottom">
+              <span class="cctv-cam-tag" style="font-size: 0.68rem;">CAM 02 &bull; Parking</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="cctv-tile">
+            <img src="{{ url_for('static', filename='img/preview/cam03_workspace.jpg') }}" alt="CAM 03 Workspace">
+            <div class="cctv-overlay-bottom">
+              <span class="cctv-cam-tag" style="font-size: 0.68rem;">CAM 03 &bull; Workspace</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="cctv-tile">
+            <img src="{{ url_for('static', filename='img/preview/cam04_school.jpg') }}" alt="CAM 04 School">
+            <div class="cctv-overlay-bottom">
+              <span class="cctv-cam-tag" style="font-size: 0.68rem;">CAM 04 &bull; School</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-      <!-- Live Stream Feed Container -->
-      <div class="flex-grow-1 overflow-auto" id="alertFeedContainer" style="max-height: 440px;">
-        <div class="p-4 text-center text-secondary small" id="noAlertsNotice">
-          <i class="bi bi-shield-check text-success fs-2 mb-2 d-block"></i>
-          Camera monitoring is active.<br>No safety incidents or threats detected in stream.
+  <!-- Right Panel: Live Detection Alerts & Active Profile -->
+  <div class="col-lg-4">
+    <div class="surv-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="surv-card-header mb-3">
+          <h6 class="surv-card-title">
+            <i class="bi bi-shield-exclamation text-primary"></i> Live Detection Alerts
+          </h6>
+          <span class="badge-blue" id="threatCountBadge">
+            0 Alerts
+          </span>
+        </div>
+
+        <div class="overflow-auto" id="alertFeedContainer" style="max-height: 480px;">
+          <div class="p-4 text-center text-secondary small rounded-3" style="background-color: var(--bg-subtle); border: 1px dashed var(--border-medium);" id="noAlertsNotice">
+            <i class="bi bi-shield-check text-success fs-2 mb-2 d-block"></i>
+            Camera monitoring ready.<br>No safety incidents or threats detected in current stream.
+          </div>
         </div>
       </div>
 
       <!-- Active Profile Features Info -->
-      <div class="p-2 rounded border mt-3" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.82rem;">
-        <div class="fw-semibold text-dark mb-1"><i class="bi bi-sliders text-primary me-1"></i> Active Profile Features:</div>
+      <div class="p-3 rounded-3 border mt-3" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.82rem;">
+        <div class="fw-semibold mb-2" style="color: var(--text-primary);"><i class="bi bi-sliders text-primary me-1"></i> Active Profile: {{ active_profile.name }}</div>
         <div class="d-flex flex-wrap gap-1">
           {% for mod, state in active_profile.modules.items() %}
             {% if state.enabled %}
-            <span class="badge-neutral" style="font-size: 0.72rem;">
+            <span class="badge-blue" style="font-size: 0.71rem;">
               {{ mod.replace('_', ' ').title() }}
             </span>
             {% endif %}
@@ -138,9 +196,9 @@
 <!-- Live Monitoring Session Summary Modal -->
 <div class="modal fade" id="sessionSummaryModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="border-radius: 8px; border: 1px solid var(--border-light);">
+    <div class="modal-content" style="border-radius: 16px; border: 1px solid var(--border-light);">
       <div class="modal-header py-3" style="background-color: var(--bg-subtle); border-bottom: 1px solid var(--border-light);">
-        <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+        <h6 class="modal-title fw-bold d-flex align-items-center gap-2" style="color: var(--text-primary);">
           <i class="bi bi-journal-check text-primary"></i> Live Monitoring Session Report
         </h6>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -150,35 +208,35 @@
           <span class="badge-ok py-1 px-3 fs-6">
             <i class="bi bi-shield-check me-1"></i> Session Completed
           </span>
-          <div class="text-secondary small mt-1 font-monospace" id="modalSessionId">SESS-20261117-001</div>
+          <div class="text-secondary small mt-2 font-monospace" id="modalSessionId">SESS-20261117-001</div>
         </div>
 
-        <div class="table-responsive">
-          <table class="table table-sm table-bordered small">
+        <div class="table-responsive rounded-3 border" style="border-color: var(--border-light) !important;">
+          <table class="table table-sm mb-0 small">
             <tbody>
               <tr>
-                <td class="text-secondary fw-semibold">Monitoring Duration</td>
-                <td class="fw-bold text-dark font-monospace" id="modalDuration">00:00</td>
+                <td class="text-secondary fw-semibold ps-3 py-2">Monitoring Duration</td>
+                <td class="fw-bold font-monospace pe-3 py-2 text-end" style="color: var(--text-primary);" id="modalDuration">00:00</td>
               </tr>
               <tr>
-                <td class="text-secondary fw-semibold">Total Frames Analyzed</td>
-                <td class="fw-bold text-dark font-monospace" id="modalFrames">0 frames</td>
+                <td class="text-secondary fw-semibold ps-3 py-2">Total Frames Analyzed</td>
+                <td class="fw-bold font-monospace pe-3 py-2 text-end" style="color: var(--text-primary);" id="modalFrames">0 frames</td>
               </tr>
               <tr>
-                <td class="text-secondary fw-semibold">Average Processing FPS</td>
-                <td class="fw-bold text-dark font-monospace" id="modalAvgFps">0.0 FPS</td>
+                <td class="text-secondary fw-semibold ps-3 py-2">Average Processing FPS</td>
+                <td class="fw-bold font-monospace pe-3 py-2 text-end" style="color: var(--text-primary);" id="modalAvgFps">0.0 FPS</td>
               </tr>
               <tr>
-                <td class="text-secondary fw-semibold">Visible People Observed</td>
-                <td class="fw-bold text-dark" id="modalPersonCount">0</td>
+                <td class="text-secondary fw-semibold ps-3 py-2">Visible People Observed</td>
+                <td class="fw-bold pe-3 py-2 text-end" style="color: var(--text-primary);" id="modalPersonCount">0</td>
               </tr>
               <tr>
-                <td class="text-secondary fw-semibold">Recognized Human Activities</td>
-                <td class="fw-bold text-primary" id="modalActivities">None</td>
+                <td class="text-secondary fw-semibold ps-3 py-2">Recognized Human Activities</td>
+                <td class="fw-bold pe-3 py-2 text-end" style="color: var(--accent-primary);" id="modalActivities">None</td>
               </tr>
               <tr>
-                <td class="text-secondary fw-semibold">Detected Security Threats</td>
-                <td class="fw-bold" id="modalThreatCount">0 (Clean Feed)</td>
+                <td class="text-secondary fw-semibold ps-3 py-2">Detected Security Threats</td>
+                <td class="fw-bold pe-3 py-2 text-end" id="modalThreatCount">0 (Clean Feed)</td>
               </tr>
             </tbody>
           </table>
@@ -244,7 +302,7 @@
       placeholder.style.display = 'none';
       hud.classList.remove('d-none');
       telemetryHud.classList.remove('d-none');
-      
+
       startBtn.innerHTML = '<i class="bi bi-pause-circle-fill"></i> Pause Camera';
       stopBtn.disabled = false;
       isMonitoring = true;
@@ -282,18 +340,16 @@
     placeholder.style.display = 'block';
     hud.classList.add('d-none');
     telemetryHud.classList.add('d-none');
-    
+
     startBtn.innerHTML = '<i class="bi bi-camera-video-fill"></i> Start Camera';
     stopBtn.disabled = true;
     isMonitoring = false;
 
-    // Clear canvas
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     document.getElementById('fpsCounter').textContent = '0.0';
     document.getElementById('latencyCounter').textContent = '0 ms';
 
-    // Show Session Summary Modal
     if (sessionStartTime) {
       const elapsedSec = Math.round((Date.now() - sessionStartTime) / 1000);
       const mins = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
@@ -310,11 +366,10 @@
       document.getElementById('modalAvgFps').textContent = `${avgFps} FPS`;
       document.getElementById('modalPersonCount').textContent = `${maxPersonsObserved} detected`;
       document.getElementById('modalActivities').textContent = actStr;
-      document.getElementById('modalThreatCount').innerHTML = detectedThreatsCount === 0 
+      document.getElementById('modalThreatCount').innerHTML = detectedThreatsCount === 0
         ? '<span class="text-success fw-bold">0 (Clean Feed)</span>'
         : `<span class="text-danger fw-bold">${detectedThreatsCount} Threats Flagged</span>`;
 
-      // Wire download report button
       const reportUrl = `/api/monitoring/session_report?session_id=${currentSessionId}&duration=${durationStr}&frames=${totalSessionFrames}&fps=${avgFps}&person_count=${maxPersonsObserved}&activities=${encodeURIComponent(actStr)}&threats_count=${detectedThreatsCount}`;
       document.getElementById('downloadSessionReportBtn').href = reportUrl;
 
@@ -334,7 +389,6 @@
   function setupOverlayCanvas() {
     const video = document.getElementById('webcamVideo');
     const canvas = document.getElementById('overlayCanvas');
-    const rect = video.getBoundingClientRect();
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
     canvas.style.width = video.clientWidth + 'px';
@@ -359,11 +413,9 @@
     frameInterval = setInterval(async () => {
       if (!isMonitoring || video.readyState !== 4) return;
 
-      // Draw video frame to offscreen canvas
       offCtx.drawImage(video, 0, 0, 640, 480);
       const base64Data = offscreenCanvas.toDataURL('image/jpeg', 0.7);
 
-      // Measure Client FPS
       frameCount++;
       totalSessionFrames++;
       const now = performance.now();
@@ -374,7 +426,6 @@
         lastFrameTime = now;
       }
 
-      // Send to backend for YOLOv8 multi-class inference & pose activity classification
       try {
         const resp = await fetch('/api/surveillance/process_frame', {
           method: 'POST',
@@ -414,26 +465,22 @@
     const personCount = result.person_count || detections.filter(d => d.label === 'person').length;
     if (personCount > maxPersonsObserved) maxPersonsObserved = personCount;
 
-    // Update bottom Telemetry HUD
-    document.getElementById('hudPersonCount').innerHTML = `<i class="bi bi-person-fill text-primary me-1"></i>${personCount} Visible`;
+    document.getElementById('hudPersonCount').innerHTML = `<i class="bi bi-person-fill me-1" style="color: #B9D9EF;"></i>${personCount} Visible`;
 
     const activities = result.activities || [];
     activities.forEach(a => observedActivitiesSet.add(a));
     const actDisplay = activities.length > 0 ? activities.join(', ') : (personCount > 0 ? 'Standing' : 'None');
     document.getElementById('hudActivityTag').innerHTML = `<i class="bi bi-activity text-success me-1"></i>Activity: ${actDisplay}`;
 
-    // Object summary string
     const objKeys = Object.keys(result.object_counts || {});
-    const objSummary = objKeys.length > 0 
-      ? objKeys.map(k => `${k}: ${result.object_counts[k]}`).join(' | ') 
+    const objSummary = objKeys.length > 0
+      ? objKeys.map(k => `${k}: ${result.object_counts[k]}`).join(' | ')
       : (detections.length > 0 ? `${detections.length} objects` : 'None');
     document.getElementById('hudObjectSummary').textContent = `Objects: ${objSummary}`;
 
-    // Scaling factors from 640x480 native frame to canvas display
     const scaleX = overlay.width / 640.0;
     const scaleY = overlay.height / 480.0;
 
-    // Render Bounding Boxes & Activity Labels
     detections.forEach(det => {
       let bx, by, bw, bh;
       if (det.box && Array.isArray(det.box) && det.box.length === 4) {
@@ -453,19 +500,17 @@
       const isThreat = det.is_threat || (det.severity === 'Critical');
       const isPerson = det.label === 'person';
 
-      // Select color: Red for threats, Blue for person, Sky Blue for objects
       let boxColor = '#0284C7';
       if (isThreat) {
         boxColor = '#DC2626';
       } else if (isPerson) {
-        boxColor = '#2563EB';
+        boxColor = '#0866CF';
       }
 
       ctx.strokeStyle = boxColor;
       ctx.lineWidth = isThreat ? 3 : 2;
       ctx.strokeRect(bx, by, bw, bh);
 
-      // Label with Activity and Confidence
       let labelText = `${det.label.toUpperCase()} ${(det.confidence * 100).toFixed(0)}%`;
       if (isPerson && det.activity) {
         labelText = `Person [${det.activity}] ${(det.confidence * 100).toFixed(0)}%`;
@@ -473,12 +518,10 @@
 
       ctx.font = 'bold 12px Inter, sans-serif';
       const textWidth = ctx.measureText(labelText).width;
-      
-      // Label pill background
+
       ctx.fillStyle = boxColor;
       ctx.fillRect(bx, Math.max(0, by - 22), textWidth + 10, 22);
 
-      // Label text
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText(labelText, bx + 5, Math.max(15, by - 6));
     });
@@ -494,7 +537,7 @@
       document.getElementById('threatCountBadge').textContent = `${detectedThreatsCount} Alerts`;
 
       const alertEl = document.createElement('div');
-      alertEl.className = 'p-3 mb-2 rounded border';
+      alertEl.className = 'p-3 mb-2 rounded-3 border';
       alertEl.style.backgroundColor = t.severity === 'Critical' ? '#FEF2F2' : '#FFFBEB';
       alertEl.style.borderColor = t.severity === 'Critical' ? '#FECACA' : '#FDE68A';
 
@@ -508,7 +551,7 @@
         <div class="small text-secondary mb-2" style="font-size: 0.8rem;">${t.summary || t.description || 'Safety threat detected.'}</div>
         <div class="d-flex align-items-center justify-content-between">
           <span class="badge ${t.severity === 'Critical' ? 'badge-crit' : 'badge-warn'}">${t.severity}</span>
-          <a href="/incidents" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.75rem;">Review &rarr;</a>
+          <a href="/incidents" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill" style="font-size: 0.75rem;">Review &rarr;</a>
         </div>
       `;
 

@@ -58,9 +58,13 @@ def main():
     server_thread = start_embedded_server_if_needed()
     print("Logging into AlertVision 2.0 server to obtain session...")
     s = requests.Session()
+    admin_password = os.environ.get("ALERTVISION_ADMIN_PASSWORD", "")
+    if not admin_password:
+        raise RuntimeError("Set ALERTVISION_ADMIN_PASSWORD before running capture_real_browser_screenshots.py.")
+
     login_resp = s.post(
         "http://127.0.0.1:5000/login",
-        json={"email": "admin@alertvision.local", "password": "Admin@AlertVision2026!"},
+        json={"email": "admin@alertvision.local", "password": admin_password},
         timeout=10,
     )
     print(f"Login status: {login_resp.status_code}")

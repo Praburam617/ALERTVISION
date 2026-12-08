@@ -7,8 +7,13 @@ from app.surveillance_engine import ENGINE_CAPABILITIES
 
 
 @pytest.fixture
-def app():
-    test_app = create_app({"TESTING": True})
+def app(tmp_path):
+    test_app = create_app({
+        "TESTING": True,
+        "DATABASE_PATH": str(tmp_path / "test_day4.db"),
+        "DATA_DIR": str(tmp_path / "data"),
+        "SETTINGS_PATH": str(tmp_path / "settings.json"),
+    })
     return test_app
 
 
@@ -48,7 +53,7 @@ def test_static_asset_serving_routes(client):
 
     res_theme = client.get("/static/css/alertvision_theme.css")
     assert res_theme.status_code == 200
-    assert b"--bg-main: #F5F7FA;" in res_theme.data
+    assert b"--bg-main: #EAF4FC;" in res_theme.data
 
     res_cam1 = client.get("/static/img/preview/cam01_main_entrance.jpg")
     assert res_cam1.status_code == 200

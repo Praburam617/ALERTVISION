@@ -6,93 +6,142 @@
 {% block content %}
 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Reports &amp; Analytics</h4>
-    <p class="text-secondary small mb-0">Review safety incident trends and export audit-ready reports</p>
+    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.4px;">Reports &amp; Analytics</h3>
+    <p class="text-secondary small mb-0">Analyze incident trends, category breakdowns, and export audit-ready compliance reports</p>
   </div>
-  <div class="d-flex gap-2">
-    <a href="/api/analytics/export/csv" class="btn-secondary-action small py-1 px-3">
-      <i class="bi bi-download me-1"></i> Download CSV Data
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/api/analytics/export/csv" class="btn-secondary-action">
+      <i class="bi bi-download"></i> Download CSV Data
     </a>
-    <a href="/api/analytics/export/pdf" class="btn-primary-action small py-1 px-3">
-      <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF Report
+    <a href="/api/analytics/export/pdf" class="btn-primary-action">
+      <i class="bi bi-file-earmark-pdf-fill"></i> Download PDF Report
     </a>
   </div>
 </div>
 
 <!-- Primary Stats Row -->
-<div class="kpi-row mb-4">⋮
-  <div class="kpi-card" style="border-left: 4px solid var(--status-success);">
-    <div class="kpi-label">Confirmed Incident Ratio</div>
-    <div class="kpi-value text-success mt-1">
-      {% if analytics.total_incidents > 0 %}
-      {{ ((analytics.confirmed_incidents / analytics.total_incidents) * 100)|round(1) }}%
-      {% else %}
-      0.0%
-      {% endif %}
+<div class="kpi-row mb-4">
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Confirmed Ratio</div>
+      <div class="kpi-value" style="color: var(--status-success);">
+        {% if analytics.total_incidents > 0 %}
+        {{ ((analytics.confirmed_incidents / analytics.total_incidents) * 100)|round(1) }}%
+        {% else %}
+        0.0%
+        {% endif %}
+      </div>
+      <div class="kpi-sub">{{ analytics.confirmed_incidents }} of {{ analytics.total_incidents }} Verified</div>
     </div>
-    <div class="kpi-sub">{{ analytics.confirmed_incidents }} of {{ analytics.total_incidents }} Verified</div>
+    <div class="kpi-icon-box kpi-icon-green">
+      <i class="bi bi-check2-circle"></i>
+    </div>
   </div>
 
-  <div class="kpi-card" style="border-left: 4px solid var(--text-secondary);">
-    <div class="kpi-label">False Alert Rate</div>
-    <div class="kpi-value mt-1" style="color: var(--text-secondary);">
-      {% if analytics.total_incidents > 0 %}
-      {{ ((analytics.false_alerts / analytics.total_incidents) * 100)|round(1) }}%
-      {% else %}
-      0.0%
-      {% endif %}
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">False Alert Rate</div>
+      <div class="kpi-value" style="color: var(--text-secondary);">
+        {% if analytics.total_incidents > 0 %}
+        {{ ((analytics.false_alerts / analytics.total_incidents) * 100)|round(1) }}%
+        {% else %}
+        0.0%
+        {% endif %}
+      </div>
+      <div class="kpi-sub">{{ analytics.false_alerts }} Alerts Dismissed</div>
     </div>
-    <div class="kpi-sub">{{ analytics.false_alerts }} Alerts Filtered</div>
+    <div class="kpi-icon-box kpi-icon-amber">
+      <i class="bi bi-slash-circle"></i>
+    </div>
   </div>
 
-  <div class="kpi-card" style="border-left: 4px solid var(--accent-primary);">
-    <div class="kpi-label">Resolution Rate</div>
-    <div class="kpi-value mt-1" style="color: var(--accent-primary);">
-      {% if analytics.total_incidents > 0 %}
-      {{ (((analytics.resolved_incidents + analytics.false_alerts) / analytics.total_incidents) * 100)|round(1) }}%
-      {% else %}
-      0.0%
-      {% endif %}
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Resolution Rate</div>
+      <div class="kpi-value" style="color: var(--accent-primary);">
+        {% if analytics.total_incidents > 0 %}
+        {{ (((analytics.resolved_incidents + analytics.false_alerts) / analytics.total_incidents) * 100)|round(1) }}%
+        {% else %}
+        0.0%
+        {% endif %}
+      </div>
+      <div class="kpi-sub">Incidents Reviewed &amp; Closed</div>
     </div>
-    <div class="kpi-sub">Incidents Reviewed &amp; Handled</div>
+    <div class="kpi-icon-box kpi-icon-blue">
+      <i class="bi bi-graph-up-arrow"></i>
+    </div>
   </div>
 
-  <div class="kpi-card" style="border-left: 4px solid var(--status-critical);">
-    <div class="kpi-label">Critical Alerts</div>
-    <div class="kpi-value text-danger mt-1">
-      {{ analytics.critical_alerts }}
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Critical Alerts</div>
+      <div class="kpi-value" style="color: var(--status-critical);">
+        {{ analytics.critical_alerts }}
+      </div>
+      <div class="kpi-sub" style="color: var(--status-critical);">Immediate Attention</div>
     </div>
-    <div class="kpi-sub">Immediate Attention Needed</div>
+    <div class="kpi-icon-box kpi-icon-red">
+      <i class="bi bi-exclamation-triangle"></i>
+    </div>
   </div>
 </div>
 
-<!-- Charts Section -->
+<!-- Row 1: Incident Trend & Source Distribution -->
 <div class="row g-4 mb-4">
-  <!-- Bar chart for category distribution -->
-  <div class="col-lg-6">
+  <div class="col-lg-7">
     <div class="surv-card h-100">
-      <div class="surv-card-header mb-3">
+      <div class="surv-card-header">
         <h6 class="surv-card-title">
-          <i class="bi bi-bar-chart-fill text-primary me-1"></i> Incidents by Threat Category
+          <i class="bi bi-graph-up text-primary"></i> Incident Trend Over Time
         </h6>
-        <span class="badge-neutral" style="font-size: 0.72rem;">Live Counts</span>
+        <span class="badge-blue">Recorded UTC Days</span>
       </div>
-      <div style="height: 280px; position: relative;">
+      <div style="height: 260px; position: relative;">
+        <canvas id="analyticsTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title">
+          <i class="bi bi-camera-video text-primary"></i> Sector / Source Analysis
+        </h6>
+        <span class="badge-neutral">By Camera or File</span>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="analyticsSourceChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 2: Category Distribution & Review Status Breakdown -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="surv-card h-100">
+      <div class="surv-card-header">
+        <h6 class="surv-card-title">
+          <i class="bi bi-bar-chart-fill text-primary"></i> Incidents by Threat Category
+        </h6>
+        <span class="badge-blue">Live Counts</span>
+      </div>
+      <div style="height: 270px; position: relative;">
         <canvas id="analyticsCategoryChart"></canvas>
       </div>
     </div>
   </div>
 
-  <!-- Doughnut chart for status distribution -->
-  <div class="col-lg-6">
+  <div class="col-lg-5">
     <div class="surv-card h-100">
-      <div class="surv-card-header mb-3">
+      <div class="surv-card-header">
         <h6 class="surv-card-title">
-          <i class="bi bi-pie-chart-fill text-primary me-1"></i> Review Status Breakdown
+          <i class="bi bi-pie-chart-fill text-primary"></i> Review Status Breakdown
         </h6>
-        <span class="badge-neutral" style="font-size: 0.72rem;">Review Progress</span>
+        <span class="badge-neutral">Triage Progress</span>
       </div>
-      <div style="height: 280px; position: relative;">
+      <div style="height: 270px; position: relative;">
         <canvas id="analyticsStatusChart"></canvas>
       </div>
     </div>
@@ -100,18 +149,18 @@
 </div>
 
 <!-- Export Compliance Card -->
-<div class="surv-card p-4">
-  <div class="row align-items-center">
+<div class="surv-card p-4" style="background: linear-gradient(135deg, #FFFFFF 0%, #F4F9FD 100%);">
+  <div class="row align-items-center g-3">
     <div class="col-lg-8">
-      <h5 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-check-fill text-primary me-2"></i>Official
-        Surveillance Audit Reports</h5>
-      <p class="text-secondary small mb-0" style="max-width: 650px;">
-        Generate digitally verified surveillance reports with standardized timestamps, SHA-256 cryptographic hashes for
-        video evidence and keyframe screenshots, and chain of custody tracking.
+      <h5 class="fw-bold mb-1" style="color: var(--text-primary);">
+        <i class="bi bi-file-earmark-check-fill text-primary me-2"></i>Official Surveillance Audit Reports
+      </h5>
+      <p class="text-secondary small mb-0" style="max-width: 660px;">
+        Generate standardized audit reports with UTC timestamps, SHA-256 cryptographic hashes for evidence screenshots and video clips, and full officer review notes.
       </p>
     </div>
-    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-      <a href="/api/analytics/export/pdf" class="btn-primary-action me-2">
+    <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="/api/analytics/export/pdf" class="btn-primary-action">
         <i class="bi bi-file-pdf"></i> Download PDF
       </a>
       <a href="/api/analytics/export/csv" class="btn-secondary-action">
@@ -124,47 +173,117 @@
 
 {% block extra_scripts %}
 <script>
+  // 1. Trend Over Time
+  const trendData = {{ (analytics.daily_trend or {}) | tojson }};
+  const trendCtx = document.getElementById('analyticsTrendChart').getContext('2d');
+  const trendGrad = trendCtx.createLinearGradient(0, 0, 0, 260);
+  trendGrad.addColorStop(0, 'rgba(8, 102, 207, 0.28)');
+  trendGrad.addColorStop(1, 'rgba(8, 102, 207, 0.02)');
+
+  new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: Object.keys(trendData).length ? Object.keys(trendData) : ['No Data'],
+      datasets: [{
+        label: 'Incidents',
+        data: Object.values(trendData).length ? Object.values(trendData) : [0],
+        borderColor: '#0866CF',
+        backgroundColor: trendGrad,
+        fill: true,
+        tension: 0.35,
+        borderWidth: 2.5,
+        pointBackgroundColor: '#FFFFFF',
+        pointBorderColor: '#0866CF',
+        pointBorderWidth: 2,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11 } } },
+        y: { beginAtZero: true, grid: { color: '#EAF4FC' }, ticks: { color: '#64748B', precision: 0 } }
+      }
+    }
+  });
+
+  // 2. Source / Sector Horizontal Bar Chart
+  const sourceData = {{ (analytics.sources or {}) | tojson }};
+  const srcCtx = document.getElementById('analyticsSourceChart').getContext('2d');
+  new Chart(srcCtx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(sourceData).length ? Object.keys(sourceData).map(s => s.length > 22 ? s.slice(0, 22) + '...' : s) : ['No Sources'],
+      datasets: [{
+        label: 'Events',
+        data: Object.values(sourceData).length ? Object.values(sourceData) : [0],
+        backgroundColor: '#3B82F6',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      animation: false,
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#EAF4FC' }, ticks: { color: '#64748B', precision: 0 } },
+        y: { grid: { display: false }, ticks: { color: '#172F49', font: { size: 11 } } }
+      }
+    }
+  });
+
+  // 3. Category Bar Chart
   const catCtx = document.getElementById('analyticsCategoryChart').getContext('2d');
   const catData = {{ analytics.categories| tojson }};
   new Chart(catCtx, {
     type: 'bar',
     data: {
-      labels: Object.keys(catData),
+      labels: Object.keys(catData).length ? Object.keys(catData) : ['No Events'],
       datasets: [{
         label: 'Logged Events',
-        data: Object.values(catData),
-        backgroundColor: '#2563EB',
-        borderRadius: 4
+        data: Object.values(catData).length ? Object.values(catData) : [0],
+        backgroundColor: '#0866CF',
+        borderRadius: 6
       }]
     },
     options: {
+      animation: false,
       responsive: true,
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
         x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 10 } } },
-        y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { color: '#64748B', precision: 0 } }
+        y: { beginAtZero: true, grid: { color: '#EAF4FC' }, ticks: { color: '#64748B', precision: 0 } }
       }
     }
   });
 
+  // 4. Review Status Doughnut Chart
   const statusCtx = document.getElementById('analyticsStatusChart').getContext('2d');
   const statusData = {{ analytics.statuses| tojson }};
   new Chart(statusCtx, {
     type: 'doughnut',
     data: {
-      labels: Object.keys(statusData),
+      labels: Object.keys(statusData).length ? Object.keys(statusData) : ['None'],
       datasets: [{
-        data: Object.values(statusData),
-        backgroundColor: ['#D97706', '#16A34A', '#64748B', '#2563EB'],
-        borderWidth: 0
+        data: Object.values(statusData).length ? Object.values(statusData) : [1],
+        backgroundColor: ['#D97706', '#16A34A', '#64748B', '#0866CF'],
+        borderWidth: 2,
+        borderColor: '#FFFFFF'
       }]
     },
     options: {
+      animation: false,
       responsive: true,
       maintainAspectRatio: false,
+      cutout: '62%',
       plugins: {
-        legend: { position: 'bottom', labels: { color: '#111827', boxWidth: 12 } }
+        legend: { position: 'bottom', labels: { color: '#172F49', boxWidth: 12, padding: 14 } }
       }
     }
   });

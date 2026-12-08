@@ -194,6 +194,7 @@ def create_user():
 
 
 @api_bp.patch("/users/<int:user_id>")
+@api_bp.patch("/users/<int:user_id>/status")
 @roles_required("admin")
 def update_user(user_id):
     body = request.get_json(silent=True) or {}

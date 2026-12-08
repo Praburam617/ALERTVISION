@@ -79,7 +79,7 @@ class Services:
 
 def init_extensions(app):
     cfg = app.config
-    db = Database(cfg["DATABASE_PATH"])
+    db = Database(cfg["DATABASE_PATH"], seed_test_credentials=bool(cfg.get("TESTING")))
     identities = IdentityStore(cfg["DATABASE_PATH"])
     settings = SettingsStore(cfg["SETTINGS_PATH"])
     camera = CameraService(

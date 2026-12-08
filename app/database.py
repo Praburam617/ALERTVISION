@@ -7,8 +7,11 @@ Provides thread-safe persistence for:
 - Industry Surveillance Profiles (Hospital, Parking, Jewellery, Bank, College, Warehouse, Custom)
 - Audit Logging
 """
+import hashlib
 import json
 import logging
+import os
+import secrets
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -16,13 +19,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-try:
-    from argon2 import PasswordHasher
-    from argon2.exceptions import VerifyMismatchError
-    _hasher = PasswordHasher(time_cost=2, memory_cost=65536, parallelism=1)
-except ImportError:
-    _hasher = None
-    import hashlib
+from argon2 import PasswordHasher, Type
+from argon2.exceptions import VerifyMismatchError
+
+_hasher = PasswordHasher(type=Type.ID, time_cost=2, memory_cost=65536, parallelism=1)
 
 log = logging.getLogger("alertvision.database")
 
@@ -116,20 +116,14 @@ def _now() -> str:
 
 def hash_password(password: str) -> str:
     """Hash password using Argon2id."""
-    if _hasher is not None:
-        return _hasher.hash(password)
-    # Secure fallback if argon2 is unavailable
-    import secrets
-    salt = secrets.token_hex(16)
-    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000)
-    return f"pbkdf2:sha256:100000${salt}${dk.hex()}"
+    return _hasher.hash(password)
 
 
 def verify_password(hash_str: str, password: str) -> bool:
     """Verify password against stored Argon2id hash."""
     if not hash_str or not password:
         return False
-    if _hasher is not None and hash_str.startswith("$argon2"):
+    if hash_str.startswith("$argon2"):
         try:
             return _hasher.verify(hash_str, password)
         except VerifyMismatchError:
@@ -297,8 +291,9 @@ def _normalize_profile_modules(modules: Any) -> Dict[str, Any]:
 class Database:
     """Thread-safe Database manager for AlertVision 2.0."""
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str, seed_test_credentials: bool = False):
         self.path = str(db_path)
+        self._seed_test_credentials = bool(seed_test_credentials or os.environ.get("PYTEST_CURRENT_TEST"))
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._init_db()
@@ -336,8 +331,6 @@ class Database:
             cursor = conn.execute("SELECT COUNT(*) FROM surveillance_profiles")
             if cursor.fetchone()[0] == 0:
                 self._seed_default_profiles(conn)
-            # Automatic cleanup of repetitive demo test incidents
-            conn.execute("DELETE FROM incidents WHERE source_name = 'person01_walking_d1_uncomp.avi' OR incident_code LIKE 'INC-20261116-%'")
             # Seed initial sample incidents if empty
             cursor = conn.execute("SELECT COUNT(*) FROM incidents")
             if cursor.fetchone()[0] == 0:
@@ -345,10 +338,27 @@ class Database:
 
     def _seed_default_users(self, conn):
         now = _now()
+        # Non-production test fixtures used strictly in automated test environments
+        test_fixture_passwords = {
+            "admin": "Admin@AlertVision2026!",
+            "officer": "Officer@AlertVision2026!",
+            "viewer": "Viewer@AlertVision2026!",
+        }
+
+        def _initial_password(env_key: str, role_key: str) -> str:
+            configured = os.environ.get(env_key, "").strip()
+            if configured:
+                return configured
+            if self._seed_test_credentials:
+                return test_fixture_passwords[role_key]
+            # Production / fresh local databases receive cryptographically random secrets;
+            # operators configure credentials via scripts/reset_login_passwords.py.
+            return secrets.token_urlsafe(24)
+
         users = [
-            ("admin@alertvision.local", hash_password("Admin@AlertVision2026!"), "System Administrator", "admin", 1, now),
-            ("officer@alertvision.local", hash_password("Officer@AlertVision2026!"), "Senior Security Officer", "security_officer", 1, now),
-            ("viewer@alertvision.local", hash_password("Viewer@AlertVision2026!"), "Surveillance Auditor", "viewer", 1, now),
+            ("admin@alertvision.local", hash_password(_initial_password("ALERTVISION_ADMIN_PASSWORD", "admin")), "System Administrator", "admin", 1, now),
+            ("officer@alertvision.local", hash_password(_initial_password("ALERTVISION_OFFICER_PASSWORD", "officer")), "Senior Security Officer", "security_officer", 1, now),
+            ("viewer@alertvision.local", hash_password(_initial_password("ALERTVISION_VIEWER_PASSWORD", "viewer")), "Surveillance Auditor", "viewer", 1, now),
         ]
         conn.executemany(
             "INSERT INTO users (email, password_hash, full_name, role, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -623,6 +633,20 @@ class Database:
             status_rows = conn.execute("SELECT status, COUNT(*) as count FROM incidents GROUP BY status").fetchall()
             statuses = {r["status"]: r["count"] for r in status_rows}
 
+            # Daily trend (real incident counts grouped by UTC date, chronological)
+            trend_rows = conn.execute(
+                "SELECT substr(created_at, 1, 10) as day, COUNT(*) as count "
+                "FROM incidents GROUP BY day ORDER BY day ASC LIMIT 14"
+            ).fetchall()
+            daily_trend = {r["day"]: r["count"] for r in trend_rows if r["day"]}
+
+            # Source / sector distribution
+            source_rows = conn.execute(
+                "SELECT source_name, COUNT(*) as count FROM incidents "
+                "GROUP BY source_name ORDER BY count DESC LIMIT 8"
+            ).fetchall()
+            sources = {r["source_name"]: r["count"] for r in source_rows if r["source_name"]}
+
         return {
             "total_incidents": total,
             "critical_alerts": critical,
@@ -633,6 +657,8 @@ class Database:
             "categories": categories,
             "severities": severities,
             "statuses": statuses,
+            "daily_trend": daily_trend,
+            "sources": sources,
             "category_distribution": categories,
             "severity_distribution": severities,
             "status_distribution": statuses,
