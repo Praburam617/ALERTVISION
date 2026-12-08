@@ -3,6 +3,6 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/", "destination": "/demo/index.html" },
-    { "source": "/(.*)", "destination": "/demo/$1" }
+    { "source": "/((?!demo/).*)", "destination": "/demo/$1" }
   ]
 }

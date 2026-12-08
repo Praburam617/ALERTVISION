@@ -3,41 +3,483 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AlertVision 2.0 - Autonomous Surveillance &amp; AI Safety Platform (Demonstration)</title>
+  <title>AlertVision - AI Video Surveillance &amp; Safety Platform (Portfolio Demo)</title>
+  <meta name="description" content="Interactive static portfolio demonstration of AlertVision 2.0, an enterprise AI video surveillance, incident triage, and safety analytics platform.">
   <link rel="icon" type="image/png" href="img/favicon.png">
+
+  <!-- Typography matching Main Application -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- External Framework, Icons & Charts -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/alertvision_theme.css">
-  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <style>
-    /* Demo Banner */
+    :root {
+      --bg-soft-page: #F4F8FC;
+      --bg-accent-soft: #DCEAF7;
+      --bg-pill-blue: #E8F2FC;
+      --text-heading: #172F49;
+      --text-body: #64748B;
+      --shadow-showcase: 0 14px 36px rgba(23, 47, 73, 0.09);
+    }
+
+    html, body {
+      overflow-x: hidden;
+    }
+
+    /* Portfolio Demo Top Banner */
     .demo-top-banner {
-      background-color: #1E293B;
+      background-color: #172F49;
       color: #F8FAFC;
       padding: 0.5rem 1rem;
-      font-size: 0.82rem;
-      border-bottom: 1px solid #334155;
+      font-size: 0.80rem;
+      border-bottom: 1px solid #244366;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.5rem;
+      z-index: 1060;
+      position: relative;
     }
+
     .demo-pill {
-      background-color: #2563EB;
+      background-color: #0866CF;
       color: #FFFFFF;
       font-weight: 700;
       font-size: 0.68rem;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      white-space: nowrap;
     }
+
+    .demo-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    /* Landing Page Styling (Synchronized with templates/landing.html) */
+    .landing-nav {
+      background-color: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #D9E7F2;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      padding: 0.82rem 0;
+    }
+
+    .nav-logo-img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .nav-brand-pill {
+      background-color: var(--bg-pill-blue);
+      color: var(--accent-primary);
+      border: 1px solid #B9D9EF;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.22rem 0.62rem;
+    }
+
+    .nav-link-clean {
+      color: var(--text-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-link-clean:hover {
+      color: var(--accent-primary);
+    }
+
+    .btn-nav-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF !important;
+      font-weight: 600;
+      border: 1px solid var(--accent-primary);
+      border-radius: 9px;
+      padding: 0.54rem 1.15rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(8, 102, 207, 0.20);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-nav-primary:hover {
+      background-color: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn-nav-secondary {
+      background-color: #FFFFFF;
+      color: var(--text-heading) !important;
+      border: 1px solid #D9E7F2;
+      border-radius: 9px;
+      padding: 0.54rem 1.15rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(23, 47, 73, 0.04);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-nav-secondary:hover {
+      background-color: var(--bg-soft-page);
+      border-color: #B9D9EF;
+      color: var(--accent-primary) !important;
+    }
+
+    .hero-section {
+      padding: 3.5rem 0 4rem;
+      background: linear-gradient(180deg, #F6FAFE 0%, #EAF4FC 100%);
+      border-bottom: 1px solid #D9E7F2;
+    }
+
+    .hero-eyebrow {
+      background-color: #FFFFFF;
+      border: 1px solid #B9D9EF;
+      color: var(--accent-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      padding: 0.34rem 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 2px 6px rgba(8, 102, 207, 0.05);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--status-success);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 4vw, 2.95rem);
+      font-weight: 800;
+      letter-spacing: -0.9px;
+      line-height: 1.13;
+      color: var(--text-heading);
+    }
+
+    .hero-title-accent {
+      color: var(--accent-primary);
+    }
+
+    .hero-lead {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text-body);
+      max-width: 540px;
+    }
+
+    .hero-stat-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D9E7F2;
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      height: 100%;
+      box-shadow: 0 3px 10px rgba(23, 47, 73, 0.04);
+    }
+
+    .hero-stat-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .hero-stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-body);
+    }
+
+    .console-showcase-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D9E7F2;
+      border-radius: 16px;
+      padding: 0.85rem;
+      box-shadow: var(--shadow-showcase);
+    }
+
+    .console-img-frame {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #0F233A;
+    }
+
+    .console-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .overlay-badge-dark {
+      background: rgba(15, 29, 48, 0.86);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 0.70rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .overlay-badge-green {
+      background-color: var(--status-success);
+      color: #FFFFFF;
+      font-size: 0.70rem;
+      font-weight: 600;
+      padding: 0.28rem 0.70rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.30);
+    }
+
+    .v2-ready-pill {
+      background-color: var(--bg-pill-blue);
+      color: var(--accent-primary);
+      border: 1px solid #B9D9EF;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.68rem;
+      white-space: nowrap;
+    }
+
+    .section-white {
+      background-color: #FFFFFF;
+      padding: 4rem 0;
+    }
+
+    .section-ice {
+      background-color: var(--bg-main);
+      border-top: 1px solid #D9E7F2;
+      border-bottom: 1px solid #D9E7F2;
+      padding: 4rem 0;
+    }
+
+    .section-badge {
+      display: inline-block;
+      background-color: var(--bg-pill-blue);
+      border: 1px solid #B9D9EF;
+      color: var(--accent-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.82rem;
+      border-radius: 9999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .preview-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D9E7F2;
+      border-radius: 14px;
+      overflow: hidden;
+      height: 100%;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .preview-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #B9D9EF;
+    }
+
+    .preview-img-wrapper {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: #172F49;
+      overflow: hidden;
+    }
+    .preview-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(23, 47, 73, 0.88);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #22C55E;
+      display: inline-block;
+    }
+
+    .preview-sector-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-heading);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .feature-box {
+      background-color: #FFFFFF;
+      border: 1px solid #D9E7F2;
+      border-radius: 14px;
+      padding: 1.5rem;
+      height: 100%;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .feature-box:hover {
+      border-color: #B9D9EF;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .feature-icon-wrapper {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background-color: var(--bg-accent-soft);
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Demo Mode Switching */
+    .demo-view {
+      display: none;
+    }
+    .demo-view.active {
+      display: block;
+    }
+
     .nav-tab-pane {
       display: none;
     }
     .nav-tab-pane.active {
       display: block;
+    }
+
+    .app-main {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .gallery-thumb {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #FFFFFF;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+    .gallery-thumb:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-medium);
+    }
+    .gallery-thumb img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      background: #EAF4FC;
+    }
+
+    .demo-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1080;
+      max-width: calc(100vw - 32px);
+      display: none;
+    }
+
+    /* Ultra-small screen (320px - 400px) Overflow Guards */
+    @media (max-width: 575.98px) {
+      .demo-top-banner {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.74rem;
+      }
+      .landing-nav .container {
+        gap: 0.5rem;
+      }
+      .btn-nav-primary, .btn-nav-secondary {
+        padding: 0.48rem 0.85rem;
+        font-size: 0.82rem;
+      }
+      .surv-card {
+        padding: 1rem;
+      }
+      .surv-card-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .kpi-card {
+        padding: 0.95rem 1rem;
+      }
+      .kpi-value {
+        font-size: 1.55rem;
+      }
+      .notification-dropdown {
+        right: -44px;
+        width: 292px;
+        max-width: calc(100vw - 16px);
+      }
     }
   </style>
 </head>
@@ -45,823 +487,2235 @@
 
   <!-- Portfolio Demonstration Notice Banner -->
   <div class="demo-top-banner">
-    <div class="d-flex align-items-center gap-2">
-      <span class="demo-pill">Portfolio Demonstration</span>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="demo-pill"><i class="bi bi-eye me-1"></i>Portfolio Demo</span>
       <span>
-        Interactive static demonstration of <strong>AlertVision 2.0</strong>. The complete local neural vision engine, live camera inference, and SQLite backend run locally on Python.
+        Static interactive showcase of <strong>AlertVision</strong>. Full AI detection runs on the local Python server.
       </span>
     </div>
-    <div class="d-flex align-items-center gap-2">
-      <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" class="btn btn-sm btn-primary py-0 px-2 fw-semibold" style="font-size: 0.78rem;">
-        <i class="bi bi-github me-1"></i> View on GitHub &rarr;
+    <div class="demo-banner-actions">
+      <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.75rem;" id="bannerLandingBtn" onclick="openAppView('landing')">
+        <i class="bi bi-globe2 me-1"></i>Landing
+      </button>
+      <button type="button" class="btn btn-sm btn-light text-primary fw-semibold py-0 px-2" style="font-size: 0.75rem;" id="bannerWorkspaceBtn" onclick="openWorkspaceTab('dashboard')">
+        <i class="bi bi-grid-fill me-1"></i>Workspace
+      </button>
+      <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary py-0 px-2 fw-semibold" style="font-size: 0.75rem;">
+        <i class="bi bi-github me-1"></i>GitHub
       </a>
     </div>
   </div>
 
-  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
-
-  <div class="app-layout">
-    <!-- Sidebar Navigation -->
-    <aside class="app-sidebar" id="appSidebar">
-      <div class="sidebar-header">
-        <img src="img/logo.png" alt="AlertVision Logo" class="sidebar-brand-img">
-        <div>
-          <div class="brand-text">AlertVision</div>
-          <div class="brand-sub">Surveillance Platform</div>
-        </div>
-      </div>
-
-      <div class="sidebar-nav-container">
-        <div class="nav-section-title">Navigation</div>
-        
-        <a href="#dashboard" class="nav-item-link active" onclick="switchTab('dashboard', event)">
-          <i class="bi bi-grid-fill"></i> Dashboard
-        </a>
-        
-        <a href="#incidents" class="nav-item-link" onclick="switchTab('incidents', event)">
-          <i class="bi bi-shield-exclamation"></i> Incident Center
-        </a>
-
-        <a href="#monitoring" class="nav-item-link" onclick="switchTab('monitoring', event)">
-          <i class="bi bi-camera-video-fill"></i> Live AI Monitoring
-        </a>
-        
-        <a href="#analysis" class="nav-item-link" onclick="switchTab('analysis', event)">
-          <i class="bi bi-film"></i> Video Forensics
-        </a>
-        
-        <a href="#alerts" class="nav-item-link" onclick="switchTab('alerts', event)">
-          <i class="bi bi-bell-fill"></i> Alerts &amp; Notifications
-        </a>
-
-        <div class="nav-section-title mt-3">Portfolio Details</div>
-        <a href="#setup" class="nav-item-link" onclick="switchTab('setup', event)">
-          <i class="bi bi-terminal-fill"></i> Local Setup &amp; Architecture
-        </a>
-        <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" class="nav-item-link text-primary fw-semibold">
-          <i class="bi bi-box-arrow-up-right"></i> GitHub Repository
-        </a>
-      </div>
-
-      <!-- User Profile in Sidebar Footer -->
-      <div class="sidebar-user-footer">
-        <div class="d-flex align-items-center justify-content-between">
-          <div class="d-flex align-items-center gap-2 overflow-hidden">
-            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem; background-color: #2563EB;">
-              P
-            </div>
-            <div class="overflow-hidden">
-              <div class="text-truncate fw-semibold text-white" style="font-size: 0.85rem;">Portfolio Visitor</div>
-              <span class="badge" style="font-size: 0.65rem; background-color: #374151; color: #E5E7EB;">
-                Demonstration Mode
-              </span>
-            </div>
+  <!-- ===================================================================== -->
+  <!-- VIEW A: PUBLIC LANDING PAGE (Matches templates/landing.html)          -->
+  <!-- ===================================================================== -->
+  <div id="view-landing" class="demo-view active">
+    <header class="landing-nav">
+      <div class="container d-flex align-items-center justify-content-between">
+        <a href="#landing" class="d-flex align-items-center gap-2 text-decoration-none" onclick="openAppView('landing'); return false;">
+          <img src="img/logo.png" alt="AlertVision Logo" class="nav-logo-img">
+          <div class="d-flex align-items-center">
+            <span class="fw-bold fs-5" style="color: var(--text-heading); letter-spacing: -0.35px;">AlertVision</span>
+            <span class="d-none d-sm-inline-block ms-2 nav-brand-pill">AI Command 2.0</span>
           </div>
-        </div>
-      </div>
-    </aside>
+        </a>
 
-    <!-- Main Content Area -->
-    <div class="app-main">
-      <header class="app-topbar">
-        <div class="d-flex align-items-center gap-3">
-          <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
-            <i class="bi bi-list fs-5"></i>
+        <div class="d-flex align-items-center gap-3 gap-md-4">
+          <a href="#sectors" class="nav-link-clean d-none d-md-block">Sectors</a>
+          <a href="#capabilities" class="nav-link-clean d-none d-md-block">Capabilities</a>
+          <a href="#showcase" class="nav-link-clean d-none d-lg-block">UI Gallery</a>
+          <button type="button" class="btn-nav-primary" onclick="openWorkspaceTab('dashboard')">
+            <i class="bi bi-box-arrow-in-right"></i> Explore Demo
           </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-6">
+            <div class="hero-eyebrow mb-3">
+              <span class="eyebrow-dot"></span> AI Video Surveillance &amp; Safety Control &bull; Portfolio Demo
+            </div>
+
+            <h1 class="hero-title mb-3">
+              Next-Gen <span class="hero-title-accent">AI Surveillance</span><br>&amp; Incident Detection
+            </h1>
+
+            <p class="hero-lead mb-4">
+              Monitor live camera feeds, analyze recorded security video, and manage real-time safety alerts from one unified command interface. Built for banks, parking facilities, workplaces, and schools.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 gap-sm-3 mb-4">
+              <button type="button" class="btn-nav-primary" style="padding: 0.70rem 1.35rem; font-size: 0.92rem;" onclick="openWorkspaceTab('dashboard')">
+                <i class="bi bi-shield-fill-check"></i> Launch Interactive Demo
+              </button>
+              <a href="#sectors" class="btn-nav-secondary" style="padding: 0.70rem 1.35rem; font-size: 0.92rem;">
+                <i class="bi bi-camera-video"></i> Explore Sectors
+              </a>
+            </div>
+
+            <div class="row g-2 g-sm-3">
+              <div class="col-sm-4">
+                <div class="hero-stat-card">
+                  <div class="hero-stat-title">
+                    <i class="bi bi-bullseye text-primary"></i> YOLOv8 AI
+                  </div>
+                  <div class="hero-stat-sub">CPU-optimized vision</div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="hero-stat-card">
+                  <div class="hero-stat-title">
+                    <i class="bi bi-lock-fill text-success"></i> Private Data
+                  </div>
+                  <div class="hero-stat-sub">Local SQLite storage</div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="hero-stat-card">
+                  <div class="hero-stat-title">
+                    <i class="bi bi-patch-check-fill text-primary"></i> SHA-256
+                  </div>
+                  <div class="hero-stat-sub">Verified evidence logs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="console-showcase-card">
+              <div class="console-img-frame">
+                <img src="img/hero_command_center.jpg" alt="Autonomous Surveillance Console">
+                <div class="position-absolute top-0 end-0 m-2 m-sm-3">
+                  <span class="overlay-badge-dark">UNIFIED MONITOR</span>
+                </div>
+                <div class="position-absolute bottom-0 start-0 end-0 p-2 p-sm-3 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                  <span class="overlay-badge-dark">
+                    <i class="bi bi-cpu text-info"></i> Real-Time Threat Detection Engine
+                  </span>
+                  <span class="overlay-badge-green">Portfolio Preview</span>
+                </div>
+              </div>
+
+              <div class="pt-3 px-2 pb-1 d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                <div>
+                  <div class="fw-bold" style="font-size: 0.95rem; color: var(--text-heading);">Autonomous Surveillance Console</div>
+                  <div class="small" style="color: var(--text-body); font-size: 0.79rem;">Unified live feeds, video forensics, and verified incident triage</div>
+                </div>
+                <span class="v2-ready-pill">v2.0 Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Surveillance Environments -->
+    <section class="section-white" id="sectors">
+      <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width: 660px;">
+          <span class="section-badge">Surveillance Environments</span>
+          <h2 class="fw-bold mt-1 mb-2" style="color: var(--text-heading); letter-spacing: -0.5px;">Monitoring Configured by Sector</h2>
+          <p class="mb-0" style="color: var(--text-body);">Dedicated safety rules and detection sensitivity profiles tailored for real facilities.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="preview-card">
+              <div class="preview-img-wrapper">
+                <img src="img/preview/cam01_main_entrance.jpg" alt="Main Entrance Sample Sector">
+                <div class="preview-tag"><span class="preview-dot"></span> CAM 01 &bull; Main Entrance</div>
+                <div class="preview-sector-pill">Bank Reception</div>
+              </div>
+              <div class="p-3 px-4">
+                <h5 class="fw-bold mb-1" style="color: var(--text-heading);">Main Entrance &amp; Reception</h5>
+                <p class="small mb-0" style="color: var(--text-body);">High-volume entry tracking for banks, offices, and commercial buildings.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="preview-card">
+              <div class="preview-img-wrapper">
+                <img src="img/preview/cam02_parking_area.jpg" alt="Parking Area Sample Sector">
+                <div class="preview-tag"><span class="preview-dot"></span> CAM 02 &bull; Parking Area</div>
+                <div class="preview-sector-pill">Vehicle Facility</div>
+              </div>
+              <div class="p-3 px-4">
+                <h5 class="fw-bold mb-1" style="color: var(--text-heading);">Parking Area Surveillance</h5>
+                <p class="small mb-0" style="color: var(--text-body);">Vehicle movement tracking, parking safety, and facility perimeter security.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="preview-card">
+              <div class="preview-img-wrapper">
+                <img src="img/preview/cam03_workspace.jpg" alt="Workspace Sample Sector">
+                <div class="preview-tag"><span class="preview-dot"></span> CAM 03 &bull; Workspace</div>
+                <div class="preview-sector-pill">Industrial Facility</div>
+              </div>
+              <div class="p-3 px-4">
+                <h5 class="fw-bold mb-1" style="color: var(--text-heading);">Industrial &amp; Corporate Workspace</h5>
+                <p class="small mb-0" style="color: var(--text-body);">Occupational safety, worker compliance, and restricted machinery access control.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="preview-card">
+              <div class="preview-img-wrapper">
+                <img src="img/preview/cam04_school.jpg" alt="School Sample Sector">
+                <div class="preview-tag"><span class="preview-dot"></span> CAM 04 &bull; School</div>
+                <div class="preview-sector-pill">Classroom Safety</div>
+              </div>
+              <div class="p-3 px-4">
+                <h5 class="fw-bold mb-1" style="color: var(--text-heading);">School &amp; Classroom Safety</h5>
+                <p class="small mb-0" style="color: var(--text-body);">Student protection, classroom safety, and corridor monitoring with strict privacy preservation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section class="section-ice" id="capabilities">
+      <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width: 650px;">
+          <span class="section-badge">Core Capabilities</span>
+          <h2 class="fw-bold mt-1 mb-2" style="color: var(--text-heading); letter-spacing: -0.5px;">Engineered for Real-Time Safety</h2>
+          <p class="mb-0" style="color: var(--text-body);">Comprehensive surveillance tools built with accuracy, speed, and privacy in mind.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="feature-box">
+              <div class="feature-icon-wrapper"><i class="bi bi-camera-video-fill"></i></div>
+              <h5 class="fw-bold mb-2" style="color: var(--text-heading);">Live Camera Monitoring</h5>
+              <p class="small mb-3" style="color: var(--text-body); line-height: 1.6;">Connect local webcams or mobile camera feeds to run real-time AI object and zone detection on your local host.</p>
+              <button type="button" class="btn btn-sm btn-secondary-action" onclick="openWorkspaceTab('monitoring')">Preview Live View &rarr;</button>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="feature-box">
+              <div class="feature-icon-wrapper"><i class="bi bi-film"></i></div>
+              <h5 class="fw-bold mb-2" style="color: var(--text-heading);">Video Analysis</h5>
+              <p class="small mb-3" style="color: var(--text-body); line-height: 1.6;">Upload recorded security footage locally to scan for falls, collisions, and restricted zone entries.</p>
+              <button type="button" class="btn btn-sm btn-secondary-action" onclick="openWorkspaceTab('analysis')">Explore Workflow &rarr;</button>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="feature-box">
+              <div class="feature-icon-wrapper"><i class="bi bi-file-earmark-check-fill"></i></div>
+              <h5 class="fw-bold mb-2" style="color: var(--text-heading);">Forensic Reports</h5>
+              <p class="small mb-3" style="color: var(--text-body); line-height: 1.6;">Generate audit-ready PDF and CSV reports with cryptographic SHA-256 evidence checksums.</p>
+              <button type="button" class="btn btn-sm btn-secondary-action" onclick="openWorkspaceTab('analytics')">View Analytics &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Application UI Showcase Strip -->
+    <section class="section-white" id="showcase">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
           <div>
-            <h5 class="top-page-title mb-0" id="topPageTitle">Surveillance Operations Dashboard</h5>
+            <span class="section-badge">Verified Application Tour</span>
+            <h2 class="fw-bold mt-1 mb-1" style="color: var(--text-heading); letter-spacing: -0.5px;">Inside the Command Workspace</h2>
+            <p class="mb-0" style="color: var(--text-body);">No sign-in required in this static portfolio demo. Jump straight into any workspace module.</p>
+          </div>
+          <button type="button" class="btn-nav-primary" onclick="openWorkspaceTab('dashboard')">
+            <i class="bi bi-grid-fill"></i> Open Full Workspace
+          </button>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="gallery-thumb" onclick="openWorkspaceTab('dashboard')">
+              <img src="img/screenshots/dashboard_desktop.webp" alt="Dashboard Screenshot">
+              <div class="p-3">
+                <div class="fw-bold small" style="color: var(--text-heading);">Operations Dashboard</div>
+                <div class="text-secondary" style="font-size: 0.76rem;">KPIs, sector feed grid, trends &amp; system status</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="gallery-thumb" onclick="openWorkspaceTab('incidents')">
+              <img src="img/screenshots/incident_review_modal.webp" alt="Incident Review Modal Screenshot">
+              <div class="p-3">
+                <div class="fw-bold small" style="color: var(--text-heading);">Incident Center &amp; Triage</div>
+                <div class="text-secondary" style="font-size: 0.76rem;">Interactive sample incident table &amp; verification modal</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="gallery-thumb" onclick="openWorkspaceTab('settings')">
+              <img src="img/screenshots/settings_profiles.webp" alt="Surveillance Settings Screenshot">
+              <div class="p-3">
+                <div class="fw-bold small" style="color: var(--text-heading);">7 Sector Safety Profiles</div>
+                <div class="text-secondary" style="font-size: 0.76rem;">Sensitivity sliders &amp; AI capability registry</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="background-color: #FFFFFF; border-top: 1px solid #D9E7F2; padding: 2rem 0; font-size: 0.86rem; color: var(--text-body);">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2">
+            <img src="img/logo.png" alt="AlertVision" style="width: 28px; height: 28px; object-fit: contain;">
+            <span class="fw-bold" style="color: var(--text-heading);">AlertVision 2.0</span>
+            <span class="badge-blue ms-1">Static Portfolio Demo</span>
+          </div>
+          <div class="d-flex flex-wrap gap-3 gap-md-4 small fw-medium justify-content-center">
+            <a href="#dashboard" class="nav-link-clean" onclick="openWorkspaceTab('dashboard'); return false;">Interactive Workspace</a>
+            <a href="#overview" class="nav-link-clean" onclick="openWorkspaceTab('overview'); return false;">System Overview</a>
+            <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" rel="noopener noreferrer" class="nav-link-clean"><i class="bi bi-github me-1"></i>GitHub Repository</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW B: AUTHENTICATED-STYLE WORKSPACE DEMO (Matches base.html)        -->
+  <!-- ===================================================================== -->
+  <div id="view-workspace" class="demo-view">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+    <div class="app-layout">
+      <!-- Blue SaaS Sidebar Navigation -->
+      <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo-wrap">
+            <img src="img/logo.png" alt="AlertVision Logo" class="sidebar-brand-img">
+          </div>
+          <div>
+            <div class="brand-text">AlertVision</div>
+            <div class="brand-sub">AI Video Surveillance</div>
           </div>
         </div>
 
-        <div class="d-flex align-items-center gap-3">
-          <span class="badge border d-none d-sm-block" style="background-color: #EFF6FF; color: #2563EB; border-color: #BFDBFE; font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.65rem;">
-            Mode: Commercial Standard
-          </span>
+        <div class="sidebar-nav-container">
+          <a href="#landing" class="nav-item-link" onclick="openAppView('landing'); return false;">
+            <i class="bi bi-globe2"></i> Landing Page
+          </a>
 
-          <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" class="btn btn-sm btn-outline-primary" style="font-size: 0.82rem;">
-            <i class="bi bi-github me-1"></i> Star on GitHub
+          <a href="#dashboard" class="nav-item-link active" data-tab="dashboard" onclick="openWorkspaceTab('dashboard', event)">
+            <i class="bi bi-house-door-fill"></i> Dashboard
+          </a>
+
+          <a href="#monitoring" class="nav-item-link" data-tab="monitoring" onclick="openWorkspaceTab('monitoring', event)">
+            <i class="bi bi-camera-video-fill"></i> Live Monitoring
+          </a>
+
+          <a href="#analysis" class="nav-item-link" data-tab="analysis" onclick="openWorkspaceTab('analysis', event)">
+            <i class="bi bi-bar-chart-line-fill"></i> Video Analysis
+          </a>
+
+          <a href="#incidents" class="nav-item-link" data-tab="incidents" onclick="openWorkspaceTab('incidents', event)">
+            <i class="bi bi-exclamation-triangle-fill"></i> Incidents
+          </a>
+
+          <a href="#alerts" class="nav-item-link" data-tab="alerts" onclick="openWorkspaceTab('alerts', event)">
+            <i class="bi bi-bell-fill"></i> Alerts &amp; Notifications
+          </a>
+
+          <a href="#analytics" class="nav-item-link" data-tab="analytics" onclick="openWorkspaceTab('analytics', event)">
+            <i class="bi bi-pie-chart-fill"></i> Reports &amp; Analytics
+          </a>
+
+          <div class="nav-section-title mt-2">Administration</div>
+          <a href="#settings" class="nav-item-link" data-tab="settings" onclick="openWorkspaceTab('settings', event)">
+            <i class="bi bi-sliders2"></i> Settings
+          </a>
+          <a href="#overview" class="nav-item-link" data-tab="overview" onclick="openWorkspaceTab('overview', event)">
+            <i class="bi bi-diagram-3-fill"></i> System Overview
+          </a>
+          <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" rel="noopener noreferrer" class="nav-item-link">
+            <i class="bi bi-github"></i> GitHub Repository
           </a>
         </div>
-      </header>
 
-      <main class="p-3 p-md-4 flex-grow-1">
+        <div class="sidebar-user-footer">
+          <div class="sidebar-user-card">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+              <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.88rem; background-color: #FFFFFF; color: #0866CF;">
+                P
+              </div>
+              <div class="overflow-hidden">
+                <div class="text-truncate fw-semibold text-white" style="font-size: 0.84rem;">Portfolio Visitor</div>
+                <div class="text-truncate" style="font-size: 0.70rem; color: rgba(255,255,255,0.78);">Demo Mode (No Sign-In)</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm p-1 px-2 text-white" title="Return to Landing Page" onclick="openAppView('landing')" style="background: rgba(255,255,255,0.14); border-radius: 8px; font-size: 0.82rem;">
+              <i class="bi bi-box-arrow-left"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
 
-        <!-- ==================== TAB 1: DASHBOARD ==================== -->
-        <div id="tab-dashboard" class="nav-tab-pane active">
-          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-            <div>
-              <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Dashboard Overview</h4>
-              <p class="text-secondary small mb-0">Autonomous surveillance intelligence, incident monitoring and physical security metrics</p>
-            </div>
-            <div class="d-flex gap-2">
-              <button class="btn-primary-action small" onclick="switchTab('monitoring')">
-                <i class="bi bi-camera-video me-1"></i> Start Monitoring
-              </button>
-              <button class="btn-secondary-action small" onclick="switchTab('analysis')">
-                <i class="bi bi-cloud-arrow-up me-1"></i> Upload Video
-              </button>
-            </div>
+      <!-- Main Workspace Area -->
+      <div class="app-main">
+        <!-- Clean White Enterprise Topbar -->
+        <header class="app-topbar">
+          <div class="d-flex align-items-center gap-2 gap-md-3 flex-grow-1 min-w-0">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none flex-shrink-0" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu" style="border-radius: 8px; border-color: #DCEBF7;">
+              <i class="bi bi-list fs-5" style="color: #172F49;"></i>
+            </button>
+
+            <form class="top-search-box" onsubmit="handleDemoSearch(event)">
+              <i class="bi bi-search"></i>
+              <input type="search" id="globalTopSearch" class="form-control top-search-input" placeholder="Search sample incidents or sectors..." aria-label="Search sample incidents">
+            </form>
+
+            <span class="d-none d-xl-inline-block text-secondary small fw-medium ps-2 border-start text-truncate" id="topHeaderContext" style="border-color: #DCEBF7 !important;">
+              Surveillance Operations
+            </span>
           </div>
 
-          <!-- KPI Metric Cards -->
-          <div class="row g-3 mb-4">
-            <div class="col-xl-3 col-sm-6">
-              <div class="metric-card metric-card-blue">
-                <div class="metric-label">Active Cameras</div>
-                <div class="metric-value">0 <span class="fs-6 fw-normal text-secondary">/ 1 Connected</span></div>
-                <div class="metric-subtext">Standby &bull; Connect in Live Monitoring</div>
-              </div>
-            </div>
-            <div class="col-xl-3 col-sm-6">
-              <div class="metric-card">
-                <div class="metric-label">Total Incidents</div>
-                <div class="metric-value" id="kpiTotalIncidents">5</div>
-                <div class="metric-subtext">Recorded with cryptographic evidence</div>
-              </div>
-            </div>
-            <div class="col-xl-3 col-sm-6">
-              <div class="metric-card metric-card-danger">
-                <div class="metric-label">Critical Alerts</div>
-                <div class="metric-value text-danger" id="kpiCriticalAlerts">3</div>
-                <div class="metric-subtext">Requires immediate officer review</div>
-              </div>
-            </div>
-            <div class="col-xl-3 col-sm-6">
-              <div class="metric-card metric-card-warning">
-                <div class="metric-label">Pending Reviews</div>
-                <div class="metric-value text-warning" id="kpiPendingReviews">2</div>
-                <div class="metric-subtext">Awaiting security officer signoff</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Surveillance Previews & Recent Alerts -->
-          <div class="row g-4 mb-4">
-            <div class="col-xl-8">
-              <div class="surv-card">
-                <div class="surv-card-header mb-3">
-                  <div>
-                    <h6 class="surv-card-title">
-                      <i class="bi bi-grid text-primary"></i> Surveillance Preview
-                    </h6>
-                    <span class="text-secondary small">Demonstration Previews &bull; Connect a live camera below to monitor in real time</span>
-                  </div>
-                  <span class="badge bg-light text-secondary border">Demo Reference</span>
-                </div>
-
-                <div class="cctv-grid">
-                  <!-- CAM 01: Main Entrance -->
-                  <div class="cctv-tile">
-                    <img src="img/preview/cam01_main_entrance.jpg" alt="Main Entrance Surveillance Preview">
-                    <div class="cctv-overlay-top">
-                      <span class="cctv-cam-tag">CAM 01 &bull; Main Entrance</span>
-                      <span class="cctv-status-tag">Bank Reception</span>
-                    </div>
-                    <div class="cctv-overlay-bottom">
-                      <span class="cctv-preview-badge">Demonstration Preview</span>
-                    </div>
-                  </div>
-
-                  <!-- CAM 02: Parking Area -->
-                  <div class="cctv-tile">
-                    <img src="img/preview/cam02_parking_area.jpg" alt="Parking Area Surveillance Preview">
-                    <div class="cctv-overlay-top">
-                      <span class="cctv-cam-tag">CAM 02 &bull; Parking Area</span>
-                      <span class="cctv-status-tag">Vehicle Facility</span>
-                    </div>
-                    <div class="cctv-overlay-bottom">
-                      <span class="cctv-preview-badge">Demonstration Preview</span>
-                    </div>
-                  </div>
-
-                  <!-- CAM 03: Workspace -->
-                  <div class="cctv-tile">
-                    <img src="img/preview/cam03_workspace.jpg" alt="Workspace Surveillance Preview">
-                    <div class="cctv-overlay-top">
-                      <span class="cctv-cam-tag">CAM 03 &bull; Workspace</span>
-                      <span class="cctv-status-tag">Industrial Facility</span>
-                    </div>
-                    <div class="cctv-overlay-bottom">
-                      <span class="cctv-preview-badge">Demonstration Preview</span>
-                    </div>
-                  </div>
-
-                  <!-- CAM 04: School -->
-                  <div class="cctv-tile">
-                    <img src="img/preview/cam04_school.jpg" alt="School Surveillance Preview">
-                    <div class="cctv-overlay-top">
-                      <span class="cctv-cam-tag">CAM 04 &bull; School</span>
-                      <span class="cctv-status-tag">Classroom Safety</span>
-                    </div>
-                    <div class="cctv-overlay-bottom">
-                      <span class="cctv-preview-badge">Demonstration Preview</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
+            <div class="d-none d-md-block">
+              <span class="mode-pill" id="topbarModePill">
+                <i class="bi bi-shield-check"></i>
+                <span id="topbarModeName">Commercial Standard</span>
+              </span>
             </div>
 
-            <!-- Right Panel: Recent Alerts -->
-            <div class="col-xl-4">
-              <div class="surv-card h-100 d-flex flex-column justify-content-between">
-                <div>
-                  <div class="surv-card-header mb-3">
-                    <h6 class="surv-card-title">
-                      <i class="bi bi-bell text-primary"></i> Recent Alerts
-                    </h6>
-                    <a href="#incidents" onclick="switchTab('incidents')" class="small fw-semibold text-primary">
-                      View All (5) &rarr;
+            <!-- Notification Bell Dropdown -->
+            <div class="position-relative">
+              <button class="btn-notification" id="notificationBellBtn" type="button" onclick="toggleNotificationDropdown()" title="Sample Notifications" aria-label="Notifications">
+                <i class="bi bi-bell" style="font-size: 1.05rem;"></i>
+                <span class="notification-badge" id="notificationBadge">3</span>
+              </button>
+
+              <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-dropdown-header">
+                  <div class="fw-bold small" style="color: #172F49;">
+                    <i class="bi bi-bell-fill text-primary me-1"></i> Sample Alerts
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <a href="#alerts" class="text-secondary small text-decoration-none" onclick="openWorkspaceTab('alerts', event)" style="font-size: 0.75rem;">
+                      <i class="bi bi-gear me-1"></i>Settings
+                    </a>
+                    <a href="#incidents" class="small text-decoration-none fw-semibold" onclick="openWorkspaceTab('incidents', event)" style="font-size: 0.75rem; color: #0866CF;">
+                      View All &rarr;
                     </a>
                   </div>
-
-                  <div class="alarm-list">
-                    <div class="p-2 mb-2 rounded border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold small text-dark">Vehicle Proximity &amp; Collision Alert</span>
-                        <span class="text-secondary small font-monospace">06:07 UTC</span>
-                      </div>
-                      <div class="d-flex align-items-center justify-content-between">
-                        <span class="badge-crit"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical</span>
-                        <button class="btn btn-sm btn-link p-0 text-primary text-decoration-none fw-semibold" style="font-size: 0.78rem;" onclick="openDemoModal('INC-20261117-61B711')">Review &rarr;</button>
-                      </div>
-                    </div>
-
-                    <div class="p-2 mb-2 rounded border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold small text-dark">Suspected Physical Altercation</span>
-                        <span class="text-secondary small font-monospace">12:20 UTC</span>
-                      </div>
-                      <div class="d-flex align-items-center justify-content-between">
-                        <span class="badge-warn"><i class="bi bi-exclamation-circle-fill me-1"></i>Warning</span>
-                        <button class="btn btn-sm btn-link p-0 text-primary text-decoration-none fw-semibold" style="font-size: 0.78rem;" onclick="openDemoModal('INC-2026-004')">Review &rarr;</button>
-                      </div>
-                    </div>
-
-                    <div class="p-2 mb-2 rounded border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold small text-dark">Fall Detection</span>
-                        <span class="text-secondary small font-monospace">12:20 UTC</span>
-                      </div>
-                      <div class="d-flex align-items-center justify-content-between">
-                        <span class="badge-crit"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical</span>
-                        <button class="btn btn-sm btn-link p-0 text-primary text-decoration-none fw-semibold" style="font-size: 0.78rem;" onclick="openDemoModal('INC-2026-002')">Review &rarr;</button>
-                      </div>
-                    </div>
-
-                    <div class="p-2 mb-2 rounded border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold small text-dark">Virtual Restricted Zone Intrusion</span>
-                        <span class="text-secondary small font-monospace">06:04 UTC</span>
-                      </div>
-                      <div class="d-flex align-items-center justify-content-between">
-                        <span class="badge-warn"><i class="bi bi-exclamation-circle-fill me-1"></i>Warning</span>
-                        <button class="btn btn-sm btn-link p-0 text-primary text-decoration-none fw-semibold" style="font-size: 0.78rem;" onclick="openDemoModal('INC-20261117-BD5FBE')">Review &rarr;</button>
-                      </div>
-                    </div>
-                  </div>
                 </div>
-
-                <div class="p-3 rounded border mt-3" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; font-size: 0.8rem;">
-                  <div class="d-flex justify-content-between mb-1">
-                    <span class="text-secondary">AI Vision Engine:</span>
-                    <span class="fw-bold text-dark">Ultralytics YOLOv8n + Pose</span>
-                  </div>
-                  <div class="d-flex justify-content-between">
-                    <span class="text-secondary">Evidence Cryptography:</span>
-                    <span class="fw-bold text-dark">SHA-256 Validated</span>
-                  </div>
-                </div>
+                <div class="notification-dropdown-body" id="notificationDropdownItems"></div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- ==================== TAB 2: INCIDENT CENTER ==================== -->
-        <div id="tab-incidents" class="nav-tab-pane">
-          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-            <div>
-              <h4 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.3px;">Incident Center &amp; Evidence Triage</h4>
-              <p class="text-secondary small mb-0">Review verified security events, view keyframe evidence, and update verification decisions</p>
-            </div>
-            <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-secondary" onclick="alert('CSV export available in full local Python deployment.')">
-                <i class="bi bi-filetype-csv me-1"></i> Export CSV
+            <!-- Visitor Profile Dropdown -->
+            <div class="dropdown">
+              <button class="topbar-profile-pill dropdown-toggle border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 28px; height: 28px; font-size: 0.78rem; background-color: #0866CF;">P</span>
+                <span class="d-none d-sm-inline">Demo</span>
               </button>
-              <button class="btn btn-sm btn-outline-primary" onclick="alert('PDF audit export available in full local Python deployment.')">
-                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-color: #DCEBF7 !important; border-radius: 12px; min-width: 220px;">
+                <li class="px-3 py-2 border-bottom" style="border-color: #DCEBF7 !important;">
+                  <div class="fw-bold small" style="color: #172F49;">Portfolio Visitor</div>
+                  <div class="text-secondary" style="font-size: 0.74rem;">Static Demo Mode (Read/Sample Only)</div>
+                </li>
+                <li><a class="dropdown-item small py-2" href="#alerts" onclick="openWorkspaceTab('alerts', event)"><i class="bi bi-bell me-2 text-primary"></i>Alert Preferences</a></li>
+                <li><a class="dropdown-item small py-2" href="#settings" onclick="openWorkspaceTab('settings', event)"><i class="bi bi-sliders2 me-2 text-primary"></i>Surveillance Settings</a></li>
+                <li><a class="dropdown-item small py-2" href="#overview" onclick="openWorkspaceTab('overview', event)"><i class="bi bi-diagram-3 me-2 text-primary"></i>System Overview</a></li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li><a class="dropdown-item small py-2 text-primary fw-semibold" href="#landing" onclick="openAppView('landing'); return false;"><i class="bi bi-globe2 me-2"></i>Back to Landing Page</a></li>
+              </ul>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Body Container -->
+        <main class="p-3 p-md-4 flex-grow-1">
+
+          <!-- ==================== 2. DASHBOARD ==================== -->
+          <div id="tab-dashboard" class="nav-tab-pane active">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Dashboard</h3>
+                  <span class="badge-blue">Portfolio Demo &bull; Sample Data</span>
+                </div>
+                <p class="text-secondary small mb-0">Unified overview of sector previews, sample incidents, trends, and system status</p>
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn-secondary-action" onclick="openWorkspaceTab('analytics')">
+                  <i class="bi bi-bar-chart-line"></i> View Reports
+                </button>
+                <button type="button" class="btn-secondary-action" onclick="openWorkspaceTab('analysis')">
+                  <i class="bi bi-cloud-arrow-up"></i> Video Analysis
+                </button>
+                <button type="button" class="btn-primary-action" onclick="openWorkspaceTab('monitoring')">
+                  <i class="bi bi-play-fill"></i> Live Monitoring
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary KPI Cards -->
+            <div class="kpi-row">
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Demo Sectors</div>
+                  <div class="kpi-value">4 <span class="fs-6 fw-medium text-secondary">views</span></div>
+                  <div class="kpi-sub"><span class="text-success fw-semibold"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Static Reference Mode</span></div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-blue"><i class="bi bi-camera-video"></i></div>
+              </div>
+
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Sample Incidents</div>
+                  <div class="kpi-value" id="dashTotalKpi">5</div>
+                  <div class="kpi-sub">Interactive demo dataset</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-blue"><i class="bi bi-bar-chart-fill"></i></div>
+              </div>
+
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Critical Alerts</div>
+                  <div class="kpi-value" id="dashCriticalKpi" style="color: var(--status-critical);">3</div>
+                  <div class="kpi-sub" style="color: var(--status-critical);">Sample high-priority items</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-red"><i class="bi bi-exclamation-triangle"></i></div>
+              </div>
+
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Resolved &amp; Verified</div>
+                  <div class="kpi-value" id="dashResolvedKpi" style="color: var(--status-success);">2</div>
+                  <div class="kpi-sub" id="dashPendingSub">3 pending sample review</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-green"><i class="bi bi-check-circle"></i></div>
+              </div>
+            </div>
+
+            <!-- Middle Operations Grid -->
+            <div class="row g-3 mb-4">
+              <div class="col-xl-8">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <div>
+                      <h6 class="surv-card-title"><i class="bi bi-camera-video text-primary"></i> Surveillance Preview</h6>
+                      <span class="text-secondary small" style="font-size: 0.78rem;">Authorized Reference Sectors &bull; Not live camera streams</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                      <span class="badge-blue">Demo Reference</span>
+                      <a href="#monitoring" class="small fw-semibold text-decoration-none text-nowrap" style="color: var(--accent-primary);" onclick="openWorkspaceTab('monitoring', event)">Live Illustration &rarr;</a>
+                    </div>
+                  </div>
+
+                  <div class="cctv-grid">
+                    <div class="cctv-tile">
+                      <img src="img/preview/cam01_main_entrance.jpg" alt="Main Entrance Preview">
+                      <div class="cctv-overlay-top">
+                        <span class="cctv-cam-tag"><span class="cctv-live-dot"></span> CAM 01 &bull; Main Entrance</span>
+                        <span class="cctv-status-tag">Bank Reception</span>
+                      </div>
+                      <div class="cctv-overlay-bottom"><span class="cctv-preview-badge">Demonstration Preview</span></div>
+                    </div>
+
+                    <div class="cctv-tile">
+                      <img src="img/preview/cam02_parking_area.jpg" alt="Parking Area Preview">
+                      <div class="cctv-overlay-top">
+                        <span class="cctv-cam-tag"><span class="cctv-live-dot"></span> CAM 02 &bull; Parking Area</span>
+                        <span class="cctv-status-tag">Vehicle Facility</span>
+                      </div>
+                      <div class="cctv-overlay-bottom"><span class="cctv-preview-badge">Demonstration Preview</span></div>
+                    </div>
+
+                    <div class="cctv-tile">
+                      <img src="img/preview/cam03_workspace.jpg" alt="Workspace Preview">
+                      <div class="cctv-overlay-top">
+                        <span class="cctv-cam-tag"><span class="cctv-live-dot"></span> CAM 03 &bull; Workspace</span>
+                        <span class="cctv-status-tag">Industrial Facility</span>
+                      </div>
+                      <div class="cctv-overlay-bottom"><span class="cctv-preview-badge">Demonstration Preview</span></div>
+                    </div>
+
+                    <div class="cctv-tile">
+                      <img src="img/preview/cam04_school.jpg" alt="School Preview">
+                      <div class="cctv-overlay-top">
+                        <span class="cctv-cam-tag"><span class="cctv-live-dot"></span> CAM 04 &bull; School</span>
+                        <span class="cctv-status-tag">Classroom Safety</span>
+                      </div>
+                      <div class="cctv-overlay-bottom"><span class="cctv-preview-badge">Demonstration Preview</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Panel: Recent Sample Alerts -->
+              <div class="col-xl-4">
+                <div class="surv-card h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="surv-card-header">
+                      <h6 class="surv-card-title"><i class="bi bi-lightning-charge text-primary"></i> Recent Alerts (Sample)</h6>
+                      <a href="#incidents" class="small fw-semibold text-decoration-none" style="color: var(--accent-primary);" onclick="openWorkspaceTab('incidents', event)">View All &rarr;</a>
+                    </div>
+                    <div class="alarm-list" id="dashRecentAlerts"></div>
+                  </div>
+
+                  <div class="mt-3 pt-3 border-top" style="border-color: var(--border-light) !important;">
+                    <div class="p-2 px-3 rounded-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border-light);">
+                      <div class="d-flex align-items-center justify-content-between small">
+                        <span class="text-secondary">Active Profile</span>
+                        <span class="fw-semibold" id="dashActiveProfileName" style="color: var(--text-primary);">Commercial Standard</span>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between small mt-1">
+                        <span class="text-secondary">Local AI Engine</span>
+                        <span class="fw-semibold text-end" style="color: var(--accent-primary);">YOLOv8n + Pose (Local)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts & System Status Row -->
+            <div class="row g-3 mb-4">
+              <div class="col-lg-5">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-graph-up text-primary"></i> Sample Incident Trend</h6>
+                    <span class="badge-blue">Sample Timeline</span>
+                  </div>
+                  <div style="height: 220px; position: relative;">
+                    <canvas id="dashTrendChart"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-pie-chart text-primary"></i> Sample by Category</h6>
+                    <span class="text-secondary small" id="dashCatCountLabel">5 Sample</span>
+                  </div>
+                  <div class="row align-items-center g-2">
+                    <div class="col-6">
+                      <div style="height: 205px; position: relative;">
+                        <canvas id="dashCategoryChart"></canvas>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="d-flex flex-column gap-2" id="dashCategoryLegend" style="font-size: 0.76rem;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-3">
+                <div class="surv-card h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="surv-card-header">
+                      <h6 class="surv-card-title"><i class="bi bi-shield-check text-primary"></i> Demo Environment</h6>
+                      <span class="badge-blue">Static</span>
+                    </div>
+
+                    <div class="system-ok-panel mb-3">
+                      <div class="system-ok-circle"><i class="bi bi-check-lg"></i></div>
+                      <div class="fw-bold small" style="color: var(--text-primary);">Portfolio UI Active</div>
+                      <div class="text-secondary mt-1" style="font-size: 0.72rem;">Browser-Only Sample State &bull; No Live DB</div>
+                    </div>
+
+                    <div class="p-2 px-3 rounded-3 border small" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                      <div class="d-flex justify-content-between mb-1">
+                        <span class="text-secondary">Backend</span>
+                        <span class="fw-semibold" style="color: var(--text-primary);">Run Locally (Flask)</span>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <span class="text-secondary">Inference</span>
+                        <span class="fw-semibold" style="color: var(--accent-primary);">Offline in Demo</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center pt-2 border-top small mt-3" style="border-color: var(--border-light) !important;">
+                    <span class="text-secondary">Architecture Guide</span>
+                    <a href="#overview" class="fw-semibold text-decoration-none" style="color: var(--accent-primary);" onclick="openWorkspaceTab('overview', event)">View Setup &rarr;</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Sample Incidents Table -->
+            <div class="surv-card p-0 overflow-hidden">
+              <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: var(--border-light) !important;">
+                <h6 class="surv-card-title"><i class="bi bi-clock-history text-primary"></i> Sample Incidents &amp; Triage Preview</h6>
+                <a href="#incidents" class="small text-decoration-none fw-semibold" style="color: var(--accent-primary);" onclick="openWorkspaceTab('incidents', event)">Open Incident Center &rarr;</a>
+              </div>
+              <div class="table-responsive">
+                <table class="surv-table">
+                  <thead>
+                    <tr>
+                      <th>Incident ID</th>
+                      <th>Threat Category</th>
+                      <th>Severity</th>
+                      <th>Rule / Module</th>
+                      <th>Sector</th>
+                      <th>Confidence</th>
+                      <th>Status</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRecentTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 3. LIVE MONITORING ==================== -->
+          <div id="tab-monitoring" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Live Monitoring</h3>
+                  <span class="badge-blue">Illustration &amp; Architecture Preview</span>
+                </div>
+                <p class="text-secondary small mb-0">How the local Python application captures browser camera frames and overlays YOLOv8n + Pose detections</p>
+              </div>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Live monitoring preview mode">
+                <button type="button" class="btn btn-primary" id="btnMonIllustration" onclick="setMonitoringView('illustration')">
+                  <i class="bi bi-layers me-1"></i>Feature Diagram
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="btnMonScreenshot" onclick="setMonitoringView('screenshot')">
+                  <i class="bi bi-image me-1"></i>App Screenshot
+                </button>
+              </div>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-lg-8">
+                <div class="surv-card p-3">
+                  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge-blue"><i class="bi bi-broadcast"></i> Static Demonstration View</span>
+                      <span class="small fw-semibold" id="monActiveLabel" style="color: var(--text-primary);">Sector Workflow Illustration</span>
+                    </div>
+                    <span class="text-secondary small">Actual inference runs locally on Python/CPU</span>
+                  </div>
+
+                  <!-- Illustration View -->
+                  <div id="monIllustrationBox">
+                    <div class="position-relative rounded-3 overflow-hidden border" style="border-color: var(--border-medium) !important; background-color: #102338;">
+                      <img id="monIllustrationImg" src="img/preview/cam01_main_entrance.jpg" alt="Authorized sector preview" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;">
+                      <!-- Annotated bounding box overlay (clearly labeled sample illustration) -->
+                      <div style="position: absolute; top: 32%; left: 20%; width: 15%; height: 42%; border: 2px solid #22C55E; border-radius: 6px; background: rgba(34, 197, 94, 0.12); pointer-events: none;">
+                        <span style="position: absolute; top: -22px; left: 0; background: #16A34A; color: #FFF; font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap;">Sample Box: Person</span>
+                      </div>
+                      <div style="position: absolute; top: 30%; left: 56%; width: 14%; height: 44%; border: 2px solid #60A5FA; border-radius: 6px; background: rgba(59, 130, 246, 0.12); pointer-events: none;">
+                        <span style="position: absolute; top: -22px; left: 0; background: #0866CF; color: #FFF; font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap;">Sample Box: Subject</span>
+                      </div>
+
+                      <div class="position-absolute top-0 start-0 m-2 m-sm-3 px-3 py-1 rounded-pill small" style="background-color: rgba(23, 47, 73, 0.90); border: 1px solid rgba(255,255,255,0.2);">
+                        <span class="preview-dot me-1"></span>
+                        <span class="text-white fw-semibold" id="monSectorTag">Illustration: CAM 01 &bull; Main Entrance</span>
+                      </div>
+
+                      <div class="position-absolute bottom-0 start-0 end-0 m-2 m-sm-3 p-2 px-3 rounded-3 small d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: rgba(23, 47, 73, 0.90); border: 1px solid rgba(255,255,255,0.16);">
+                        <span class="text-white fw-semibold"><i class="bi bi-info-circle me-1 text-info"></i>Portfolio Illustration (No Live Model Running)</span>
+                        <span class="text-white-50 small font-monospace" id="monPipelineNote">Local path: getUserMedia() &rarr; POST /api/surveillance/process_frame</span>
+                      </div>
+                    </div>
+
+                    <div class="row g-2 mt-3">
+                      <div class="col-6 col-sm-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="selectMonSector('img/preview/cam01_main_entrance.jpg', 'Illustration: CAM 01 &bull; Main Entrance')">CAM 01 Entrance</button>
+                      </div>
+                      <div class="col-6 col-sm-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="selectMonSector('img/preview/cam02_parking_area.jpg', 'Illustration: CAM 02 &bull; Parking Area')">CAM 02 Parking</button>
+                      </div>
+                      <div class="col-6 col-sm-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="selectMonSector('img/preview/cam03_workspace.jpg', 'Illustration: CAM 03 &bull; Workspace')">CAM 03 Workspace</button>
+                      </div>
+                      <div class="col-6 col-sm-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="selectMonSector('img/preview/cam04_school.jpg', 'Illustration: CAM 04 &bull; School')">CAM 04 School</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Verified Real Application Screenshot View -->
+                  <div id="monScreenshotBox" class="d-none">
+                    <div class="rounded-3 overflow-hidden border" style="border-color: var(--border-light) !important;">
+                      <img src="img/screenshots/live_monitoring.webp" alt="Live Monitoring Page Screenshot from Local App" style="width: 100%; display: block;">
+                    </div>
+                    <p class="text-secondary small mt-2 mb-0">
+                      Captured directly from the local Flask application showing the Live Monitoring hardware controls, telemetry HUD, and reference sector strip.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4">
+                <div class="surv-card mb-3">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-sliders text-primary"></i> Pipeline Options (Local App)</h6>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Camera Source (In Local Deployment)</label>
+                    <select class="form-select form-select-sm" id="demoCamHw" onchange="updateMonSummary()">
+                      <option value="Laptop Webcam / Front Camera">Laptop Webcam / Front Camera</option>
+                      <option value="Mobile Rear Camera (Environment)">Mobile Rear Camera (Environment)</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Sampling Cadence</label>
+                    <select class="form-select form-select-sm" id="demoFpsSelect" onchange="updateMonSummary()">
+                      <option value="3 FPS (Standard CPU)">3 FPS (Standard CPU)</option>
+                      <option value="5 FPS (High Precision)">5 FPS (High Precision)</option>
+                      <option value="1 FPS (Low Resource)">1 FPS (Low Resource)</option>
+                    </select>
+                  </div>
+                  <div class="p-3 rounded-3 border small" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                    <div class="fw-semibold mb-1" style="color: var(--text-primary);"><i class="bi bi-cpu text-primary me-1"></i>How Real Execution Works</div>
+                    <p class="text-secondary mb-0" id="monExplainText" style="line-height: 1.5;">
+                      When running locally via <code>python run_server.py</code>, your browser streams frames from <strong>Laptop Webcam / Front Camera</strong> at <strong>3 FPS (Standard CPU)</strong> to Flask + YOLOv8n/Pose without external cloud upload.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="surv-card">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-shield-lock text-primary"></i> Privacy Notice</h6>
+                  </div>
+                  <p class="text-secondary small mb-0" style="line-height: 1.55;">
+                    This static demo intentionally does <strong>not</strong> request camera permissions or run neural inference. Authorized sector photographs are used solely as visual examples.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 4. VIDEO ANALYSIS ==================== -->
+          <div id="tab-analysis" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Video Analysis</h3>
+                  <span class="badge-blue">Workflow Walkthrough &bull; Client-Side Only</span>
+                </div>
+                <p class="text-secondary small mb-0">Interactive demonstration of the recorded footage triage workflow (actual YOLOv8 processing runs on the local Python server)</p>
+              </div>
+              <span class="badge-neutral py-2 px-3"><i class="bi bi-file-earmark-play me-1"></i>Local App Supports: MP4, WebM, AVI</span>
+            </div>
+
+            <div class="row g-4 mb-4">
+              <div class="col-lg-7">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-film text-primary"></i> Sample Footage &amp; Local Preview</h6>
+                    <span class="badge-blue">No Server Upload</span>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Select a Sample Scenario to Preview Workflow</label>
+                    <select class="form-select form-select-sm" id="analysisSampleScenario" onchange="onScenarioSelect()">
+                      <option value="bank">Bank Reception Corridor (Sample Scenario A)</option>
+                      <option value="parking">Parking Area Perimeter (Sample Scenario B)</option>
+                      <option value="workspace">Industrial Safety Floor (Sample Scenario C)</option>
+                    </select>
+                  </div>
+
+                  <div class="rounded-3 overflow-hidden border position-relative" style="border-color: var(--border-light) !important; background: #102338;">
+                    <img id="analysisScenarioImg" src="img/preview/cam01_main_entrance.jpg" alt="Sample Scenario Preview" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;">
+                    <div class="position-absolute top-0 start-0 m-2 px-3 py-1 rounded-pill small text-white fw-semibold" style="background: rgba(23, 47, 73, 0.88);">
+                      <i class="bi bi-camera-video me-1"></i> <span id="analysisScenarioBadge">Sample Scenario A</span>
+                    </div>
+                  </div>
+
+                  <div id="demoAnalysisProgress" class="mt-3 p-3 rounded-3 d-none" style="background-color: var(--bg-subtle); border: 1px solid var(--border-light);">
+                    <div class="d-flex justify-content-between small mb-2">
+                      <span class="fw-semibold" style="color: var(--accent-primary);" id="demoProgressLabel"><i class="bi bi-arrow-repeat"></i> Stepping through sample workflow...</span>
+                      <span class="fw-bold font-monospace" id="demoProgressPct">0%</span>
+                    </div>
+                    <div class="progress" style="height: 8px; background-color: var(--bg-main); border-radius: 999px;">
+                      <div class="progress-bar" id="demoProgressBar" style="width: 0%; background-color: var(--accent-primary);"></div>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 p-3 rounded-3 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                    <div class="small text-secondary">
+                      <strong>Optional Local Player:</strong> Preview a video file purely inside your browser (never uploaded).
+                    </div>
+                    <label class="btn btn-sm btn-secondary-action flex-shrink-0 mb-0" style="cursor: pointer;">
+                      <i class="bi bi-folder2-open"></i> Preview Local File
+                      <input type="file" accept="video/mp4,video/webm" class="d-none" onchange="previewLocalBrowserVideo(event)">
+                    </label>
+                  </div>
+                  <video id="localDemoVideoPlayer" controls class="w-100 rounded-3 mt-2 d-none" style="max-height: 260px;"></video>
+                </div>
+              </div>
+
+              <div class="col-lg-5">
+                <div class="surv-card mb-3">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-toggles text-primary"></i> Rule Selection (Walkthrough)</h6>
+                    <span class="badge-neutral">Simulated</span>
+                  </div>
+
+                  <div class="d-flex flex-column gap-2 mb-3">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="chkDemoCollision" checked>
+                      <label class="form-check-label small fw-semibold" for="chkDemoCollision">Vehicle Collision &amp; Proximity</label>
+                    </div>
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="chkDemoFall" checked>
+                      <label class="form-check-label small fw-semibold" for="chkDemoFall">Fall &amp; Immobility Detection</label>
+                    </div>
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="chkDemoZone" checked>
+                      <label class="form-check-label small fw-semibold" for="chkDemoZone">Restricted Area Intrusion</label>
+                    </div>
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" id="chkDemoFight" checked>
+                      <label class="form-check-label small fw-semibold" for="chkDemoFight">Physical Altercation Indicator</label>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-primary-action w-100 justify-content-center py-2" id="runWorkflowDemoBtn" onclick="runAnalysisWalkthrough()">
+                    <i class="bi bi-play-circle-fill"></i> Run Sample Walkthrough
+                  </button>
+                </div>
+
+                <div class="surv-card">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-exclamation-triangle text-primary"></i> Sample Workflow Output</h6>
+                    <span class="badge-blue" id="demoFoundCount">0 Sample Items</span>
+                  </div>
+                  <div id="demoAnalysisOutput" class="small text-secondary p-3 rounded-3 text-center" style="background-color: var(--bg-subtle); border: 1px dashed var(--border-medium);">
+                    Select enabled modules and click <strong>Run Sample Walkthrough</strong> to view how recorded findings are queued for Incident Center review.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="surv-card">
+              <div class="surv-card-header">
+                <h6 class="surv-card-title"><i class="bi bi-image text-primary"></i> Actual Application Screenshot — Video Analysis</h6>
+                <span class="badge-neutral">Local Flask UI</span>
+              </div>
+              <img src="img/screenshots/video_analysis.webp" alt="Video Analysis Application Screenshot" class="w-100 rounded-3 border" style="border-color: var(--border-light) !important;">
+            </div>
+          </div>
+
+          <!-- ==================== 5. INCIDENT CENTER ==================== -->
+          <div id="tab-incidents" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Incident Center</h3>
+                  <span class="badge-blue">Sample Dataset &bull; Interactive Triage</span>
+                </div>
+                <p class="text-secondary small mb-0">Filter, inspect, and update review statuses on sample security events in browser memory</p>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn-secondary-action" onclick="exportSampleCsv()">
+                  <i class="bi bi-filetype-csv"></i> Export Sample CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="surv-card mb-4">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold text-secondary mb-1">Filter by Status</label>
+                  <select class="form-select form-select-sm" id="incStatusFilter" onchange="renderIncidentsTable()">
+                    <option value="">All Statuses</option>
+                    <option value="Pending Review">Pending Review</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="False Alert">False Alert</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold text-secondary mb-1">Filter by Severity</label>
+                  <select class="form-select form-select-sm" id="incSeverityFilter" onchange="renderIncidentsTable()">
+                    <option value="">All Severities</option>
+                    <option value="Critical">Critical Alerts</option>
+                    <option value="Warning">Warning Alerts</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-secondary mb-1">Search Sample Incidents</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0" style="border-color: var(--border-light); border-radius: 10px 0 0 10px;"><i class="bi bi-search text-secondary"></i></span>
+                    <input type="text" class="form-control border-start-0" id="incSearchInput" placeholder="Search ID, sector, or category..." oninput="renderIncidentsTable()" style="border-radius: 0 10px 10px 0;">
+                  </div>
+                </div>
+
+                <div class="col-md-2">
+                  <button type="button" class="btn-secondary-action w-100 justify-content-center py-2" style="font-size: 0.82rem;" onclick="resetIncidentFilters()">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="surv-card p-0 overflow-hidden mb-4">
+              <div class="table-responsive">
+                <table class="surv-table" id="incidentsFullTable">
+                  <thead>
+                    <tr>
+                      <th>Sample ID</th>
+                      <th>Category</th>
+                      <th>Severity</th>
+                      <th>Type</th>
+                      <th>Sector</th>
+                      <th>Conf.</th>
+                      <th>Status</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="incidentsFullBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 6. ALERTS & NOTIFICATIONS ==================== -->
+          <div id="tab-alerts" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Alerts &amp; Notifications</h3>
+                  <span class="badge-blue">Demo Dispatch Preview</span>
+                </div>
+                <p class="text-secondary small mb-0">Resolve sample alerts and configure demo notification rules in browser memory</p>
+              </div>
+              <button type="button" class="btn-primary-action" onclick="triggerDemoAlert()">
+                <i class="bi bi-send-check"></i> Trigger Sample Alert
               </button>
             </div>
-          </div>
 
-          <!-- Incidents Table -->
-          <div class="surv-card p-0 mb-4">
-            <div class="table-responsive">
-              <table class="surv-table" id="demoIncidentsTable">
-                <thead>
-                  <tr>
-                    <th>Incident ID</th>
-                    <th>Threat Category</th>
-                    <th>Severity</th>
-                    <th>Detection Type</th>
-                    <th>Camera Source</th>
-                    <th>Confidence</th>
-                    <th>Review Status</th>
-                    <th class="text-end">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="demoIncidentsTbody">
-                  <!-- Populated dynamically by JavaScript -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- ==================== TAB 3: LIVE MONITORING DEMO ==================== -->
-        <div id="tab-monitoring" class="nav-tab-pane">
-          <div class="surv-card mb-4">
-            <h4 class="fw-bold mb-1" style="color: var(--text-primary);">Live AI Camera Monitoring</h4>
-            <p class="text-secondary small mb-4">
-              Real-time multi-object computer vision with 17-keypoint human pose estimation running on local hardware.
-            </p>
-
-            <div class="row g-4 align-items-center">
-              <div class="col-lg-7">
-                <div class="border rounded p-2 bg-dark text-center position-relative" style="min-height: 340px;">
-                  <img src="img/screenshots/updated_monitoring.png" alt="Live Monitoring Screenshot" class="img-fluid rounded" style="max-height: 380px;">
-                </div>
+            <div class="surv-card mb-4 p-0 overflow-hidden">
+              <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: var(--border-light) !important;">
+                <h6 class="surv-card-title"><i class="bi bi-bell-fill text-primary"></i> Recent Sample Security Alerts</h6>
+                <a href="#incidents" class="small fw-semibold text-decoration-none" style="color: var(--accent-primary);" onclick="openWorkspaceTab('incidents', event)">Manage All in Incident Center &rarr;</a>
               </div>
-              <div class="col-lg-5">
-                <div class="p-3 rounded border mb-3" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-cpu text-primary me-2"></i>Computer Vision Capabilities</h6>
-                  <ul class="small text-secondary mb-0 ps-3" style="line-height: 1.8;">
-                    <li><strong>Multi-Object Detection:</strong> Person, Car, Bus, Truck, Motorcycle, Bicycle, Luggage.</li>
-                    <li><strong>17-Keypoint Pose Tracking:</strong> Skeletal tracking for postures (standing, sitting, walking, running, falling).</li>
-                    <li><strong>Observable Activity Separation:</strong> Normal activities (sitting, walking, exercise) never trigger false alerts.</li>
-                    <li><strong>Real-time Telemetry:</strong> Actual FPS, person count, entity summaries, and latency display.</li>
-                  </ul>
-                </div>
-
-                <div class="p-3 rounded border" style="background-color: #EFF6FF; border-color: #BFDBFE !important;">
-                  <h6 class="fw-bold text-primary mb-1"><i class="bi bi-laptop me-2"></i>Run with Your Webcam Locally</h6>
-                  <p class="small text-secondary mb-3">
-                    Webcam hardware access and PyTorch CPU inference execute locally on your machine with zero cloud dependencies.
-                  </p>
-                  <a href="#setup" onclick="switchTab('setup')" class="btn btn-sm btn-primary">
-                    View Local Setup Commands &rarr;
-                  </a>
-                </div>
+              <div class="p-3">
+                <div class="row g-2" id="alertsCardsContainer"></div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- ==================== TAB 4: VIDEO FORENSICS DEMO ==================== -->
-        <div id="tab-analysis" class="nav-tab-pane">
-          <div class="surv-card mb-4">
-            <h4 class="fw-bold mb-1" style="color: var(--text-primary);">Recorded Video Forensics &amp; Analysis</h4>
-            <p class="text-secondary small mb-4">
-              Scan CCTV footage for road collisions, sudden collapses, perimeter breaches, and extract 10-second evidence clips.
-            </p>
-
-            <div class="row g-4 align-items-center">
-              <div class="col-lg-7">
-                <div class="border rounded p-2 bg-dark text-center">
-                  <img src="img/screenshots/updated_analysis.png" alt="Video Analysis Screenshot" class="img-fluid rounded" style="max-height: 380px;">
-                </div>
-              </div>
-              <div class="col-lg-5">
-                <div class="p-3 rounded border mb-3" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-shield-check text-success me-2"></i>Collision Radar Upgrade</h6>
-                  <p class="small text-secondary mb-2" style="line-height: 1.6;">
-                    The forensic radar uses <strong>Intersection-over-Minimum-Area (IoMin &ge; 0.14)</strong> to detect vehicle-to-pedestrian and vehicle-to-bike impacts regardless of bounding box scale imbalance.
-                  </p>
-                  <div class="badge bg-success-subtle text-success small mb-2">Verified with Real Accident Footage</div>
-                </div>
-
-                <div class="p-3 rounded border" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-arrow-repeat text-primary me-2"></i>Analysis Deduplication</h6>
-                  <p class="small text-secondary mb-0" style="line-height: 1.6;">
-                    Retrying analysis on the same security footage links existing incident records to prevent duplicate alert rows.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ==================== TAB 5: ALERTS & NOTIFICATIONS DEMO ==================== -->
-        <div id="tab-alerts" class="nav-tab-pane">
-          <div class="surv-card mb-4">
-            <h4 class="fw-bold mb-1" style="color: var(--text-primary);">Alerts &amp; Notification Settings</h4>
-            <p class="text-secondary small mb-4">
-              Multi-channel alerting engine supporting SMTP email alerts, browser web push notifications, and delivery auditing.
-            </p>
 
             <div class="row g-4">
               <div class="col-lg-7">
-                <div class="border rounded p-2 bg-light text-center">
-                  <img src="img/screenshots/updated_alerts_page.png" alt="Alerts Screenshot" class="img-fluid rounded" style="max-height: 380px;">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <div>
+                      <h6 class="surv-card-title"><i class="bi bi-sliders text-primary"></i> Notification Preferences (Sample Form)</h6>
+                      <span class="text-secondary small">Example placeholder endpoints (no real emails or servers contacted)</span>
+                    </div>
+                  </div>
+                  <form onsubmit="saveDemoAlertPrefs(event)">
+                    <div class="mb-3">
+                      <label for="demoPrimaryEmail" class="form-label small fw-semibold text-secondary">Example Primary Email</label>
+                      <input type="email" class="form-control form-control-sm" id="demoPrimaryEmail" value="security-alerts@example.invalid" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="demoSecondaryEmail" class="form-label small fw-semibold text-secondary">Example Escalation Email</label>
+                      <input type="email" class="form-control form-control-sm" id="demoSecondaryEmail" value="supervisor-demo@example.invalid">
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                      <div class="d-flex align-items-center justify-content-between p-2 px-3 rounded-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                        <span class="small fw-semibold"><i class="bi bi-envelope-at text-primary me-2"></i>SMTP Email Dispatch (Local Backend)</span>
+                        <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" checked></div>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between p-2 px-3 rounded-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                        <span class="small fw-semibold"><i class="bi bi-phone text-primary me-2"></i>In-App Browser Banner</span>
+                        <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" checked></div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                      <button type="submit" class="btn-primary-action"><i class="bi bi-check2-circle"></i> Save Demo Preferences</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="col-lg-5">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-image text-primary"></i> Local App Reference</h6>
+                    <span class="badge-ok">Verified UI</span>
+                  </div>
+                  <img src="img/screenshots/alerts_notifications.webp" alt="Alerts & Notifications Application Screenshot" class="w-100 rounded-3 border mb-3" style="border-color: var(--border-light) !important;">
+                  <div class="small text-secondary">
+                    The full local Python application dispatches TLS/SSL SMTP alerts and enforces a 60-second duplicate suppression window.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 7. REPORTS & ANALYTICS ==================== -->
+          <div id="tab-analytics" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Reports &amp; Analytics</h3>
+                  <span class="badge-blue">Live Sample Calculations</span>
+                </div>
+                <p class="text-secondary small mb-0">Charts and triage ratios dynamically reflect changes made in the Incident Center demo</p>
+              </div>
+              <button type="button" class="btn-primary-action" onclick="exportSampleCsv()">
+                <i class="bi bi-download"></i> Export Sample CSV
+              </button>
+            </div>
+
+            <div class="kpi-row mb-4">
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Confirmed Ratio</div>
+                  <div class="kpi-value" id="anaConfirmedPct" style="color: var(--status-success);">0%</div>
+                  <div class="kpi-sub" id="anaConfirmedSub">Sample verified</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-green"><i class="bi bi-check2-circle"></i></div>
+              </div>
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">False Alert Rate</div>
+                  <div class="kpi-value" id="anaFalsePct" style="color: var(--text-secondary);">0%</div>
+                  <div class="kpi-sub" id="anaFalseSub">Dismissed items</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-amber"><i class="bi bi-slash-circle"></i></div>
+              </div>
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Resolution Rate</div>
+                  <div class="kpi-value" id="anaResolvedPct" style="color: var(--accent-primary);">0%</div>
+                  <div class="kpi-sub">Closed sample events</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-blue"><i class="bi bi-graph-up-arrow"></i></div>
+              </div>
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Critical Alerts</div>
+                  <div class="kpi-value" id="anaCriticalCount" style="color: var(--status-critical);">0</div>
+                  <div class="kpi-sub" style="color: var(--status-critical);">High-priority count</div>
+                </div>
+                <div class="kpi-icon-box kpi-icon-red"><i class="bi bi-exclamation-triangle"></i></div>
+              </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+              <div class="col-lg-7">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-graph-up text-primary"></i> Sample Trend Over Time</h6>
+                    <span class="badge-blue">Illustration Series</span>
+                  </div>
+                  <div style="height: 245px; position: relative;">
+                    <canvas id="analyticsTrendChart"></canvas>
+                  </div>
                 </div>
               </div>
               <div class="col-lg-5">
-                <div class="p-3 rounded border mb-3" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-envelope-check text-primary me-2"></i>SMTP Email Alerts</h6>
-                  <p class="small text-secondary mb-0" style="line-height: 1.6;">
-                    Configured via standard environment variables (<code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>). Sends structured HTML alerts with incident metadata, severity color coding, and secure review links.
-                  </p>
-                </div>
-
-                <div class="p-3 rounded border mb-3" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-shield-lock text-warning me-2"></i>Truthful Delivery Auditing</h6>
-                  <p class="small text-secondary mb-0" style="line-height: 1.6;">
-                    AlertVision records every dispatch in SQLite and never reports "Email sent" unless SMTP delivery has successfully completed.
-                  </p>
-                </div>
-
-                <div class="p-3 rounded border" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-clock-history text-secondary me-2"></i>Duplicate Cooldown Window</h6>
-                  <p class="small text-secondary mb-0" style="line-height: 1.6;">
-                    60-second suppression window prevents alert floods during sustained incidents.
-                  </p>
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-camera-video text-primary"></i> Sample Sector Breakdown</h6>
+                    <span class="badge-neutral">By Location</span>
+                  </div>
+                  <div style="height: 245px; position: relative;">
+                    <canvas id="analyticsSourceChart"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- ==================== TAB 6: SETUP & ARCHITECTURE ==================== -->
-        <div id="tab-setup" class="nav-tab-pane">
-          <div class="surv-card mb-4">
-            <h4 class="fw-bold mb-1" style="color: var(--text-primary);">Local Installation &amp; Architecture</h4>
-            <p class="text-secondary small mb-4">
-              Step-by-step instructions to clone and run the full Python Flask, YOLOv8, and SQLite application locally.
-            </p>
 
             <div class="row g-4">
               <div class="col-lg-6">
-                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-terminal me-2 text-primary"></i>Quickstart Setup Commands</h6>
-                <div class="p-3 rounded bg-dark text-light font-monospace small mb-3" style="line-height: 1.6;">
-                  <span class="text-secondary"># 1. Clone the repository</span><br>
-                  git clone https://github.com/Praburam617/ALERTVISION.git<br>
-                  cd ALERTVISION<br><br>
-                  <span class="text-secondary"># 2. Create virtual environment &amp; activate</span><br>
-                  python -m venv venv<br>
-                  venv\Scripts\activate <span class="text-secondary"># On Windows</span><br>
-                  source venv/bin/activate <span class="text-secondary"># On Linux/macOS</span><br><br>
-                  <span class="text-secondary"># 3. Install dependencies</span><br>
-                  pip install -r requirements.txt<br><br>
-                  <span class="text-secondary"># 4. Start AlertVision server</span><br>
-                  python run_server.py
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-pie-chart text-primary"></i> Category Distribution</h6>
+                  </div>
+                  <div style="height: 235px; position: relative;">
+                    <canvas id="analyticsCatChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-check2-square text-primary"></i> Review Status Distribution</h6>
+                  </div>
+                  <div style="height: 235px; position: relative;">
+                    <canvas id="analyticsStatusChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 8. SURVEILLANCE SETTINGS ==================== -->
+          <div id="tab-settings" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">Surveillance Settings</h3>
+                  <span class="badge-blue">Interactive Profile Demo</span>
+                </div>
+                <p class="text-secondary small mb-0">Switch between the 7 industry profiles and test AI sensitivity slider presets</p>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn-secondary-action" onclick="resetDemoProfileSettings()">
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset Defaults
+                </button>
+                <button type="button" class="btn-primary-action" onclick="saveDemoProfileSettings()">
+                  <i class="bi bi-floppy-fill"></i> Apply Demo Profile
+                </button>
+              </div>
+            </div>
+
+            <div class="av-pills mb-4" id="settingsCategoryPills">
+              <button type="button" class="av-pill-btn active" onclick="filterSettingsSections('all', this)">All Settings</button>
+              <button type="button" class="av-pill-btn" onclick="filterSettingsSections('profiles', this)">Surveillance Profiles</button>
+              <button type="button" class="av-pill-btn" onclick="filterSettingsSections('thresholds', this)">AI Thresholds</button>
+              <button type="button" class="av-pill-btn" onclick="filterSettingsSections('registry', this)">Capability Registry</button>
+            </div>
+
+            <!-- 7 Industry Surveillance Profiles -->
+            <div class="surv-card mb-4 settings-block" data-block="profiles">
+              <div class="surv-card-header">
+                <h6 class="surv-card-title"><i class="bi bi-building text-primary"></i> 7 Industry Surveillance Profiles</h6>
+                <span class="badge-blue">Click a profile card</span>
+              </div>
+              <div class="row g-3" id="settingsProfilesGrid"></div>
+            </div>
+
+            <!-- AI Threshold Sliders -->
+            <div class="surv-card mb-4 settings-block" data-block="thresholds">
+              <div class="surv-card-header">
+                <h6 class="surv-card-title"><i class="bi bi-sliders text-primary"></i> Sensitivity Calibration: <span id="settingsActiveName" class="text-primary fw-bold">Commercial Standard</span></h6>
+                <span class="badge-neutral">Session Preview</span>
+              </div>
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 border h-100" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <div class="fw-semibold" style="color: var(--text-primary);"><i class="bi bi-person-walking text-primary me-1"></i> Fall Detection</div>
+                      <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="chkSetFall" checked></div>
+                    </div>
+                    <p class="text-secondary small mb-3">Detects horizontal torso tilt (&gt;50&deg;) and vertical posture collapse via pose keypoints.</p>
+                    <label class="form-label small text-secondary d-flex justify-content-between align-items-center">
+                      <span>Sensitivity Threshold</span>
+                      <span class="badge-blue font-monospace" id="valSetFall">0.45</span>
+                    </label>
+                    <input type="range" class="form-range" min="0.10" max="0.95" step="0.05" id="rngSetFall" value="0.45" oninput="document.getElementById('valSetFall').textContent = parseFloat(this.value).toFixed(2)">
+                  </div>
                 </div>
 
-                <div class="p-3 rounded border" style="background-color: var(--bg-subtle);">
-                  <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-key-fill text-primary me-1"></i>Local Account Provisioning</h6>
-                  <div class="d-flex justify-content-between small py-1 border-bottom">
-                    <span class="text-secondary">Seeded Roles:</span>
-                    <span class="font-monospace fw-bold text-dark">admin / officer / viewer @alertvision.local</span>
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 border h-100" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <div class="fw-semibold" style="color: var(--text-primary);"><i class="bi bi-car-front text-primary me-1"></i> Vehicle Collision Radar</div>
+                      <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="chkSetCollision" checked></div>
+                    </div>
+                    <p class="text-secondary small mb-3">Evaluates bounding box overlap and deceleration between nearby vehicles and pedestrians.</p>
+                    <label class="form-label small text-secondary d-flex justify-content-between align-items-center">
+                      <span>Sensitivity Threshold</span>
+                      <span class="badge-blue font-monospace" id="valSetCollision">0.55</span>
+                    </label>
+                    <input type="range" class="form-range" min="0.10" max="0.95" step="0.05" id="rngSetCollision" value="0.55" oninput="document.getElementById('valSetCollision').textContent = parseFloat(this.value).toFixed(2)">
                   </div>
-                  <div class="small text-secondary pt-2">
-                    Run <code class="text-dark fw-semibold">python scripts/reset_login_passwords.py</code> locally after first startup to configure operator passwords securely.
+                </div>
+              </div>
+            </div>
+
+            <!-- Honest Capability Registry Table (Matches ENGINE_CAPABILITIES) -->
+            <div class="surv-card p-0 overflow-hidden settings-block" data-block="registry">
+              <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: var(--border-light) !important;">
+                <h6 class="surv-card-title"><i class="bi bi-cpu text-primary"></i> Honest AI Capability Registry</h6>
+                <span class="badge-blue">Matches Local Engine</span>
+              </div>
+              <div class="table-responsive">
+                <table class="surv-table">
+                  <thead>
+                    <tr>
+                      <th>Module</th>
+                      <th>Status in Full App</th>
+                      <th>Underlying Logic</th>
+                      <th>Verification Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Fall &amp; Collapse</strong></td>
+                      <td><span class="badge-ok">Active</span></td>
+                      <td class="small text-secondary">YOLOv8n-Pose torso tilt + height drop</td>
+                      <td><span class="badge-blue">Pose + Geometry</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Vehicle Proximity &amp; Collision</strong></td>
+                      <td><span class="badge-ok">Active</span></td>
+                      <td class="small text-secondary">Bounding-box overlap &amp; deceleration</td>
+                      <td><span class="badge-blue">Geometric Radar</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Restricted Zone Intrusion</strong></td>
+                      <td><span class="badge-ok">Active</span></td>
+                      <td class="small text-secondary">Centroid entry inside configured zone</td>
+                      <td><span class="badge-blue">Spatial Rule</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Fire &amp; Smoke / Weapon / Bullying</strong></td>
+                      <td><span class="badge-neutral">Weights Required (Offline)</span></td>
+                      <td class="small text-secondary">Custom weights not bundled by default</td>
+                      <td><span class="badge-warn">Officer Review</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 9. SYSTEM OVERVIEW ==================== -->
+          <div id="tab-overview" class="nav-tab-pane">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h3 class="fw-bold mb-0" style="color: var(--text-primary); letter-spacing: -0.4px;">System Overview &amp; Local Setup</h3>
+                  <span class="badge-blue">Architecture &amp; Screenshots</span>
+                </div>
+                <p class="text-secondary small mb-0">Technology stack, security architecture, verified UI screenshots, and instructions to run AlertVision locally</p>
+              </div>
+              <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" rel="noopener noreferrer" class="btn-primary-action">
+                <i class="bi bi-github"></i> View Repository
+              </a>
+            </div>
+
+            <div class="row g-4 mb-4">
+              <div class="col-lg-6">
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-diagram-3 text-primary"></i> Architecture &amp; Technology Stack</h6>
+                  </div>
+                  <div class="p-3 rounded-3 border mb-3 small" style="background-color: var(--bg-subtle); border-color: var(--border-light) !important; line-height: 1.65;">
+                    <div class="mb-2"><strong style="color: var(--text-primary);">Web &amp; WSGI Server:</strong> Python 3.10+, Flask 3.0, Waitress, Jinja2, Bootstrap 5.3, Chart.js 4.4</div>
+                    <div class="mb-2"><strong style="color: var(--text-primary);">Computer Vision (Local):</strong> Ultralytics YOLOv8n + YOLOv8n-Pose, OpenCV, NumPy</div>
+                    <div class="mb-2"><strong style="color: var(--text-primary);">Security &amp; Audit:</strong> Argon2id password hashing, strict RBAC (Admin / Officer / Viewer), SHA-256 incident integrity checksums, 64 KB API payload limit</div>
+                    <div class="mb-0"><strong style="color: var(--text-primary);">Reporting &amp; Alerts:</strong> Local SQLite database, ReportLab PDF export, CSV export, SMTP TLS/SSL notifications</div>
+                  </div>
+                  <div class="alert alert-info py-2 px-3 small mb-0 rounded-3 border" style="background-color: #E8F2FC; border-color: #B9D9EF; color: #172F49;">
+                    <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                    This Vercel/Netlify demo only serves static files inside <code>demo/</code>. Python, SQLite, and AI weights run solely on your local machine.
                   </div>
                 </div>
               </div>
 
               <div class="col-lg-6">
-                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-diagram-3 me-2 text-primary"></i>System Architecture</h6>
-                <div class="p-3 rounded border mb-3" style="background-color: #FFFFFF; font-size: 0.85rem; line-height: 1.6;">
-                  <ul class="mb-0 ps-3">
-                    <li><strong>Backend Runtime:</strong> Python 3.10+, Flask, Waitress production WSGI server.</li>
-                    <li><strong>Computer Vision:</strong> Ultralytics YOLOv8n (Multi-Class Object Detector) + YOLOv8n-Pose (17-Keypoint Skeletal Estimator) running on CPU.</li>
-                    <li><strong>Collision Radar:</strong> Geometric IoMin overlapping polygon evaluation.</li>
-                    <li><strong>Database:</strong> Unified SQLite with thread-safe connection pooling, audit logging, and schema migrations.</li>
-                    <li><strong>Authentication:</strong> Argon2id salted password hashing with RBAC (Admin, Security Officer, Viewer).</li>
-                    <li><strong>Reporting:</strong> ReportLab PDF generation and CSV exports.</li>
-                  </ul>
-                </div>
-
-                <div class="p-3 rounded border" style="background-color: #FEF3C7; border-color: #FCD34D !important; font-size: 0.82rem; color: #92400E;">
-                  <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Honest AI Disclosure:</strong> 
-                  AlertVision separates genuinely trained neural network detections (YOLOv8 + Pose) from experimental geometric heuristics (altercations, robberies, bullying). Unavailable AI modules are marked transparently and never artificially simulated.
+                <div class="surv-card h-100">
+                  <div class="surv-card-header">
+                    <h6 class="surv-card-title"><i class="bi bi-terminal text-primary"></i> Run the Full AI Platform Locally</h6>
+                  </div>
+                  <pre class="p-3 rounded-3 small font-monospace mb-3" style="background-color: #172F49; color: #E2E8F0; overflow-x: auto; line-height: 1.55;">git clone https://github.com/Praburam617/ALERTVISION.git
+cd ALERTVISION
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install reportlab psutil waitress
+python .\scripts\reset_login_passwords.py
+python run_server.py</pre>
+                  <p class="text-secondary small mb-0">
+                    <i class="bi bi-shield-lock text-primary me-1"></i>
+                    Operator credentials are configured interactively on your machine via <code>scripts/reset_login_passwords.py</code> or local environment variables—never published in this demo.
+                  </p>
                 </div>
               </div>
             </div>
+
+            <!-- Full Application Screenshot Tour -->
+            <div class="surv-card">
+              <div class="surv-card-header">
+                <h6 class="surv-card-title"><i class="bi bi-images text-primary"></i> Verified Application Screenshots (Ice Blue &amp; White Theme)</h6>
+                <span class="badge-blue">Click any image to enlarge</span>
+              </div>
+              <div class="row g-3" id="overviewGalleryGrid"></div>
+            </div>
           </div>
-        </div>
 
-      </main>
+        </main>
 
-      <footer class="p-3 text-center border-top" style="background-color: #FFFFFF; border-color: #E2E8F0 !important; font-size: 0.82rem; color: #64748B;">
-        AlertVision 2.0 &bull; Enterprise Video Surveillance &amp; AI Safety Platform &bull; Static Portfolio Demonstration &bull; 
-        <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" class="text-primary text-decoration-none fw-semibold">GitHub Repository</a>
-      </footer>
+        <footer class="px-4 py-3 text-center border-top" style="background-color: #FFFFFF; border-color: #DCEBF7 !important; font-size: 0.78rem; color: #64748B;">
+          AlertVision &bull; Static Portfolio Demo &bull; Full AI System Source: <a href="https://github.com/Praburam617/ALERTVISION" target="_blank" rel="noopener noreferrer" class="fw-semibold">GitHub Repository</a>
+        </footer>
+      </div>
     </div>
   </div>
 
-  <!-- Interactive Demo Incident Review Modal -->
+  <!-- Interactive Sample Incident Review Modal -->
   <div class="modal fade" id="demoReviewModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content" style="background-color: #FFFFFF; border: 1px solid var(--border-light); border-radius: 10px;">
-        <div class="modal-header border-bottom py-3">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-shield-exclamation text-primary fs-5"></i>
-            <div>
-              <h5 class="modal-title fw-bold text-dark mb-0" id="demoModalTitle">Review Incident</h5>
-              <div class="text-secondary small" id="demoModalSubtitle">AI Safety Investigation &amp; Verification</div>
-            </div>
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header border-bottom" style="background-color: #FFFFFF; border-color: #DCEBF7 !important;">
+          <div>
+            <h5 class="modal-title fw-bold mb-0" id="demoModalTitle" style="color: #172F49;">Review Sample Incident</h5>
+            <div class="small text-secondary" id="demoModalSubtitle">Sample Evidence Review</div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
-        <div class="modal-body p-4">
-          <div class="p-3 rounded border mb-3" style="background-color: #F8FAFC; border-color: #E2E8F0 !important;">
-            <div class="row g-2">
-              <div class="col-sm-6">
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-secondary small">Incident ID:</span>
-                  <span class="font-monospace fw-bold text-dark" id="demoModalCode">-</span>
-                </div>
+        <div class="modal-body p-4" style="background-color: #F4F9FD;">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="rounded-3 overflow-hidden border bg-dark" style="border-color: #DCEBF7 !important;">
+                <img id="demoModalImg" src="img/preview/cam01_main_entrance.jpg" alt="Sample Incident Reference Frame" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;">
               </div>
-              <div class="col-sm-6">
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-secondary small">Severity:</span>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 bg-white border h-100 small" style="border-color: #DCEBF7 !important;">
+                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #DCEBF7 !important;">
+                  <span class="text-secondary">Sample ID</span>
+                  <span class="font-monospace fw-bold" id="demoModalCode">-</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #DCEBF7 !important;">
+                  <span class="text-secondary">Category</span>
+                  <span class="fw-semibold text-end" id="demoModalCategory">-</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #DCEBF7 !important;">
+                  <span class="text-secondary">Severity</span>
                   <span id="demoModalSeverity">-</span>
                 </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-secondary small">Threat Category:</span>
-                  <span class="fw-semibold text-dark small" id="demoModalCategory">-</span>
+                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #DCEBF7 !important;">
+                  <span class="text-secondary">Sector</span>
+                  <span class="fw-semibold" id="demoModalSource">-</span>
                 </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-secondary small">Detection Type:</span>
-                  <span class="badge-neutral" id="demoModalType">Heuristic Rule</span>
-                </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="d-flex justify-content-between py-1">
-                  <span class="text-secondary small">Source / Camera:</span>
-                  <span class="text-dark small" id="demoModalSource">-</span>
-                </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="d-flex justify-content-between py-1">
-                  <span class="text-secondary small">Recorded Time (UTC):</span>
-                  <span class="text-dark font-monospace small" id="demoModalTime">2026-11-17 06:07:47</span>
+                <div class="d-flex justify-content-between pt-2">
+                  <span class="text-secondary">Rule Type</span>
+                  <span class="badge-blue" id="demoModalType">-</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary mb-1">Incident Summary</label>
-            <div class="p-3 rounded border text-dark small" style="background-color: #FFFFFF;" id="demoModalSummary">
-              -
-            </div>
+          <div class="p-3 rounded-3 bg-white border mb-3 small" style="border-color: #DCEBF7 !important;">
+            <strong class="d-block mb-1" style="color: #172F49;">Detection Summary (Sample):</strong>
+            <span id="demoModalSummary" class="text-secondary">-</span>
           </div>
 
-          <!-- Evidence Images -->
-          <div class="mb-4">
-            <label class="form-label small fw-semibold text-secondary mb-2">
-              <i class="bi bi-camera-reels me-1"></i> Recorded Incident Evidence
-            </label>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="border rounded p-2 text-center" style="background-color: #F8FAFC;">
-                  <span class="small fw-semibold text-secondary d-block mb-2">Keyframe Screenshot</span>
-                  <img src="img/preview/cam02_parking_area.jpg" id="demoModalImg" alt="Evidence" class="img-fluid rounded border" style="max-height: 180px; object-fit: contain;">
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="border rounded p-2 text-center" style="background-color: #F8FAFC;">
-                  <span class="small fw-semibold text-secondary d-block mb-2">10s Evidence Video Clip</span>
-                  <div class="bg-dark rounded p-4 text-white-50 d-flex flex-column align-items-center justify-content-center" style="min-height: 180px;">
-                    <i class="bi bi-play-circle-fill text-primary fs-1 mb-2"></i>
-                    <span class="small">10s H.264 Clip Archived</span>
-                    <span class="font-monospace text-secondary" style="font-size: 0.72rem;">SHA-256 Validated</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Status Update -->
           <div class="row g-3">
             <div class="col-md-5">
-              <label for="demoStatusSelect" class="form-label small fw-semibold text-secondary">
-                Update Review Status
-              </label>
-              <select class="form-select" id="demoStatusSelect">
+              <label for="demoStatusSelect" class="form-label small fw-semibold text-secondary">Update Sample Status</label>
+              <select class="form-select form-select-sm" id="demoStatusSelect">
                 <option value="Pending Review">Pending Review</option>
-                <option value="Confirmed">Confirmed Incident</option>
-                <option value="False Alert">False Alert (Dismiss)</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="False Alert">False Alert</option>
                 <option value="Resolved">Resolved</option>
               </select>
             </div>
             <div class="col-md-7">
-              <label for="demoNotesInput" class="form-label small fw-semibold text-secondary">
-                Reviewer Verification Notes
-              </label>
-              <textarea class="form-control" id="demoNotesInput" rows="2" placeholder="Document review observations or verification findings..."></textarea>
+              <label for="demoNotesInput" class="form-label small fw-semibold text-secondary">Reviewer Notes (Browser Session)</label>
+              <textarea class="form-control form-control-sm" id="demoNotesInput" rows="2" placeholder="Optional sample triage notes..."></textarea>
             </div>
           </div>
         </div>
 
-        <div class="modal-footer border-top py-2">
-          <button type="button" class="btn btn-secondary-action" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary-action px-4" onclick="saveDemoReview()">
-            <i class="bi bi-check2-circle"></i> Save Review Decision
+        <div class="modal-footer border-top" style="background-color: #FFFFFF; border-color: #DCEBF7 !important;">
+          <button type="button" class="btn-secondary-action" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn-primary-action" onclick="saveDemoReview()">
+            <i class="bi bi-check2-circle"></i> Save Sample Decision
           </button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Screenshot Lightbox Modal -->
+  <div class="modal fade" id="screenshotLightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header border-bottom" style="border-color: #DCEBF7 !important;">
+          <h6 class="modal-title fw-bold mb-0" id="lightboxTitle" style="color: #172F49;">Application Screenshot</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-2 p-md-3 text-center" style="background: #EAF4FC;">
+          <img id="lightboxImg" src="" alt="Application Screenshot Preview" class="img-fluid rounded-3 border" style="border-color: #B9D9EF !important; max-height: 78vh;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Demo Toast -->
+  <div class="demo-toast alert alert-primary shadow border mb-0 small py-2 px-3 rounded-3" id="demoToast" role="status">
+    <i class="bi bi-info-circle-fill me-2"></i><span id="demoToastMsg">Saved in browser demo state.</span>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const DEMO_INCIDENTS = [
+    const SAMPLE_INCIDENTS = [
       {
-        id: "INC-20261117-61B711",
+        id: "DEMO-INC-101",
         category: "Vehicle Proximity & Collision Alert",
         severity: "Critical",
         detection_type: "Geometric Radar",
-        source: "Parking Facility Surveillance",
-        confidence: "69%",
+        source: "CAM 02 • Parking Area",
+        confidence: "84%",
         status: "Pending Review",
-        summary: "Vehicular collision proximity between car and pedestrian (IoMin: 0.23). Spatial envelope directly compromised.",
+        notes: "",
+        summary: "Sample vehicle and pedestrian bounding boxes closely overlapped inside parking lane perimeter.",
         img: "img/preview/cam02_parking_area.jpg"
       },
       {
-        id: "INC-20261117-BD5FBE",
+        id: "DEMO-INC-102",
         category: "Virtual Restricted Zone Intrusion",
         severity: "Warning",
-        detection_type: "Heuristic Rule",
-        source: "Bank Reception Corridor",
-        confidence: "94%",
+        detection_type: "Spatial Rule",
+        source: "CAM 01 • Main Entrance",
+        confidence: "92%",
         status: "Pending Review",
-        summary: "Subject centroid crossed virtual perimeter boundary into restricted counter area.",
+        notes: "",
+        summary: "Sample subject trajectory crossed the bank counter virtual perimeter zone after hours.",
         img: "img/preview/cam01_main_entrance.jpg"
       },
       {
-        id: "INC-2026-004",
-        category: "Suspected Physical Altercation",
-        severity: "Warning",
-        detection_type: "Human Review",
-        source: "Camera 04 - School Yard",
-        confidence: "62%",
-        status: "Pending Review",
-        summary: "Rapid limb acceleration and close interaction flagged for security officer review.",
-        img: "img/preview/cam04_school.jpg"
-      },
-      {
-        id: "INC-2026-002",
-        category: "Fall Detection",
+        id: "DEMO-INC-103",
+        category: "Fall & Collapse Alert",
         severity: "Critical",
-        detection_type: "Pose + Velocity",
-        source: "Workspace Corridor",
-        confidence: "94%",
+        detection_type: "Pose + Geometry",
+        source: "CAM 03 • Workspace",
+        confidence: "91%",
         status: "Confirmed",
-        summary: "Sudden downward vertical trajectory followed by horizontal torso orientation (>50° tilt).",
+        notes: "Confirmed inside static demo dataset.",
+        summary: "Sample rapid downward torso transition and horizontal orientation (>50 deg tilt).",
         img: "img/preview/cam03_workspace.jpg"
       },
       {
-        id: "INC-2026-005",
-        category: "Fire and Smoke Indicator",
+        id: "DEMO-INC-104",
+        category: "Physical Altercation Alert",
         severity: "Critical",
-        detection_type: "Spectral Filter",
-        source: "Warehouse Depot South",
-        confidence: "91%",
+        detection_type: "Pose Heuristic",
+        source: "CAM 04 • School",
+        confidence: "78%",
+        status: "Pending Review",
+        notes: "",
+        summary: "Sample close-proximity limb acceleration flagged for supervisor confirmation.",
+        img: "img/preview/cam04_school.jpg"
+      },
+      {
+        id: "DEMO-INC-105",
+        category: "Virtual Restricted Zone Intrusion",
+        severity: "Warning",
+        detection_type: "Spatial Rule",
+        source: "CAM 03 • Workspace",
+        confidence: "88%",
         status: "Resolved",
-        summary: "Dense chromatic flare and smoke plume characteristics identified across optical sensor.",
+        notes: "Verified authorized maintenance entry.",
+        summary: "Sample entry detected near machinery safety boundary.",
         img: "img/preview/cam03_workspace.jpg"
       }
     ];
 
-    let activeDemoId = null;
-    let reviewModal = null;
+    const DEMO_PROFILES = [
+      { id: "commercial", name: "Commercial Standard", desc: "Balanced entrance, corridor, and safety alerts.", fall: 0.45, coll: 0.55, mods: ["Fall Detection", "Vehicle Collision", "Restricted Zone"] },
+      { id: "bank", name: "Bank Mode", desc: "High sensitivity for restricted vault and counter zones.", fall: 0.50, coll: 0.60, mods: ["Restricted Zone", "Fall Detection", "Altercation"] },
+      { id: "hospital", name: "Hospital Mode", desc: "High sensitivity patient fall and immobility response.", fall: 0.35, coll: 0.65, mods: ["Fall Detection", "Restricted Zone"] },
+      { id: "parking", name: "Parking Mode", desc: "Focused vehicle collision and pedestrian lane safety.", fall: 0.55, coll: 0.40, mods: ["Vehicle Collision", "Restricted Zone"] },
+      { id: "workplace", name: "Workplace Mode", desc: "Industrial safety compliance and hazard perimeter checks.", fall: 0.45, coll: 0.50, mods: ["Fall Detection", "Restricted Zone", "Vehicle Collision"] },
+      { id: "warehouse", name: "Warehouse Mode", desc: "Loading bay collision radar and worker fall protection.", fall: 0.45, coll: 0.45, mods: ["Vehicle Collision", "Fall Detection", "Restricted Zone"] },
+      { id: "school", name: "School Mode", desc: "Corridor and campus safety alerts with officer triage.", fall: 0.45, coll: 0.60, mods: ["Fall Detection", "Altercation", "Restricted Zone"] }
+    ];
 
-    document.addEventListener('DOMContentLoaded', () => {
-      reviewModal = new bootstrap.Modal(document.getElementById('demoReviewModal'));
-      renderDemoTable();
-      updateDemoKpis();
+    const OVERVIEW_SCREENSHOTS = [
+      { title: "Landing Page", file: "img/screenshots/landing_page.webp" },
+      { title: "Login Portal", file: "img/screenshots/login_page.webp" },
+      { title: "Dashboard (Desktop)", file: "img/screenshots/dashboard_desktop.webp" },
+      { title: "Dashboard (Mobile)", file: "img/screenshots/dashboard_mobile.webp" },
+      { title: "Live Monitoring", file: "img/screenshots/live_monitoring.webp" },
+      { title: "Video Analysis", file: "img/screenshots/video_analysis.webp" },
+      { title: "Incident Center", file: "img/screenshots/incidents_center.webp" },
+      { title: "Incident Review Modal", file: "img/screenshots/incident_review_modal.webp" },
+      { title: "Alerts & Notifications", file: "img/screenshots/alerts_notifications.webp" },
+      { title: "Reports & Analytics", file: "img/screenshots/reports_analytics.webp" },
+      { title: "Settings & 7 Profiles", file: "img/screenshots/settings_profiles.webp" },
+      { title: "User Management (RBAC)", file: "img/screenshots/user_management.webp" }
+    ];
+
+    let activeProfileId = "commercial";
+    let activeDemoIncidentId = null;
+    let reviewModal = null;
+    let lightboxModal = null;
+    let charts = {};
+
+    document.addEventListener("DOMContentLoaded", () => {
+      reviewModal = new bootstrap.Modal(document.getElementById("demoReviewModal"));
+      lightboxModal = new bootstrap.Modal(document.getElementById("screenshotLightboxModal"));
+
+      renderAllDemoViews();
+      renderSettingsProfiles();
+      renderOverviewGallery();
+      syncHashRoute();
+
+      window.addEventListener("hashchange", syncHashRoute);
     });
 
-    function renderDemoTable() {
-      const tbody = document.getElementById('demoIncidentsTbody');
-      tbody.innerHTML = DEMO_INCIDENTS.map(inc => {
-        let sevBadge = inc.severity === 'Critical' 
-          ? '<span class="badge-crit"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical</span>'
-          : '<span class="badge-warn"><i class="bi bi-exclamation-circle-fill me-1"></i>Warning</span>';
-
-        let statBadge = '<span class="badge-warn">Pending Review</span>';
-        if (inc.status === 'Confirmed') statBadge = '<span class="badge-ok">Confirmed</span>';
-        else if (inc.status === 'False Alert') statBadge = '<span class="badge-warn">False Alert</span>';
-        else if (inc.status === 'Resolved') statBadge = '<span class="badge-neutral">Resolved</span>';
-
-        return `
-          <tr>
-            <td><span class="font-monospace fw-semibold text-dark" style="font-size: 0.82rem;">${inc.id}</span></td>
-            <td>
-              <div class="fw-semibold text-dark">${inc.category}</div>
-              <div class="text-secondary small text-truncate" style="max-width: 250px;">${inc.summary}</div>
-            </td>
-            <td>${sevBadge}</td>
-            <td><span class="badge-neutral">${inc.detection_type}</span></td>
-            <td class="text-secondary small">${inc.source}</td>
-            <td><span class="fw-semibold text-dark">${inc.confidence}</span></td>
-            <td>${statBadge}</td>
-            <td class="text-end">
-              <button class="btn btn-sm btn-secondary-action py-1 px-2" onclick="openDemoModal('${inc.id}')">
-                Review &rarr;
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+    function syncHashRoute() {
+      const h = (window.location.hash || "").replace("#", "").toLowerCase();
+      const workspaceTabs = ["dashboard", "monitoring", "analysis", "incidents", "alerts", "analytics", "settings", "overview"];
+      if (workspaceTabs.includes(h)) {
+        openWorkspaceTab(h);
+      } else if (h === "landing") {
+        openAppView("landing");
+      }
     }
 
-    function openDemoModal(id) {
-      const inc = DEMO_INCIDENTS.find(i => i.id === id);
+    function openAppView(viewName) {
+      document.getElementById("view-landing").classList.toggle("active", viewName === "landing");
+      document.getElementById("view-workspace").classList.toggle("active", viewName === "workspace");
+      window.scrollTo(0, 0);
+      if (viewName === "landing" && window.location.hash && !["#sectors", "#capabilities", "#showcase"].includes(window.location.hash)) {
+        history.replaceState(null, "", "#landing");
+      }
+    }
+
+    function openWorkspaceTab(tabName, evt) {
+      if (evt) evt.preventDefault();
+      openAppView("workspace");
+
+      document.querySelectorAll(".nav-tab-pane").forEach(el => el.classList.remove("active"));
+      const pane = document.getElementById("tab-" + tabName);
+      if (pane) pane.classList.add("active");
+
+      document.querySelectorAll(".app-sidebar .nav-item-link[data-tab]").forEach(link => {
+        link.classList.toggle("active", link.getAttribute("data-tab") === tabName);
+      });
+
+      const labels = {
+        dashboard: "Surveillance Operations",
+        monitoring: "Live Camera Monitoring",
+        analysis: "Video Analysis",
+        incidents: "Incident Center",
+        alerts: "Alerts & Notifications",
+        analytics: "Reports & Analytics",
+        settings: "Surveillance Settings",
+        overview: "System Overview"
+      };
+      document.getElementById("topHeaderContext").textContent = labels[tabName] || "Surveillance Operations";
+
+      if (window.location.hash !== "#" + tabName) {
+        history.replaceState(null, "", "#" + tabName);
+      }
+
+      // Close mobile drawer if open
+      document.getElementById("appSidebar").classList.remove("open");
+      document.getElementById("sidebarBackdrop").classList.remove("show");
+      document.getElementById("notificationDropdown").classList.remove("open");
+
+      if (tabName === "dashboard" || tabName === "analytics") {
+        setTimeout(renderCharts, 30);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function toggleSidebar() {
+      document.getElementById("appSidebar").classList.toggle("open");
+      document.getElementById("sidebarBackdrop").classList.toggle("show");
+    }
+
+    function toggleNotificationDropdown() {
+      document.getElementById("notificationDropdown").classList.toggle("open");
+    }
+
+    function showDemoToast(msg) {
+      const box = document.getElementById("demoToast");
+      document.getElementById("demoToastMsg").textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window._demoToastTimer);
+      window._demoToastTimer = setTimeout(() => { box.style.display = "none"; }, 3200);
+    }
+
+    function severityBadgeHtml(sev) {
+      if (sev === "Critical") return '<span class="badge-crit"><i class="bi bi-exclamation-triangle-fill"></i> Critical</span>';
+      if (sev === "Warning") return '<span class="badge-warn"><i class="bi bi-exclamation-circle-fill"></i> Warning</span>';
+      return '<span class="badge-ok">Normal</span>';
+    }
+
+    function statusBadgeHtml(stat) {
+      if (stat === "Confirmed") return '<span class="badge-ok">Confirmed</span>';
+      if (stat === "Resolved") return '<span class="badge-blue">Resolved</span>';
+      if (stat === "False Alert") return '<span class="badge-neutral">False Alert</span>';
+      return '<span class="badge-warn">Pending Review</span>';
+    }
+
+    function renderAllDemoViews() {
+      const total = SAMPLE_INCIDENTS.length;
+      const critical = SAMPLE_INCIDENTS.filter(i => i.severity === "Critical").length;
+      const pending = SAMPLE_INCIDENTS.filter(i => i.status === "Pending Review").length;
+      const confirmed = SAMPLE_INCIDENTS.filter(i => i.status === "Confirmed").length;
+      const resolved = SAMPLE_INCIDENTS.filter(i => i.status === "Resolved").length;
+      const falseCount = SAMPLE_INCIDENTS.filter(i => i.status === "False Alert").length;
+
+      // Dashboard KPIs
+      document.getElementById("dashTotalKpi").textContent = total;
+      document.getElementById("dashCriticalKpi").textContent = critical;
+      document.getElementById("dashResolvedKpi").textContent = resolved + confirmed;
+      document.getElementById("dashPendingSub").textContent = `${pending} pending sample review`;
+      document.getElementById("dashCatCountLabel").textContent = `${total} Sample`;
+
+      // Analytics KPIs
+      document.getElementById("anaConfirmedPct").textContent = total ? ((confirmed / total) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("anaConfirmedSub").textContent = `${confirmed} of ${total} Confirmed`;
+      document.getElementById("anaFalsePct").textContent = total ? ((falseCount / total) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("anaFalseSub").textContent = `${falseCount} Dismissed`;
+      document.getElementById("anaResolvedPct").textContent = total ? (((resolved + falseCount) / total) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("anaCriticalCount").textContent = critical;
+
+      // Notification Bell Dropdown
+      const badgeEl = document.getElementById("notificationBadge");
+      badgeEl.textContent = pending;
+      badgeEl.style.display = pending > 0 ? "inline-block" : "none";
+      const notifBody = document.getElementById("notificationDropdownItems");
+      notifBody.innerHTML = SAMPLE_INCIDENTS.slice(0, 4).map(inc => `
+        <div class="notification-item ${inc.severity === "Critical" ? "critical" : "warning"}">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <strong style="font-size: 0.80rem; color: #172F49;">${inc.category}</strong>
+            <span style="font-size: 0.68rem; color: #64748B;">${inc.id}</span>
+          </div>
+          <div style="font-size: 0.74rem; color: #475569;">${inc.source} &bull; ${inc.status}</div>
+          <div><a href="#incidents" onclick="openSampleModal('${inc.id}'); return false;" style="font-size: 0.72rem; font-weight: 600;">Inspect Sample &rarr;</a></div>
+        </div>
+      `).join("");
+
+      // Dashboard Recent Alerts List
+      document.getElementById("dashRecentAlerts").innerHTML = SAMPLE_INCIDENTS.slice(0, 4).map(inc => `
+        <div class="alert-feed-item">
+          <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <div class="alert-thumb-icon ${inc.severity === "Critical" ? "kpi-icon-red" : "kpi-icon-amber"}">
+              <i class="bi ${inc.severity === "Critical" ? "bi-exclamation-triangle-fill" : "bi-shield-exclamation"}"></i>
+            </div>
+            <div class="overflow-hidden">
+              <div class="fw-semibold small text-truncate" style="color: var(--text-primary);">${inc.category}</div>
+              <div class="text-secondary text-truncate" style="font-size: 0.74rem;">${inc.source}</div>
+            </div>
+          </div>
+          <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+            ${severityBadgeHtml(inc.severity)}
+            <button type="button" class="btn btn-link p-0 small fw-semibold text-decoration-none" style="font-size: 0.73rem; color: var(--accent-primary);" onclick="openSampleModal('${inc.id}')">Review &rarr;</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Dashboard Recent Table
+      document.getElementById("dashRecentTableBody").innerHTML = SAMPLE_INCIDENTS.map(inc => `
+        <tr>
+          <td><span class="font-monospace fw-semibold" style="font-size: 0.80rem;">${inc.id}</span></td>
+          <td><span class="fw-semibold">${inc.category}</span></td>
+          <td>${severityBadgeHtml(inc.severity)}</td>
+          <td><span class="badge-blue">${inc.detection_type}</span></td>
+          <td class="text-secondary small">${inc.source}</td>
+          <td class="fw-semibold">${inc.confidence}</td>
+          <td>${statusBadgeHtml(inc.status)}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-secondary-action py-1 px-2" style="font-size: 0.76rem;" onclick="openSampleModal('${inc.id}')">Review &rarr;</button>
+          </td>
+        </tr>
+      `).join("");
+
+      renderIncidentsTable();
+      renderAlertsCards();
+      renderCharts();
+    }
+
+    function renderIncidentsTable() {
+      const statusVal = document.getElementById("incStatusFilter").value;
+      const sevVal = document.getElementById("incSeverityFilter").value;
+      const q = (document.getElementById("incSearchInput").value || "").trim().toLowerCase();
+
+      const filtered = SAMPLE_INCIDENTS.filter(inc => {
+        if (statusVal && inc.status !== statusVal) return false;
+        if (sevVal && inc.severity !== sevVal) return false;
+        if (q) {
+          const hay = `${inc.id} ${inc.category} ${inc.source} ${inc.summary}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("incidentsFullBody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-secondary">No sample incidents match your filter criteria.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(inc => `
+        <tr>
+          <td class="text-nowrap"><span class="font-monospace fw-semibold" style="font-size: 0.79rem;">${inc.id}</span></td>
+          <td>
+            <div class="fw-semibold" style="color: var(--text-primary);">${inc.category}</div>
+            <div class="text-secondary small text-truncate" style="max-width: 240px;">${inc.summary}</div>
+          </td>
+          <td>${severityBadgeHtml(inc.severity)}</td>
+          <td><span class="badge-blue">${inc.detection_type}</span></td>
+          <td class="text-secondary small">${inc.source}</td>
+          <td class="fw-semibold">${inc.confidence}</td>
+          <td>${statusBadgeHtml(inc.status)}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-secondary-action py-1 px-2" style="font-size: 0.76rem;" onclick="openSampleModal('${inc.id}')">Review &rarr;</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function resetIncidentFilters() {
+      document.getElementById("incStatusFilter").value = "";
+      document.getElementById("incSeverityFilter").value = "";
+      document.getElementById("incSearchInput").value = "";
+      renderIncidentsTable();
+    }
+
+    function handleDemoSearch(evt) {
+      evt.preventDefault();
+      const q = (document.getElementById("globalTopSearch").value || "").trim();
+      document.getElementById("incSearchInput").value = q;
+      openWorkspaceTab("incidents");
+      renderIncidentsTable();
+    }
+
+    function openSampleModal(id) {
+      const inc = SAMPLE_INCIDENTS.find(i => i.id === id);
       if (!inc) return;
-      activeDemoId = id;
-
-      document.getElementById('demoModalTitle').textContent = `Review Incident ${inc.id}`;
-      document.getElementById('demoModalSubtitle').textContent = `Source: ${inc.source}`;
-      document.getElementById('demoModalCode').textContent = inc.id;
-      document.getElementById('demoModalCategory').textContent = inc.category;
-      document.getElementById('demoModalSource').textContent = inc.source;
-      document.getElementById('demoModalType').textContent = inc.detection_type;
-      document.getElementById('demoModalSummary').textContent = inc.summary;
-      document.getElementById('demoModalImg').src = inc.img;
-      document.getElementById('demoStatusSelect').value = inc.status;
-
-      const sevEl = document.getElementById('demoModalSeverity');
-      sevEl.innerHTML = inc.severity === 'Critical'
-        ? '<span class="badge-crit"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical</span>'
-        : '<span class="badge-warn"><i class="bi bi-exclamation-circle-fill me-1"></i>Warning</span>';
-
+      activeDemoIncidentId = id;
+      document.getElementById("demoModalTitle").textContent = `Review Sample Incident ${inc.id}`;
+      document.getElementById("demoModalSubtitle").textContent = `Sector: ${inc.source}`;
+      document.getElementById("demoModalCode").textContent = inc.id;
+      document.getElementById("demoModalCategory").textContent = inc.category;
+      document.getElementById("demoModalSeverity").innerHTML = severityBadgeHtml(inc.severity);
+      document.getElementById("demoModalSource").textContent = inc.source;
+      document.getElementById("demoModalType").textContent = inc.detection_type;
+      document.getElementById("demoModalSummary").textContent = inc.summary;
+      document.getElementById("demoModalImg").src = inc.img;
+      document.getElementById("demoStatusSelect").value = inc.status;
+      document.getElementById("demoNotesInput").value = inc.notes || "";
+      document.getElementById("notificationDropdown").classList.remove("open");
       reviewModal.show();
     }
 
     function saveDemoReview() {
-      const inc = DEMO_INCIDENTS.find(i => i.id === activeDemoId);
+      const inc = SAMPLE_INCIDENTS.find(i => i.id === activeDemoIncidentId);
       if (inc) {
-        inc.status = document.getElementById('demoStatusSelect').value;
-        renderDemoTable();
-        updateDemoKpis();
+        inc.status = document.getElementById("demoStatusSelect").value;
+        inc.notes = document.getElementById("demoNotesInput").value;
+        renderAllDemoViews();
         reviewModal.hide();
+        showDemoToast(`Updated ${inc.id} to "${inc.status}" in browser session.`);
       }
     }
 
-    function updateDemoKpis() {
-      const total = DEMO_INCIDENTS.length;
-      const pending = DEMO_INCIDENTS.filter(i => i.status === 'Pending Review').length;
-      const critical = DEMO_INCIDENTS.filter(i => i.severity === 'Critical').length;
-
-      document.getElementById('kpiTotalIncidents').textContent = total;
-      document.getElementById('kpiPendingReviews').textContent = pending;
-      document.getElementById('kpiCriticalAlerts').textContent = critical;
+    function renderAlertsCards() {
+      document.getElementById("alertsCardsContainer").innerHTML = SAMPLE_INCIDENTS.slice(0, 4).map(inc => `
+        <div class="col-md-6">
+          <div class="alert-feed-item h-100 mb-0">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+              <div class="alert-thumb-icon ${inc.severity === "Critical" ? "kpi-icon-red" : "kpi-icon-amber"}">
+                <i class="bi ${inc.severity === "Critical" ? "bi-exclamation-triangle-fill" : "bi-exclamation-circle-fill"}"></i>
+              </div>
+              <div class="overflow-hidden">
+                <div class="fw-semibold small text-truncate" style="color: var(--text-primary);">${inc.category}</div>
+                <div class="text-secondary text-truncate" style="font-size: 0.74rem;">${inc.source}</div>
+                <div class="mt-1 d-flex gap-1 flex-wrap">${severityBadgeHtml(inc.severity)} ${statusBadgeHtml(inc.status)}</div>
+              </div>
+            </div>
+            <div class="d-flex flex-column gap-1 flex-shrink-0">
+              <button type="button" class="btn btn-sm btn-secondary-action py-1 px-2" style="font-size: 0.74rem;" onclick="openSampleModal('${inc.id}')">Review</button>
+              ${inc.status !== "Resolved" ? `<button type="button" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size: 0.72rem; border-radius: 8px;" onclick="quickResolveSample('${inc.id}')">Resolve</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function switchTab(tabName, event) {
-      if (event) event.preventDefault();
-      document.querySelectorAll('.nav-tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-item-link').forEach(l => l.classList.remove('active'));
+    function quickResolveSample(id) {
+      const inc = SAMPLE_INCIDENTS.find(i => i.id === id);
+      if (!inc) return;
+      inc.status = "Resolved";
+      renderAllDemoViews();
+      showDemoToast(`Marked ${id} as Resolved in sample state.`);
+    }
 
-      const targetPane = document.getElementById(`tab-${tabName}`);
-      if (targetPane) targetPane.classList.add('active');
+    function triggerDemoAlert() {
+      const code = "DEMO-INC-" + Math.floor(200 + Math.random() * 799);
+      SAMPLE_INCIDENTS.unshift({
+        id: code,
+        category: "Virtual Restricted Zone Intrusion",
+        severity: "Warning",
+        detection_type: "Spatial Rule",
+        source: "CAM 01 • Main Entrance",
+        confidence: "89%",
+        status: "Pending Review",
+        notes: "",
+        summary: "User-triggered portfolio demo sample alert.",
+        img: "img/preview/cam01_main_entrance.jpg"
+      });
+      renderAllDemoViews();
+      showDemoToast(`Sample demo alert ${code} added to workspace.`);
+    }
 
-      const links = document.querySelectorAll(`a[href="#${tabName}"]`);
-      links.forEach(l => l.classList.add('active'));
+    function saveDemoAlertPrefs(evt) {
+      evt.preventDefault();
+      showDemoToast("Demo notification preferences updated in browser session.");
+    }
 
-      const titles = {
-        'dashboard': 'Surveillance Operations Dashboard',
-        'incidents': 'Incident Center & Evidence Triage',
-        'monitoring': 'Live AI Camera Monitoring Demo',
-        'analysis': 'Recorded Video Forensics Demo',
-        'alerts': 'Alerts & Notification Preferences Demo',
-        'setup': 'Local Installation & System Architecture',
+    // Live Monitoring Demo Controls
+    function setMonitoringView(mode) {
+      const isIll = mode === "illustration";
+      document.getElementById("monIllustrationBox").classList.toggle("d-none", !isIll);
+      document.getElementById("monScreenshotBox").classList.toggle("d-none", isIll);
+      document.getElementById("btnMonIllustration").className = isIll ? "btn btn-primary" : "btn btn-outline-primary";
+      document.getElementById("btnMonScreenshot").className = !isIll ? "btn btn-primary" : "btn btn-outline-primary";
+      document.getElementById("monActiveLabel").textContent = isIll ? "Sector Workflow Illustration" : "Local Application Screenshot";
+    }
+
+    function selectMonSector(imgPath, tagHtml) {
+      document.getElementById("monIllustrationImg").src = imgPath;
+      document.getElementById("monSectorTag").innerHTML = tagHtml;
+    }
+
+    function updateMonSummary() {
+      const hw = document.getElementById("demoCamHw").value;
+      const fps = document.getElementById("demoFpsSelect").value;
+      document.getElementById("monExplainText").innerHTML = `When running locally via <code>python run_server.py</code>, your browser streams frames from <strong>${hw}</strong> at <strong>${fps}</strong> to Flask + YOLOv8n/Pose without external cloud upload.`;
+    }
+
+    // Video Analysis Workflow Walkthrough
+    function onScenarioSelect() {
+      const map = {
+        bank: { img: "img/preview/cam01_main_entrance.jpg", label: "Sample Scenario A • Bank Entrance" },
+        parking: { img: "img/preview/cam02_parking_area.jpg", label: "Sample Scenario B • Parking Perimeter" },
+        workspace: { img: "img/preview/cam03_workspace.jpg", label: "Sample Scenario C • Workspace Floor" }
       };
-      if (titles[tabName]) {
-        document.getElementById('topPageTitle').textContent = titles[tabName];
-      }
+      const val = map[document.getElementById("analysisSampleScenario").value] || map.bank;
+      document.getElementById("analysisScenarioImg").src = val.img;
+      document.getElementById("analysisScenarioBadge").textContent = val.label;
+    }
 
-      window.scrollTo(0, 0);
-      const backdrop = document.getElementById('sidebarBackdrop');
-      const sidebar = document.getElementById('appSidebar');
-      if (sidebar.classList.contains('show')) {
-        sidebar.classList.remove('show');
-        backdrop.classList.remove('show');
+    function previewLocalBrowserVideo(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const player = document.getElementById("localDemoVideoPlayer");
+      player.src = URL.createObjectURL(file);
+      player.classList.remove("d-none");
+      showDemoToast(`Previewing "${file.name}" locally in browser only.`);
+    }
+
+    function runAnalysisWalkthrough() {
+      const barWrap = document.getElementById("demoAnalysisProgress");
+      const bar = document.getElementById("demoProgressBar");
+      const pct = document.getElementById("demoProgressPct");
+      const out = document.getElementById("demoAnalysisOutput");
+      const btn = document.getElementById("runWorkflowDemoBtn");
+
+      const enabled = [];
+      if (document.getElementById("chkDemoCollision").checked) enabled.push("Vehicle Collision Radar");
+      if (document.getElementById("chkDemoFall").checked) enabled.push("Fall & Collapse Alert");
+      if (document.getElementById("chkDemoZone").checked) enabled.push("Restricted Zone Intrusion");
+      if (document.getElementById("chkDemoFight").checked) enabled.push("Physical Altercation Flag");
+
+      barWrap.classList.remove("d-none");
+      btn.disabled = true;
+      let progress = 0;
+
+      const timer = setInterval(() => {
+        progress += 25;
+        bar.style.width = progress + "%";
+        pct.textContent = progress + "%";
+        if (progress >= 100) {
+          clearInterval(timer);
+          btn.disabled = false;
+          document.getElementById("demoFoundCount").textContent = enabled.length + " Sample Modules";
+          if (!enabled.length) {
+            out.innerHTML = '<div class="text-secondary">No modules toggled on. Enable at least one switch above to inspect the output workflow.</div>';
+          } else {
+            out.innerHTML = '<div class="text-start d-flex flex-column gap-2">' + enabled.map((m, idx) => `
+              <div class="p-2 px-3 rounded-3 bg-white border d-flex justify-content-between align-items-center" style="border-color: var(--border-light) !important;">
+                <div>
+                  <div class="fw-semibold" style="color: var(--text-primary);">${m}</div>
+                  <div class="text-secondary" style="font-size: 0.72rem;">Sample Timestamp @ 00:0${idx + 2} &bull; Walkthrough Card</div>
+                </div>
+                <span class="badge-blue">Queued</span>
+              </div>
+            `).join("") + '</div>';
+          }
+          showDemoToast("Completed client-side workflow walkthrough.");
+        }
+      }, 180);
+    }
+
+    // Settings 7 Profiles
+    function renderSettingsProfiles() {
+      const grid = document.getElementById("settingsProfilesGrid");
+      grid.innerHTML = DEMO_PROFILES.map(p => {
+        const isActive = p.id === activeProfileId;
+        return `
+          <div class="col-md-6 col-lg-3">
+            <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between"
+                 onclick="selectDemoProfile('${p.id}')"
+                 style="background-color: ${isActive ? "#EAF4FC" : "#FFFFFF"}; border: ${isActive ? "2px solid #0866CF" : "1px solid #DCEBF7"}; cursor: pointer;">
+              <div>
+                <div class="d-flex justify-content-between align-items-start mb-2 gap-1">
+                  <span class="fw-bold" style="color: var(--text-primary);">${p.name}</span>
+                  <span class="${isActive ? "badge-blue" : "badge-neutral"}">${isActive ? "ACTIVE" : "Select"}</span>
+                </div>
+                <p class="text-secondary small mb-3" style="font-size: 0.79rem;">${p.desc}</p>
+              </div>
+              <div class="d-flex flex-wrap gap-1">
+                ${p.mods.map(m => `<span class="badge-neutral" style="font-size: 0.67rem;">${m}</span>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectDemoProfile(profileId) {
+      const prof = DEMO_PROFILES.find(p => p.id === profileId);
+      if (!prof) return;
+      activeProfileId = profileId;
+      document.getElementById("settingsActiveName").textContent = prof.name;
+      document.getElementById("topbarModeName").textContent = prof.name;
+      document.getElementById("dashActiveProfileName").textContent = prof.name;
+      document.getElementById("rngSetFall").value = prof.fall;
+      document.getElementById("valSetFall").textContent = prof.fall.toFixed(2);
+      document.getElementById("rngSetCollision").value = prof.coll;
+      document.getElementById("valSetCollision").textContent = prof.coll.toFixed(2);
+      renderSettingsProfiles();
+    }
+
+    function saveDemoProfileSettings() {
+      const prof = DEMO_PROFILES.find(p => p.id === activeProfileId);
+      showDemoToast(`Applied "${prof ? prof.name : activeProfileId}" thresholds in demo session.`);
+    }
+
+    function resetDemoProfileSettings() {
+      selectDemoProfile("commercial");
+      showDemoToast("Restored Commercial Standard default demo preset.");
+    }
+
+    function filterSettingsSections(section, btn) {
+      document.querySelectorAll("#settingsCategoryPills .av-pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".settings-block").forEach(el => {
+        el.style.display = (section === "all" || el.getAttribute("data-block") === section) ? "" : "none";
+      });
+    }
+
+    // Overview Screenshots Gallery
+    function renderOverviewGallery() {
+      document.getElementById("overviewGalleryGrid").innerHTML = OVERVIEW_SCREENSHOTS.map(item => `
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="gallery-thumb" onclick="openLightbox('${item.title}', '${item.file}')">
+            <img src="${item.file}" alt="${item.title} screenshot" loading="lazy">
+            <div class="p-2 px-3 d-flex justify-content-between align-items-center">
+              <span class="small fw-semibold text-truncate" style="color: var(--text-primary);">${item.title}</span>
+              <i class="bi bi-arrows-fullscreen text-primary small"></i>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openLightbox(title, src) {
+      document.getElementById("lightboxTitle").textContent = title + " — Actual Application UI";
+      document.getElementById("lightboxImg").src = src;
+      lightboxModal.show();
+    }
+
+    // Sample CSV Export
+    function exportSampleCsv() {
+      const header = ["Sample ID", "Category", "Severity", "Rule Type", "Sector", "Confidence", "Status"];
+      const rows = SAMPLE_INCIDENTS.map(i => [i.id, i.category, i.severity, i.detection_type, i.source, i.confidence, i.status]);
+      const csv = [header, ...rows].map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alertvision_sample_incidents_demo.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showDemoToast("Downloaded sample demo CSV.");
+    }
+
+    // Chart.js Visualizations (Ice Blue & Royal Blue Palette)
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        charts[key] = null;
       }
     }
 
-    function toggleSidebar() {
-      const sidebar = document.getElementById('appSidebar');
-      const backdrop = document.getElementById('sidebarBackdrop');
-      sidebar.classList.toggle('show');
-      backdrop.classList.toggle('show');
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const catCounts = {};
+      const srcCounts = {};
+      const statCounts = { "Pending Review": 0, "Confirmed": 0, "Resolved": 0, "False Alert": 0 };
+
+      SAMPLE_INCIDENTS.forEach(i => {
+        catCounts[i.category] = (catCounts[i.category] || 0) + 1;
+        srcCounts[i.source] = (srcCounts[i.source] || 0) + 1;
+        statCounts[i.status] = (statCounts[i.status] || 0) + 1;
+      });
+
+      const catLabels = Object.keys(catCounts);
+      const catVals = Object.values(catCounts);
+      const palette = ["#0866CF", "#3B82F6", "#60A5FA", "#93C5FD", "#B9D9EF"];
+
+      document.getElementById("dashCatCountLabel").textContent = `${SAMPLE_INCIDENTS.length} Sample`;
+      document.getElementById("dashCategoryLegend").innerHTML = catLabels.map((lbl, idx) => `
+        <div class="d-flex align-items-center justify-content-between gap-1">
+          <div class="d-flex align-items-center gap-2 text-truncate">
+            <span style="width: 9px; height: 9px; border-radius: 50%; background-color: ${palette[idx % palette.length]}; flex-shrink: 0;"></span>
+            <span class="text-truncate" title="${lbl}">${lbl}</span>
+          </div>
+          <span class="fw-bold">${catVals[idx]}</span>
+        </div>
+      `).join("");
+
+      const commonTrendLabels = ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Today"];
+      const commonTrendVals = [1, 2, 1, 3, 2, SAMPLE_INCIDENTS.length];
+
+      const ctxDashTrend = document.getElementById("dashTrendChart");
+      if (ctxDashTrend) {
+        destroyChart("dashTrend");
+        charts.dashTrend = new Chart(ctxDashTrend, {
+          type: "line",
+          data: {
+            labels: commonTrendLabels,
+            datasets: [{
+              label: "Sample Incidents",
+              data: commonTrendVals,
+              borderColor: "#0866CF",
+              backgroundColor: "rgba(8, 102, 207, 0.14)",
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3.5,
+              pointBackgroundColor: "#0866CF"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: "#64748B" }, grid: { color: "#EAF4FC" } },
+              x: { ticks: { color: "#64748B" }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const ctxDashCat = document.getElementById("dashCategoryChart");
+      if (ctxDashCat) {
+        destroyChart("dashCat");
+        charts.dashCat = new Chart(ctxDashCat, {
+          type: "doughnut",
+          data: {
+            labels: catLabels,
+            datasets: [{ data: catVals, backgroundColor: palette, borderWidth: 2, borderColor: "#FFFFFF" }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { display: false } } }
+        });
+      }
+
+      const ctxAnaTrend = document.getElementById("analyticsTrendChart");
+      if (ctxAnaTrend) {
+        destroyChart("anaTrend");
+        charts.anaTrend = new Chart(ctxAnaTrend, {
+          type: "line",
+          data: {
+            labels: commonTrendLabels,
+            datasets: [{
+              label: "Sample Incidents",
+              data: commonTrendVals,
+              borderColor: "#0866CF",
+              backgroundColor: "rgba(8, 102, 207, 0.14)",
+              fill: true,
+              tension: 0.35
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+      }
+
+      const ctxAnaSrc = document.getElementById("analyticsSourceChart");
+      if (ctxAnaSrc) {
+        destroyChart("anaSrc");
+        charts.anaSrc = new Chart(ctxAnaSrc, {
+          type: "bar",
+          data: {
+            labels: Object.keys(srcCounts),
+            datasets: [{ label: "Sample Events", data: Object.values(srcCounts), backgroundColor: "#2D7BEA", borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+      }
+
+      const ctxAnaCat = document.getElementById("analyticsCatChart");
+      if (ctxAnaCat) {
+        destroyChart("anaCat");
+        charts.anaCat = new Chart(ctxAnaCat, {
+          type: "doughnut",
+          data: {
+            labels: catLabels,
+            datasets: [{ data: catVals, backgroundColor: palette, borderWidth: 2, borderColor: "#FFFFFF" }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "62%",
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      const ctxAnaStat = document.getElementById("analyticsStatusChart");
+      if (ctxAnaStat) {
+        destroyChart("anaStat");
+        charts.anaStat = new Chart(ctxAnaStat, {
+          type: "bar",
+          data: {
+            labels: Object.keys(statCounts),
+            datasets: [{
+              label: "Count",
+              data: Object.values(statCounts),
+              backgroundColor: ["#D97706", "#16A34A", "#0866CF", "#94A3B8"],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+      }
     }
   </script>
 </body>
